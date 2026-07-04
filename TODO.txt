@@ -1,0 +1,88 @@
+================================================================================
+  THESIS TODO — Tail-Risk Migration: Crypto to AI Equities
+  Last updated: 2026-05-18
+================================================================================
+
+EMPIRICAL / METHODOLOGY
+--------------------------------------------------------------------------------
+[ ] Fix AMD GAS-t estimation — nu=2.069 with beta=0.638 is a local minimum.
+    Try tighter bounds, more starting points, or flag as estimation boundary case
+    in the text. Consider fixing nu and profiling over it.
+
+[ ] Fit GAS-t separately for Crypto era (2018-2021) and AI era (2022-2025)
+    per asset. Key question: does NVDA's nu decrease (heavier tails) in AI era,
+    moving closer to BTC? This is the core model-based result for Chapter 4.
+    [IN PROGRESS — running now]
+
+[ ] Bai-Perron structural break test on the return/volatility series.
+    Verify that the break is endogenously identified near 2022, not cherry-picked.
+    Use ruptures (PELT + BinSeg) on |log-returns| as volatility proxy.
+    [IN PROGRESS — running now]
+
+[ ] Likelihood Ratio test: are BTC and NVDA consistent with the same GAS-t
+    parameterisation? Formally compare H0: theta_BTC = theta_NVDA using
+    LR = 2*(LL_unrestricted - LL_restricted). Novel contribution.
+
+[ ] Robustness checks:
+    - Does AMD show the same pattern as NVDA? (already have data)
+    - Compare with SOX (semiconductor index) or MSFT/GOOGL as placeholders
+    - Confirm results hold with daily returns, not just hourly
+
+[ ] Rolling GAS: fit GAS-t in a 1-year rolling window and plot how nu and beta
+    evolve over time for BTC vs NVDA. Visualise the convergence of parameters.
+
+[ ] Compute time-varying ES from GAS-t for each asset and plot co-movement.
+    Show that BTC-ES and NVDA-ES correlation increased post-2022 structurally.
+
+WRITING — PLACEHOLDERS TO FILL
+--------------------------------------------------------------------------------
+[ ] Chapter 1 — Introduction:
+    [ ] Section 1.1: Write speculative volatility context (crypto → AI narrative)
+    [ ] Section 1.2: Problem statement — the perception-reality gap
+    [ ] Section 1.3: Research objectives and questions (3-4 specific RQs)
+    [ ] Section 1.4: Thesis structure overview
+
+[ ] Chapter 2 — Literature Review:
+    [ ] Section 2.1: GAS/DCS framework — Creal et al. (2013), Harvey (2013, 2014)
+    [ ] Section 2.2: Expected Shortfall as coherent risk measure — Artzner (1999),
+                     Acerbi & Tasche (2002), Patton et al. (2019)
+    [ ] Section 2.3: Speculative regime shifts — Shiller (2015), Bouri et al. (2019)
+
+[ ] Chapter 4 — Empirical Results:
+    [ ] Table: GAS-t parameters by asset, full sample and by era
+    [ ] Figure: time-varying sigma_t for all 4 assets (2018-2025)
+    [ ] Figure: time-varying ES(5%) for all 4 assets
+    [ ] Table: tail coincidence matrix by era
+    [ ] Table: return correlation by era
+    [ ] Discuss nu finding: BTC nu ~ NVDA nu ~ 2.2-2.4 (same tail class)
+    [ ] Structural break results + interpretation
+
+[ ] Chapter 5 — Conclusion:
+    [ ] Summary of findings
+    [ ] Answer the research questions
+    [ ] Limitations (single exchange for BTC, TAQ coverage, hourly aggregation)
+    [ ] Future research directions
+
+[ ] Abstract — write last
+
+LATEX / TECHNICAL
+--------------------------------------------------------------------------------
+[ ] Fix citation key: \citep{hansen2006realized} -> \citep{Hansen2006}
+    (line ~474 in main.tex — currently produces undefined reference warning)
+
+[ ] Add figures for Chapter 4 results once GAS estimation is complete:
+    - time-varying volatility plot (all 4 assets)
+    - time-varying ES plot
+    - era comparison bar chart (nu by asset by era)
+
+[ ] Run bibtex + pdflatex x2 for bibliography to resolve all citations
+
+[ ] Add structural break test section to Chapter 3 methodology (Section 3.5 or 3.6)
+    with Bai-Perron test description and citation (Bai & Perron 1998, 2003)
+
+[ ] Add Bai & Perron (1998, 2003) references to references.bib
+
+[ ] Consider adding DCC-GARCH or time-varying copula as alternative/robustness
+    model in methodology (Section 3.6) — strengthens publication case
+
+================================================================================

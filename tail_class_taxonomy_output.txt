@@ -1,0 +1,63 @@
+Loading data...
+Loaded 127,686 rows.
+
+Warming up numba JIT...
+Ready.
+
+Fitting 8 era cells (full grid, validated)...
+  BTC  Crypto    nu=2.1465  (2.1465)  OK  (57s)
+  BTC  AI        nu=2.2644  (2.2644)  OK  (47s)
+  NVDA Crypto    nu=2.3450  (2.3450)  OK  (51s)
+  NVDA AI        nu=2.2988  (2.2988)  OK  (49s)
+  AMD  Crypto    nu=2.1007  (2.1007)  OK  (51s)
+  AMD  AI        nu=2.1347  (2.1347)  OK  (54s)
+  QQQ  Crypto    nu=2.6157  (2.6157)  OK  (49s)
+  QQQ  AI        nu=2.5577  (2.5577)  OK  (54s)
+
+================================================================================
+T1 — COMPLETE PAIRWISE TAIL-CLASS TESTS (all 6 pairs x 2 eras)
+================================================================================
+
+  Pair          Era          nu_A     nu_B     gap        LR         p  verdict
+  ------------------------------------------------------------------------
+  BTC-NVDA    Crypto     2.1465   2.3450  0.1986     8.970    0.0027  DIFFERENT
+  BTC-NVDA    AI         2.2644   2.2988  0.0344     0.234    0.6283  same class
+
+  BTC-AMD     Crypto     2.1465   2.1007  0.0458     0.640    0.4237  same class
+  BTC-AMD     AI         2.2644   2.1347  0.1296     3.760    0.0525  same class
+
+  BTC-QQQ     Crypto     2.1465   2.6157  0.4692    39.849    0.0000  DIFFERENT
+  BTC-QQQ     AI         2.2644   2.5577  0.2933    13.428    0.0002  DIFFERENT
+
+  NVDA-AMD     Crypto     2.3450   2.1007  0.2443    11.924    0.0006  DIFFERENT
+  NVDA-AMD     AI         2.2988   2.1347  0.1641     5.225    0.0223  DIFFERENT
+
+  NVDA-QQQ     Crypto     2.3450   2.6157  0.2707     9.483    0.0021  DIFFERENT
+  NVDA-QQQ     AI         2.2988   2.5577  0.2589     9.256    0.0023  DIFFERENT
+
+  AMD-QQQ     Crypto     2.1007   2.6157  0.5150    42.704    0.0000  DIFFERENT
+  AMD-QQQ     AI         2.1347   2.5577  0.4230    27.624    0.0000  DIFFERENT
+
+  TAIL-CLASS PARTITION (same-class links at 5% level):
+    Crypto  : BTC~AMD
+    AI      : BTC~NVDA, BTC~AMD
+
+  THE HEADLINE CELLS:
+    NVDA-QQQ Crypto: p=0.0021  ('NVDA was a normal tech stock' <-> same class as QQQ)
+    NVDA-QQQ AI:     p=0.0023
+    NVDA-BTC Crypto: p=0.0027
+    NVDA-BTC AI:     p=0.6283  ('now purely speculative' <-> same class as BTC)
+
+================================================================================
+T2 — NVDA tail-class allegiance: rolling d(NVDA,BTC) vs d(NVDA,QQQ)
+================================================================================
+  Rolling nu for BTC... 86 windows
+  Rolling nu for NVDA... 86 windows
+  Rolling nu for AMD... 86 windows
+  Rolling nu for QQQ... 86 windows
+  Saved rolling_nu_series.csv
+  Saved figures/nvda_allegiance.png
+  Crypto  : NVDA closer to BTC in 67% of windows (mean allegiance -0.1052)
+  AI      : NVDA closer to BTC in 49% of windows (mean allegiance -0.0109)
+
+ALL DONE. Output: tail_class_taxonomy_output.txt | figures/nvda_allegiance.png

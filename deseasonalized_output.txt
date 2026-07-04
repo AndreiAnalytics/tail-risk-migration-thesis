@@ -1,0 +1,34 @@
+Loading data...
+Warming up JIT...
+Fitter validation: BTC AI raw nu=2.2644 (expect 2.2644)  [44s]  OK
+
+GAS-t(mu) on DESEASONALISED hourly returns (hour-of-day std removed)
+Cell            nu_deseas    nu_raw    shift
+---------------------------------------------
+BTC  Crypto       2.1000    2.1465  -0.0465  (1447s)
+BTC  AI           3.4873    2.2644  +1.2229  (51s)
+NVDA Crypto       2.1000    2.3450  -0.2450  (1381s)
+NVDA AI           4.1338    2.2988  +1.8350  (44s)
+AMD  Crypto       2.1000    2.1007  -0.0007  (1293s)
+AMD  AI           3.7064    2.1347  +1.5717  (42s)
+QQQ  Crypto       2.1000    2.6157  -0.5157  (1302s)
+QQQ  AI           4.4955    2.5577  +1.9378  (43s)
+
+KEY LR TESTS on deseasonalised returns:
+Pair        Era             LR         p  verdict
+------------------------------------------------
+BTC-NVDA   Crypto       0.000    1.0000  same class
+BTC-NVDA   AI          14.346    0.0002  DIFFERENT
+
+BTC-AMD    Crypto       0.000    1.0000  same class
+BTC-AMD    AI           1.941    0.1636  same class
+
+BTC-QQQ    Crypto       0.000    1.0000  same class
+BTC-QQQ    AI          30.097    0.0000  DIFFERENT
+
+NVDA-QQQ    Crypto       0.000    1.0000  same class
+NVDA-QQQ    AI           2.916    0.0877  same class
+
+VERDICT: if BTC-NVDA is DIFFERENT (Crypto) and same (AI) here, the
+taxonomy is robust to diurnal seasonality and the headline stands.
+ALL DONE. Output: deseasonalized_output.txt

@@ -1,0 +1,511 @@
+########################################################################
+CELL [0] (markdown)
+########################################################################
+# Results Check — Tail-Risk Migration Hypothesis
+**Goal:** Quick empirical verdict on whether the BTC→AI equity migration story has legs, or whether the thesis needs a direction change.
+
+Structure:
+1. Data & returns
+2. Return descriptives by era
+3. GAS-t model (full sample per asset)
+4. Time-varying volatility & Expected Shortfall
+5. The migration test — the key chart
+6. Tail coincidence
+7. Verdict
+
+########################################################################
+CELL [1] (code)
+########################################################################
+import numpy as np
+import pandas as pd
+import matplotlib.pyplot as plt
+import matplotlib.patches as mpatches
+from scipy.optimize import minimize
+from scipy.special import gammaln
+from scipy import stats
+import warnings
+warnings.filterwarnings('ignore')
+
+plt.rcParams['figure.dpi'] = 120
+plt.rcParams['font.family'] = 'serif'
+plt.rcParams['axes.spines.top'] = False
+plt.rcParams['axes.spines.right'] = False
+
+COLORS  = {'BTC': '#F7931A', 'NVDA': '#76B900', 'AMD': '#ED1C24', 'QQQ': '#0066CC'}
+ASSETS  = ['BTC', 'NVDA', 'AMD', 'QQQ']
+
+# Era boundaries
+CRYPTO_START = pd.Timestamp('2018-01-01')
+CRYPTO_END   = pd.Timestamp('2021-12-31')
+AI_START     = pd.Timestamp('2022-01-01')
+AI_END       = pd.Timestamp('2025-12-31')
+
+DATA_PATH = r'C:\Users\andre\Documents\Bachelor_Thesis\Data\Unified_Market_Data_BTC_2018_2025.csv'
+print('Setup complete.')
+
+########################################################################
+CELL [2] (markdown)
+########################################################################
+## 1. Load data and compute returns
+
+########################################################################
+CELL [3] (code)
+########################################################################
+raw = pd.read_csv(DATA_PATH)
+raw['DateTime'] = pd.to_datetime(raw['DateTime'])
+raw = raw.sort_values(['Symbol', 'DateTime']).reset_index(drop=True)
+
+# VWAP-based log returns within each symbol
+raw['Log_Return'] = raw.groupby('Symbol')['VWAP'].transform(
+    lambda x: np.log(x / x.shift(1))
+)
+
+df = raw.dropna(subset=['Log_Return']).copy()
+df['Era'] = np.where(df['DateTime'] <= CRYPTO_END, 'Crypto (2018-2021)', 'AI (2022-2025)')
+
+print('Coverage:')
+print(df.groupby('Symbol')['DateTime'].agg(Start='min', End='max', Bars='count').to_string())
+print(f'\nTotal observations: {len(df):,}')
+
+########################################################################
+CELL [4] (markdown)
+########################################################################
+## 2. Return descriptives by era
+Key stats: annualised volatility, skewness, excess kurtosis — all split by era.
+
+########################################################################
+CELL [5] (code)
+########################################################################
+N_ANNUAL = 252 * 15.9  # ~4007 hourly bars per year (from thesis)
+
+rows = []
+for sym in ASSETS:
+    for era_name, era_start, era_end in [
+        ('Crypto (2018-21)', CRYPTO_START, CRYPTO_END),
+        ('AI   (2022-25)',   AI_START,     AI_END)
+    ]:
+        mask = (df['Symbol'] == sym) & (df['DateTime'] >= era_start) & (df['DateTime'] <= era_end)
+        r = df.loc[mask, 'Log_Return']
+        rows.append({
+            'Asset': sym, 'Era': era_name,
+            'Ann. Vol (%)':  round(r.std() * np.sqrt(N_ANNUAL) * 100, 1),
+            'Skewness':      round(r.skew(), 3),
+            'Exc. Kurtosis': round(r.kurt(), 1),
+            'Min (%)':       round(r.min() * 100, 2),
+            'Bars':          len(r)
+        })
+
+stats_table = pd.DataFrame(rows).set_index(['Asset', 'Era'])
+print(stats_table.to_string())
+
+########################################################################
+CELL [6] (code)
+########################################################################
+# Return time-series with era shading
+fig, axes = plt.subplots(4, 1, figsize=(14, 10), sharex=True)
+fig.suptitle('Hourly Log-Returns by Asset (2018-2025)', fontsize=13, fontweight='bold')
+
+for ax, sym in zip(axes, ASSETS):
+    mask = df['Symbol'] == sym
+    sub  = df[mask]
+    ax.plot(sub['DateTime'], sub['Log_Return'] * 100,
+            color=COLORS[sym], linewidth=0.3, alpha=0.7)
+    ax.axvspan(CRYPTO_START, CRYPTO_END, alpha=0.07, color='orange', label='Crypto era')
+    ax.axvspan(AI_START,     AI_END,     alpha=0.07, color='blue',   label='AI era')
+    ax.set_ylabel(f'{sym} (%)', fontsize=9)
+    ax.axhline(0, color='black', linewidth=0.4)
+
+axes[0].legend(loc='upper right', fontsize=8)
+axes[-1].set_xlabel('Date')
+plt.tight_layout()
+plt.show()
+
+########################################################################
+CELL [7] (markdown)
+########################################################################
+## 3. GAS-t model estimation
+Fits a Student-t score-driven volatility model to each asset over the full sample.
+
+Update equation: $f_{t+1} = \omega + \beta f_t + \alpha u_t$ where $u_t = \frac{(\nu+1)y_t^2}{(\nu-2)\sigma_t^2 + y_t^2} - 1$
+
+########################################################################
+CELL [8] (code)
+########################################################################
+def gas_t_filter(params, y):
+    """Returns log-variance path f and variance path sigma2."""
+    omega, beta, alpha, nu = params
+    T = len(y)
+    f      = np.empty(T)
+    sigma2 = np.empty(T)
+    f[0]      = np.log(np.var(y))
+    sigma2[0] = np.exp(f[0])
+    for t in range(1, T):
+        u        = (nu + 1) * y[t-1]**2 / ((nu - 2) * sigma2[t-1] + y[t-1]**2) - 1
+        f[t]     = omega + beta * f[t-1] + alpha * u
+        sigma2[t] = np.exp(f[t])
+    return f, sigma2
+
+
+def neg_loglik(params, y):
+    omega, beta, alpha, nu = params
+    if nu <= 2.05 or abs(beta) >= 0.9999 or alpha <= 0: return 1e10
+    f, sigma2 = gas_t_filter(params, y)
+    ll = (gammaln((nu + 1) / 2) - gammaln(nu / 2)
+          - 0.5 * np.log(np.pi * (nu - 2))
+          - 0.5 * f
+          - 0.5 * (nu + 1) * np.log(1 + y**2 / ((nu - 2) * sigma2)))
+    return -np.sum(ll)
+
+
+def fit_gas(y, verbose=True, label=''):
+    best, best_res = np.inf, None
+    for init in [[0.01, 0.97, 0.05, 5.0],
+                 [0.05, 0.90, 0.08, 4.0],
+                 [0.00, 0.95, 0.04, 8.0]]:
+        res = minimize(neg_loglik, init, args=(y,), method='L-BFGS-B',
+                       bounds=[(-2, 2), (0.5, 0.9999), (1e-4, 0.5), (2.1, 50)])
+        if res.fun < best:
+            best, best_res = res.fun, res
+    if verbose:
+        o, b, a, n = best_res.x
+        print(f'{label:5s}  omega={o:.4f}  beta={b:.4f}  alpha={a:.4f}  nu={n:.2f}  LL={-best:.1f}')
+    return best_res
+
+
+print('Fitting GAS-t to each asset (full sample)...')
+print(f'{"Asset":5s}  {"omega":>10} {"beta":>10} {"alpha":>10} {"nu":>8}  {"LL":>12}')
+print('-' * 65)
+
+gas_results = {}
+for sym in ASSETS:
+    y = df.loc[df['Symbol'] == sym, 'Log_Return'].values
+    gas_results[sym] = fit_gas(y, verbose=True, label=sym)
+
+print('\nDone.')
+
+########################################################################
+CELL [9] (markdown)
+########################################################################
+## 4. Time-varying volatility
+
+########################################################################
+CELL [10] (code)
+########################################################################
+# Store volatility paths
+vol_paths = {}
+for sym in ASSETS:
+    sub  = df[df['Symbol'] == sym].copy()
+    y    = sub['Log_Return'].values
+    _, s = gas_t_filter(gas_results[sym].x, y)
+    vol_paths[sym] = pd.Series(np.sqrt(s) * 100, index=sub['DateTime'].values)
+
+# Annualised vol (multiply hourly vol by sqrt(N_ANNUAL))
+fig, ax = plt.subplots(figsize=(14, 5))
+ax.axvspan(CRYPTO_START, CRYPTO_END, alpha=0.08, color='orange')
+ax.axvspan(AI_START,     AI_END,     alpha=0.08, color='steelblue')
+
+for sym in ASSETS:
+    # 24h rolling mean of hourly vol for readability
+    v = vol_paths[sym].rolling(24).mean()
+    ax.plot(v.index, v.values, color=COLORS[sym], linewidth=0.8,
+            label=sym, alpha=0.9)
+
+ax.set_title('GAS-t Time-Varying Volatility (24h rolling mean of hourly $\\sigma_t$)', fontsize=12)
+ax.set_ylabel('Hourly volatility (%)')
+ax.legend()
+
+# Add era labels
+ax.text(pd.Timestamp('2019-06-01'), ax.get_ylim()[1]*0.93,
+        'Crypto era', color='darkorange', fontsize=9, alpha=0.8)
+ax.text(pd.Timestamp('2023-06-01'), ax.get_ylim()[1]*0.93,
+        'AI era', color='steelblue', fontsize=9, alpha=0.8)
+plt.tight_layout()
+plt.show()
+
+########################################################################
+CELL [11] (markdown)
+########################################################################
+## 5. Expected Shortfall (5%)
+For $Y_t \sim t(0, \sigma_t, \nu)$, the left-tail ES at level $p=0.05$ is:
+$$\text{ES}_{0.05,t} = \sigma_t \cdot \frac{f(q_p)}{p} \cdot \frac{\nu + q_p^2}{\nu - 1}$$
+where $q_p = t^{-1}(p; \nu)$ and $f$ is the standard-t PDF.
+
+########################################################################
+CELL [12] (code)
+########################################################################
+def compute_es(sigma, nu, p=0.05):
+    """Expected Shortfall at level p for Student-t(0, sigma, nu). Returns positive value."""
+    q   = stats.t.ppf(p, df=nu)          # negative quantile
+    pdf = stats.t.pdf(q, df=nu)
+    return sigma * (pdf / p) * (nu + q**2) / (nu - 1)
+
+
+es_paths = {}
+for sym in ASSETS:
+    sub     = df[df['Symbol'] == sym].copy()
+    y       = sub['Log_Return'].values
+    _, s2   = gas_t_filter(gas_results[sym].x, y)
+    nu      = gas_results[sym].x[3]
+    sigma   = np.sqrt(s2)
+    es      = compute_es(sigma, nu) * 100   # in percent
+    es_paths[sym] = pd.Series(es, index=sub['DateTime'].values)
+
+fig, ax = plt.subplots(figsize=(14, 5))
+ax.axvspan(CRYPTO_START, CRYPTO_END, alpha=0.08, color='orange')
+ax.axvspan(AI_START,     AI_END,     alpha=0.08, color='steelblue')
+
+for sym in ASSETS:
+    v = es_paths[sym].rolling(24).mean()
+    ax.plot(v.index, v.values, color=COLORS[sym], linewidth=0.8, label=sym)
+
+ax.set_title('Time-Varying Expected Shortfall at 5% (24h rolling mean)', fontsize=12)
+ax.set_ylabel('ES (%, loss expressed as positive)')
+ax.legend()
+plt.tight_layout()
+plt.show()
+
+########################################################################
+CELL [13] (markdown)
+########################################################################
+## 6. The migration test — the key chart
+If tail-risk migrated, the ES distribution of NVDA/AMD in the **AI era** should resemble the ES distribution of BTC in the **Crypto era** more than it resembles equities in the crypto era.
+
+########################################################################
+CELL [14] (code)
+########################################################################
+# Average ES by asset by era
+print('=== Average hourly ES (%) by era ===')
+era_es = {}
+for sym in ASSETS:
+    s = es_paths[sym]
+    s.index = pd.to_datetime(s.index)
+    crypto = s[(s.index >= CRYPTO_START) & (s.index <= CRYPTO_END)].mean()
+    ai     = s[(s.index >= AI_START)     & (s.index <= AI_END)].mean()
+    era_es[sym] = {'Crypto era': round(crypto, 4), 'AI era': round(ai, 4),
+                   'Change': round(ai - crypto, 4)}
+    print(f'{sym:5s}  Crypto era: {crypto:.4f}%   AI era: {ai:.4f}%   Change: {ai-crypto:+.4f}%')
+
+########################################################################
+CELL [15] (code)
+########################################################################
+# THE KEY CHART: ES distributions — BTC crypto era vs NVDA/AMD AI era
+fig, axes = plt.subplots(1, 3, figsize=(15, 5), sharey=False)
+fig.suptitle('ES Distribution: BTC Crypto Era vs Equity AI Era\n'
+             '(If distributions overlap, tail-risk migrated)', fontsize=12, fontweight='bold')
+
+btc_crypto = es_paths['BTC']
+btc_crypto.index = pd.to_datetime(btc_crypto.index)
+btc_crypto = btc_crypto[(btc_crypto.index >= CRYPTO_START) & (btc_crypto.index <= CRYPTO_END)]
+
+for ax, sym in zip(axes, ['NVDA', 'AMD', 'QQQ']):
+    eq_ai = es_paths[sym].copy()
+    eq_ai.index = pd.to_datetime(eq_ai.index)
+    eq_ai = eq_ai[(eq_ai.index >= AI_START) & (eq_ai.index <= AI_END)]
+
+    eq_crypto = es_paths[sym].copy()
+    eq_crypto.index = pd.to_datetime(eq_crypto.index)
+    eq_crypto = eq_crypto[(eq_crypto.index >= CRYPTO_START) & (eq_crypto.index <= CRYPTO_END)]
+
+    bins = np.linspace(0, max(btc_crypto.quantile(0.99),
+                              eq_ai.quantile(0.99)) * 1.05, 60)
+
+    ax.hist(btc_crypto, bins=bins, density=True, alpha=0.5,
+            color=COLORS['BTC'], label='BTC crypto era')
+    ax.hist(eq_ai,      bins=bins, density=True, alpha=0.5,
+            color=COLORS[sym],  label=f'{sym} AI era')
+    ax.hist(eq_crypto,  bins=bins, density=True, alpha=0.3,
+            color='grey', label=f'{sym} crypto era', linestyle='--')
+
+    ax.axvline(btc_crypto.mean(), color=COLORS['BTC'], linewidth=1.5, linestyle='--')
+    ax.axvline(eq_ai.mean(),      color=COLORS[sym],  linewidth=1.5, linestyle='--')
+
+    ax.set_title(f'BTC crypto vs {sym} AI', fontsize=10)
+    ax.set_xlabel('ES (%)')
+    ax.legend(fontsize=7)
+
+plt.tight_layout()
+plt.show()
+
+########################################################################
+CELL [16] (code)
+########################################################################
+# KS test: BTC crypto era ES vs equity AI era ES
+print('=== Kolmogorov-Smirnov test: BTC crypto ES vs equity AI ES ===')
+print('(small p-value = distributions are DIFFERENT; large = SIMILAR)')
+print()
+btc_c = btc_crypto.values
+for sym in ['NVDA', 'AMD', 'QQQ']:
+    eq_ai = es_paths[sym].copy()
+    eq_ai.index = pd.to_datetime(eq_ai.index)
+    eq_ai = eq_ai[(eq_ai.index >= AI_START) & (eq_ai.index <= AI_END)].values
+    ks_stat, p_val = stats.ks_2samp(btc_c, eq_ai)
+    print(f'BTC crypto vs {sym} AI:  KS={ks_stat:.4f}  p={p_val:.4f}')
+
+########################################################################
+CELL [17] (markdown)
+########################################################################
+## 7. Tail coincidence — do extreme days cluster across assets?
+Define a tail event as a return below the 5th percentile of each asset's return distribution. Then ask: in each era, how often does a BTC tail event coincide with an equity tail event on the same hour?
+
+########################################################################
+CELL [18] (code)
+########################################################################
+# Pivot to wide format — only hours where all assets have data
+pivot = df.pivot_table(index='DateTime', columns='Symbol', values='Log_Return')
+pivot = pivot.dropna()
+
+# Define tail events (bottom 5th percentile per asset, computed over full sample)
+tail_flags = pd.DataFrame(index=pivot.index)
+for sym in ASSETS:
+    q5 = pivot[sym].quantile(0.05)
+    tail_flags[sym] = (pivot[sym] < q5).astype(int)
+
+tail_flags['Era'] = np.where(tail_flags.index <= CRYPTO_END, 'Crypto', 'AI')
+
+print('=== Tail coincidence: P(equity tail | BTC tail) by era ===')
+print('How often does a BTC tail event coincide with an equity tail on the same bar?\n')
+for era in ['Crypto', 'AI']:
+    sub = tail_flags[tail_flags['Era'] == era]
+    btc_tail = sub['BTC'] == 1
+    n_btc = btc_tail.sum()
+    print(f'{era} era  ({len(sub):,} bars, {n_btc} BTC tail events):')
+    for sym in ['NVDA', 'AMD', 'QQQ']:
+        joint = (btc_tail & (sub[sym] == 1)).sum()
+        pct   = joint / n_btc * 100
+        print(f'  P({sym} tail | BTC tail) = {pct:.1f}%  ({joint} joint events)')
+    print()
+
+########################################################################
+CELL [19] (code)
+########################################################################
+# Rolling 90-day tail coincidence (BTC & NVDA) — does it increase in AI era?
+joint_btc_nvda = (tail_flags['BTC'] & tail_flags['NVDA']).astype(float)
+rolling_coincidence = joint_btc_nvda.rolling(window=90*16).mean() * 100  # 90 trading days
+
+fig, ax = plt.subplots(figsize=(13, 4))
+ax.axvspan(CRYPTO_START, CRYPTO_END, alpha=0.08, color='orange')
+ax.axvspan(AI_START,     AI_END,     alpha=0.08, color='steelblue')
+ax.plot(rolling_coincidence.index, rolling_coincidence.values,
+        color='black', linewidth=0.9)
+ax.set_title('Rolling 90-day Joint Tail Event Rate: BTC & NVDA (% of hours)', fontsize=11)
+ax.set_ylabel('%')
+ax.axhline(0.05 * 0.05 * 100, color='red', linestyle='--', linewidth=0.8,
+           label='Independence baseline (0.25%)')
+ax.legend()
+plt.tight_layout()
+plt.show()
+
+########################################################################
+CELL [20] (markdown)
+########################################################################
+## 8. Return correlation by era
+Simple but important: did BTC become more correlated with AI equities in the AI era?
+
+########################################################################
+CELL [21] (code)
+########################################################################
+import matplotlib.gridspec as gridspec
+
+fig = plt.figure(figsize=(12, 4))
+gs  = gridspec.GridSpec(1, 2)
+
+for i, (era_name, era_start, era_end) in enumerate([
+    ('Crypto era (2018-2021)', CRYPTO_START, CRYPTO_END),
+    ('AI era (2022-2025)',     AI_START,     AI_END)
+]):
+    sub  = pivot[(pivot.index >= era_start) & (pivot.index <= era_end)]
+    corr = sub[ASSETS].corr()
+
+    ax = fig.add_subplot(gs[i])
+    im = ax.imshow(corr, cmap='RdYlGn', vmin=-0.2, vmax=1)
+    ax.set_xticks(range(len(ASSETS))); ax.set_xticklabels(ASSETS)
+    ax.set_yticks(range(len(ASSETS))); ax.set_yticklabels(ASSETS)
+    ax.set_title(era_name, fontsize=10)
+    for r in range(len(ASSETS)):
+        for c in range(len(ASSETS)):
+            ax.text(c, r, f'{corr.iloc[r,c]:.2f}', ha='center', va='center', fontsize=9)
+    plt.colorbar(im, ax=ax, fraction=0.046)
+
+fig.suptitle('Pairwise Return Correlation by Era', fontsize=12, fontweight='bold')
+plt.tight_layout()
+plt.show()
+
+########################################################################
+CELL [22] (code)
+########################################################################
+# Rolling 60-day correlation: BTC vs NVDA and BTC vs AMD
+roll_corr_nvda = pivot['BTC'].rolling(60*16).corr(pivot['NVDA'])
+roll_corr_amd  = pivot['BTC'].rolling(60*16).corr(pivot['AMD'])
+
+fig, ax = plt.subplots(figsize=(13, 4))
+ax.axvspan(CRYPTO_START, CRYPTO_END, alpha=0.08, color='orange')
+ax.axvspan(AI_START,     AI_END,     alpha=0.08, color='steelblue')
+ax.plot(roll_corr_nvda.index, roll_corr_nvda.values,
+        color=COLORS['NVDA'], linewidth=0.9, label='BTC-NVDA')
+ax.plot(roll_corr_amd.index,  roll_corr_amd.values,
+        color=COLORS['AMD'],  linewidth=0.9, label='BTC-AMD')
+ax.axhline(0, color='black', linewidth=0.5, linestyle='--')
+ax.set_title('Rolling 60-day Return Correlation: BTC vs AI Equities', fontsize=11)
+ax.set_ylabel('Pearson correlation')
+ax.legend()
+plt.tight_layout()
+plt.show()
+
+########################################################################
+CELL [23] (markdown)
+########################################################################
+## 9. Bonus: Does BTC volatility lead equity volatility?
+A basic lead-lag check: does lagged BTC squared return predict NVDA/AMD squared return? If yes, BTC volatility is a forward indicator — a potentially stronger angle for the thesis.
+
+########################################################################
+CELL [24] (code)
+########################################################################
+sq = pivot[ASSETS] ** 2  # squared returns as volatility proxy
+
+print('=== Lead-lag: correlation of BTC^2_t with NVDA^2_{t+k} ===')
+print('Positive correlation at k>0 means BTC volatility leads equity volatility')
+print()
+lags = range(-12, 13)  # -12h to +12h
+for sym in ['NVDA', 'AMD']:
+    corrs = [sq['BTC'].corr(sq[sym].shift(-k)) for k in lags]
+    best_lag = list(lags)[np.argmax(corrs)]
+    best_corr = max(corrs)
+    print(f'BTC -> {sym}: peak correlation {best_corr:.4f} at lag {best_lag}h')
+
+# Plot lead-lag profile
+fig, ax = plt.subplots(figsize=(10, 4))
+for sym in ['NVDA', 'AMD']:
+    corrs = [sq['BTC'].corr(sq[sym].shift(-k)) for k in lags]
+    ax.plot(list(lags), corrs, marker='o', markersize=3,
+            color=COLORS[sym], label=f'BTC -> {sym}', linewidth=1.2)
+ax.axvline(0, color='black', linewidth=0.6, linestyle='--')
+ax.axhline(0, color='black', linewidth=0.4)
+ax.set_xlabel('Lag k (hours) — positive k = BTC leads equity')
+ax.set_ylabel('Correlation of squared returns')
+ax.set_title('Lead-Lag Volatility Correlation: BTC squared returns vs Equity', fontsize=11)
+ax.legend()
+plt.tight_layout()
+plt.show()
+
+########################################################################
+CELL [25] (markdown)
+########################################################################
+## 10. Verdict
+
+Read the outputs above and fill in:
+
+| Question | Result | Implication |
+|---|---|---|
+| Did NVDA/AMD volatility increase in AI era? | *(check Ann. Vol table)* | |
+| Does NVDA/AMD AI era ES match BTC crypto era ES? | *(check key chart)* | |
+| Did BTC-equity correlation increase in AI era? | *(check heatmaps)* | |
+| Did tail coincidence increase in AI era? | *(check coincidence table)* | |
+| Does BTC vol lead equity vol? | *(check lead-lag)* | |
+
+**If migration story holds:** ES distributions overlap, correlation increased, tail coincidence increased → continue thesis as planned.
+
+**If migration story is weak:** Pivot angle options:
+- Focus on the *lead-lag* result if BTC leads equity volatility by 1-3h — that's a tradeable, publishable finding
+- Reframe as *decoupling*: AI equities developed their own volatility regime independent of crypto
+- Narrow scope: NVDA-specific (not sector-wide) volatility dynamics during the AI buildout
+

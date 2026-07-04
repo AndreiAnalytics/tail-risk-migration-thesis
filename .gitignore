@@ -1,0 +1,25 @@
+# Licensed / large data — TAQ-derived data must not be redistributed
+Data/
+
+# LaTeX build artifacts
+*.aux
+*.log
+*.out
+*.toc
+*.lof
+*.lot
+*.bbl
+*.blg
+*.synctex.gz
+
+# Python
+__pycache__/
+*.pyc
+
+# Backups and scratch
+Results_Check_backup.ipynb
+run_horse_race_stable.py
+~$*
+.claude/
+.vscode/
+*.pdf

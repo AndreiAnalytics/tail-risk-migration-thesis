@@ -1,0 +1,26 @@
+Loading data...
+
+========================================================================================
+HILL CALIBRATION: observed Hill(z) vs parametric-bootstrap band under fitted t(nu)
+  B=2000 simulations per cell; simulated samples standardised like z_t
+========================================================================================
+
+  Cell             nu_fit   Hill_obs   sim mean        sim 95% band        p  verdict
+  --------------------------------------------------------------------------------------
+  BTC  Crypto     2.5249     1.9692     2.3379  [ 2.1217,  2.5702]   0.0000  HEAVIER than t(nu)
+  BTC  AI         2.4736     2.2079     2.3046  [ 2.1019,  2.5306]   0.4050  consistent with t(nu)
+  NVDA Crypto     2.5224     2.6794     2.3367  [ 2.1257,  2.5725]   0.0020  LIGHTER than t(nu)
+  NVDA AI         2.5149     2.8195     2.3343  [ 2.1149,  2.5633]   0.0000  LIGHTER than t(nu)
+  AMD  Crypto     2.5140     2.5193     2.3341  [ 2.1282,  2.5585]   0.0980  consistent with t(nu)
+  AMD  AI         2.4412     2.8087     2.2789  [ 2.0723,  2.5050]   0.0000  LIGHTER than t(nu)
+  QQQ  Crypto     2.9427     2.9473     2.6274  [ 2.3933,  2.8817]   0.0170  LIGHTER than t(nu)
+  QQQ  AI         2.9261     3.0399     2.6081  [ 2.3676,  2.8763]   0.0020  LIGHTER than t(nu)
+
+  READING GUIDE:
+  'consistent'  -> fitted nu genuinely describes that asset's extreme tail.
+  'LIGHTER'     -> nu is a bulk-shape parameter for this asset; its extreme
+                   tail decays faster than t(nu). Reactive volatility (high
+                   GARCH alpha) absorbs extremes into sigma_t.
+  If BTC is consistent but NVDA is LIGHTER, the 'same tail class' claim needs
+  qualifying: same conditional-density shape, different extreme-tail exponent.
+
