@@ -1,0 +1,75 @@
+Loading unified data...
+Loading raw 24/7 BTC data...
+Unified: 127,686 rows | BTC raw: 70,993 rows (24/7)
+
+Warming up numba JIT...
+Ready.
+
+================================================================================
+P1b — HILL TAIL INDEX on GARCH-standardised residuals z_t (left tail)
+  This targets the INNOVATION tail — the same object as nu — 
+  nonparametrically. P1-on-raw-returns measured the unconditional tail
+  (confounded by vol dynamics) and is superseded by this test.
+================================================================================
+
+  Cell            Hill alpha(z)              95% CI  (GAS nu ref)
+  --------------------------------------------------------------
+  BTC  Crypto           1.9692  [ 1.8023,  2.1681]  (nu=2.1465)
+  BTC  AI               2.2079  [ 2.0066,  2.4372]  (nu=2.2644)
+  NVDA Crypto           2.6794  [ 2.4510,  2.9684]  (nu=2.3450)
+  NVDA AI               2.8195  [ 2.5861,  3.0931]  (nu=2.2988)
+  AMD  Crypto           2.5193  [ 2.3414,  2.7775]  (nu=2.1007)
+  AMD  AI               2.8087  [ 2.5720,  3.0779]  (nu=2.1347)
+  QQQ  Crypto           2.9473  [ 2.7066,  3.2080]  (nu=2.6157)
+  QQQ  AI               3.0399  [ 2.8055,  3.3236]  (nu=2.5577)
+
+  BOOTSTRAP TEST of innovation-tail gap alpha_BTC - alpha_X per era:
+  Pair        Era            gap    boot p  verdict
+  -------------------------------------------------------
+  BTC-NVDA   Crypto     -0.7102    0.0000  DIFFERENT
+  BTC-NVDA   AI         -0.6116    0.0000  DIFFERENT
+
+  BTC-AMD    Crypto     -0.5500    0.0000  DIFFERENT
+  BTC-AMD    AI         -0.6008    0.0020  DIFFERENT
+
+  BTC-QQQ    Crypto     -0.9781    0.0000  DIFFERENT
+  BTC-QQQ    AI         -0.8320    0.0000  DIFFERENT
+
+================================================================================
+P3b — TRUE OVERNIGHT LEAD-LAG with 24/7 BTC data
+  Overnight window: strictly AFTER the equity close bar and strictly
+  BEFORE the equity open bar (no shared hours -> genuine prediction).
+  Weekend BTC trading included in Friday->Monday windows.
+================================================================================
+
+  === Target: NVDA ===
+  Crypto era: 998 days, median overnight window = 8 BTC hours
+    BTC overnight crash -> NVDA day tail      : P=0.100 vs base 0.050  OR= 2.23  p=0.0990 *  (n_joint=5)
+    BTC overnight crash -> NVDA OPEN-hour tail: P=0.160 vs base 0.050  OR= 4.11  p=0.0024 ***  (n_joint=8)
+    REVERSE: NVDA day tail -> BTC next night   : P=0.080 vs base 0.050  OR= 1.70  p=0.2381   (n_joint=4)
+  AI era: 1001 days, median overnight window = 8 BTC hours
+    BTC overnight crash -> NVDA day tail      : P=0.140 vs base 0.050  OR= 3.44  p=0.0096 ***  (n_joint=7)
+    BTC overnight crash -> NVDA OPEN-hour tail: P=0.320 vs base 0.050  OR=12.69  p=0.0000 ***  (n_joint=16)
+    REVERSE: NVDA day tail -> BTC next night   : P=0.140 vs base 0.050  OR= 3.43  p=0.0097 ***  (n_joint=7)
+
+  === Target: AMD ===
+  Crypto era: 998 days, median overnight window = 8 BTC hours
+    BTC overnight crash -> AMD day tail      : P=0.120 vs base 0.050  OR= 2.80  p=0.0340 **  (n_joint=6)
+    BTC overnight crash -> AMD OPEN-hour tail: P=0.140 vs base 0.050  OR= 3.43  p=0.0098 ***  (n_joint=7)
+    REVERSE: AMD day tail -> BTC next night   : P=0.100 vs base 0.050  OR= 2.23  p=0.0993 *  (n_joint=5)
+  AI era: 989 days, median overnight window = 8 BTC hours
+    BTC overnight crash -> AMD day tail      : P=0.120 vs base 0.051  OR= 2.77  p=0.0354 **  (n_joint=6)
+    BTC overnight crash -> AMD OPEN-hour tail: P=0.360 vs base 0.051  OR=15.94  p=0.0000 ***  (n_joint=18)
+    REVERSE: AMD day tail -> BTC next night   : P=0.080 vs base 0.051  OR= 1.69  p=0.2432   (n_joint=4)
+
+  === Target: QQQ ===
+  Crypto era: 998 days, median overnight window = 8 BTC hours
+    BTC overnight crash -> QQQ day tail      : P=0.120 vs base 0.050  OR= 2.80  p=0.0340 **  (n_joint=6)
+    BTC overnight crash -> QQQ OPEN-hour tail: P=0.120 vs base 0.050  OR= 2.80  p=0.0340 **  (n_joint=6)
+    REVERSE: QQQ day tail -> BTC next night   : P=0.160 vs base 0.050  OR= 4.10  p=0.0024 ***  (n_joint=8)
+  AI era: 996 days, median overnight window = 8 BTC hours
+    BTC overnight crash -> QQQ day tail      : P=0.120 vs base 0.050  OR= 2.80  p=0.0343 **  (n_joint=6)
+    BTC overnight crash -> QQQ OPEN-hour tail: P=0.420 vs base 0.050  OR=22.90  p=0.0000 ***  (n_joint=21)
+    REVERSE: QQQ day tail -> BTC next night   : P=0.140 vs base 0.050  OR= 3.41  p=0.0100 ***  (n_joint=7)
+
+ALL DONE. Output: perspective_tests2_output.txt

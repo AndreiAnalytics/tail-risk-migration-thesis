@@ -1,0 +1,34 @@
+Loading data...
+RTH-only 1-hour returns: 39,997
+Warming up JIT...
+
+GAS-t(mu) on REGULAR-HOURS bars only (10:00-15:00)
+Cell                 T    nu_RTH   nu_full    shift
+----------------------------------------------------
+BTC  Crypto      5027    2.5074    2.1465  +0.3609  (16s)
+BTC  AI          4991    3.3502    2.2644  +1.0858  (14s)
+NVDA Crypto      5035    5.8424    2.3450  +3.4974  (13s)
+NVDA AI          4964    4.8397    2.2988  +2.5409  (13s)
+AMD  Crypto      5035    5.1494    2.1007  +3.0487  (13s)
+AMD  AI          4926    5.6046    2.1347  +3.4699  (13s)
+QQQ  Crypto      5035    4.9309    2.6157  +2.3152  (15s)
+QQQ  AI          4944    5.1222    2.5577  +2.5645  (14s)
+
+KEY LR TESTS on RTH-only bars:
+Pair        Era             LR         p  verdict
+------------------------------------------------
+BTC-NVDA   Crypto     120.026    0.0000  DIFFERENT
+BTC-NVDA   AI          19.148    0.0000  DIFFERENT
+
+BTC-AMD    Crypto      95.171    0.0000  DIFFERENT
+BTC-AMD    AI          34.430    0.0000  DIFFERENT
+
+BTC-QQQ    Crypto      81.870    0.0000  DIFFERENT
+BTC-QQQ    AI          24.682    0.0000  DIFFERENT
+
+NVDA-QQQ    Crypto       2.677    0.1018  same class
+NVDA-QQQ    AI           0.331    0.5649  same class
+
+VERDICT GUIDE: if BTC-NVDA (AI) is still 'same class' and BTC-NVDA (Crypto)
+still 'DIFFERENT', the convergence is not an extended-hours artefact.
+ALL DONE. Output: rth_robustness_output.txt

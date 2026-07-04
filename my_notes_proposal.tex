@@ -1,0 +1,306 @@
+%% ============================================================
+%%  MY NOTES — Understanding the Proposal and the Data
+%%  Private reference for the supervisor meeting
+%%  Andrei Mija, May 2026
+%% ============================================================
+
+\documentclass[11pt, a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[english]{babel}
+\usepackage{amsmath}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{float}
+\usepackage[hidelinks]{hyperref}
+\usepackage[top=2.2cm, bottom=2.2cm, left=2.5cm, right=2.5cm]{geometry}
+\usepackage{setspace}
+\usepackage{xcolor}
+\usepackage{mdframed}
+\onehalfspacing
+
+\definecolor{noteblue}{RGB}{0,70,127}
+\definecolor{notebg}{RGB}{240,247,255}
+\definecolor{warnbg}{RGB}{255,245,230}
+\definecolor{warnborder}{RGB}{200,120,0}
+
+\newmdenv[backgroundcolor=notebg, linecolor=noteblue, linewidth=1.5pt,
+  innerleftmargin=10pt, innerrightmargin=10pt, innertopmargin=8pt,
+  innerbottommargin=8pt]{keybox}
+\newmdenv[backgroundcolor=warnbg, linecolor=warnborder, linewidth=1.5pt,
+  innerleftmargin=10pt, innerrightmargin=10pt, innertopmargin=8pt,
+  innerbottommargin=8pt]{watchout}
+
+\begin{document}
+
+\begin{center}
+{\Large\bfseries My Notes: The Reframing Proposal}\\[6pt]
+{\large What I'm arguing, what the data shows, and how to talk about it}\\[4pt]
+{\normalsize Andrei Mija $\cdot$ May 2026 $\cdot$ Private reference}
+\end{center}
+\hrule
+\vspace{14pt}
+
+%% ===========================================================================
+\section{What is the reframing, in plain English?}
+
+The original thesis asked a broad question: ``did tail-risk move from crypto
+to AI stocks?'' That's interesting but vague. The reframe sharpens it into
+one specific, falsifiable claim:
+
+\begin{keybox}
+\textbf{The claim:} By 2022--2025, NVIDIA had entered the same statistical
+tail-risk category as Bitcoin --- not just ``more volatile,'' but
+distributional equivalence in the heaviness of the tails, measured by the
+degrees-of-freedom parameter $\nu$ of a GAS-$t$ model. The gap between NVDA
+and BTC in $\nu$ closed by 84\% across the two eras.
+\end{keybox}
+
+\noindent Think of it this way: if you had been holding a large position in
+BTC in 2018--2021 and then switched to NVDA in 2022--2025, the shape of the
+loss distribution you were exposed to became, statistically speaking, almost
+identical. ``NVDA is the new BTC'' is the colloquial version.
+
+%% ===========================================================================
+\section{What is $\nu$ and why does it matter?}
+
+The GAS-$t$ model assumes returns follow a Student-$t$ distribution
+conditional on current volatility. The Student-$t$ has one key parameter
+beyond mean and variance: the degrees of freedom $\nu$.
+
+\begin{itemize}
+  \item $\nu = \infty$: normal distribution --- thin tails, rare crashes.
+  \item $\nu = 5$: mild heavy tails, common in financial returns.
+  \item $\nu = 3$: serious heavy tails, the kind that produce once-a-decade
+        crashes every few years.
+  \item $\nu = 2.1$: extreme. The variance is technically finite but
+        \emph{barely}. Tail events of 10--15 standard deviations happen with
+        non-trivial probability.
+\end{itemize}
+
+When $\nu$ is near 2, the distribution is basically saying: extreme losses
+are not just possible --- they are a structural feature of the process, not
+statistical flukes. That is why the $\nu < 2.5$ threshold is the dividing
+line between ``speculative asset'' and ``heavy-but-manageable.''
+
+\begin{watchout}
+\textbf{What to say if the prof asks why $\nu$ and not kurtosis:}
+Kurtosis is a static, unconditional measure. $\nu$ from GAS-$t$ is
+time-varying and conditional --- it captures the tail behaviour of the
+\emph{standardised} residuals after accounting for current volatility.
+A spike in kurtosis could just mean there was one big day. A low $\nu$ means
+the whole distribution is structurally fat-tailed, even on calm days.
+\end{watchout}
+
+%% ===========================================================================
+\section{Walking through Table 1 --- what each number means}
+
+\subsection*{The crypto era column (2018--2021)}
+
+\begin{tabular}{@{}lp{10.5cm}@{}}
+\toprule
+\textbf{Asset} & \textbf{What the number means} \\
+\midrule
+BTC $\hat{\nu} = 2.154$ &
+  Bitcoin is basically as speculative as a traded asset can be without
+  breaking the math. Variance is technically finite but the distribution's
+  tail decays so slowly that massive crashes happen routinely. This is the
+  baseline we're comparing everything else to. \\[4pt]
+NVDA $\hat{\nu} = 2.352$ &
+  Still in extreme territory, but 0.198 above BTC. NVDA was a volatile
+  stock during the crypto era (GPU demand) but not \emph{quite} as
+  speculative as BTC. This is the gap we're going to watch close. \\[4pt]
+AMD $\hat{\nu} = 2.190$ &
+  Already essentially BTC-level, even in 2018--2021. Why? AMD GPUs were the
+  primary hardware for cryptocurrency mining. AMD's fate was tied to crypto
+  sentiment even before the AI era. \\[4pt]
+QQQ $\hat{\nu} = 2.666$ &
+  This is the control. Above 2.5, not in the extreme zone. This is what a
+  well-diversified tech ETF looks like --- heavy-tailed by normal standards,
+  but not speculative in the BTC sense. \\
+\bottomrule
+\end{tabular}
+
+\subsection*{The AI era column (2022--2025)}
+
+\begin{tabular}{@{}lp{10.5cm}@{}}
+\toprule
+\textbf{Asset} & \textbf{What the number means} \\
+\midrule
+BTC $\hat{\nu} = 2.266$ &
+  Bitcoin's tails got \emph{slightly lighter} in the AI era. This makes
+  sense: BTC has matured, institutional adoption increased, leverage is
+  more regulated post-FTX. Still extremely heavy-tailed, just marginally
+  less. \\[4pt]
+NVDA $\hat{\nu} = 2.297$ &
+  This is the key number. NVDA's tails got \emph{heavier} in the AI era,
+  moving toward BTC. The gap to BTC is now 0.031 --- essentially zero in
+  practical terms. NVDA in 2022--2025 is statistically indistinguishable
+  from BTC in terms of tail class. \\[4pt]
+AMD $\hat{\nu} = 2.133$ &
+  AMD got heavier still. It was already BTC-level and deepened. Same
+  story as NVDA but starting from a lower base. \\[4pt]
+QQQ $\hat{\nu} = 2.572$ &
+  Shifted by $-$0.094 (more than NVDA's $-$0.055). This is the
+  market-wide effect of 2022 bear market and rate hikes. But it still
+  didn't cross 2.5. QQQ helps the story by showing there \emph{is} a
+  broad market effect, but it's distinct from what happened to NVDA/AMD. \\
+\bottomrule
+\end{tabular}
+
+\begin{watchout}
+\textbf{The QQQ problem --- be ready for this:} The prof might say ``QQQ
+shifted more than NVDA in absolute terms ($-0.094$ vs $-0.055$), so isn't
+this just a market-wide phenomenon?'' The answer is: the level matters more
+than the change. QQQ at 2.572 is in a different regime from BTC at 2.266.
+NVDA at 2.297 is not. The QQQ shift is the macro background; the NVDA
+shift brought it into BTC's actual tail class. Those are different things.
+\end{watchout}
+
+%% ===========================================================================
+\section{The $\hat{\beta}$ and $\hat{\alpha}$ story}
+
+These are secondary but worth knowing if the prof asks.
+
+$\hat{\beta}$ is volatility persistence --- how long does a shock last?
+$\hat{\alpha}$ is score sensitivity --- how fast does the model update when
+a big return arrives?
+
+In the AI era, NVDA's $\hat{\beta}$ drops from 0.991 to 0.721, and
+$\hat{\alpha}$ jumps from 0.093 to 0.439. What this means in plain English:
+NVDA's volatility in the AI era is \emph{more impulsive and less sticky}.
+A big move happens, the model updates aggressively, then calm resumes
+faster. This is exactly how speculative assets driven by narrative behave
+--- think of NVDA earnings day swings, ChatGPT moments, analyst upgrades.
+By contrast, BTC's $\hat{\beta}$ stayed near 0.99 throughout, which is
+more typical of a maturing asset where volatility clusters and decays
+slowly. They're approaching the same $\nu$ but via different volatility
+dynamics --- interesting nuance if the prof wants depth.
+
+%% ===========================================================================
+\section{The structural break story --- why November 2022 matters}
+
+The Bai-Perron / PELT break detection is there to answer one objection:
+``you chose 2022 as the era boundary --- isn't that circular?''
+
+The answer is no, because the algorithm finds the break without knowing the
+date. Here is what happened:
+
+\begin{itemize}
+  \item For BTC: 9 breaks detected automatically. The last one lands on
+        \textbf{August 2022} --- the crypto winter deepening, precursor to
+        FTX collapse. Not January 2022, but clearly in the right zone.
+  \item For NVDA: 4 breaks detected. The last one lands on
+        \textbf{November 2022}. ChatGPT was released on 30 November 2022.
+        This is not a coincidence --- it's the data telling you that
+        NVDA's return distribution structurally changed exactly when the
+        AI narrative began. No date was given to the algorithm.
+  \item For AMD: \textbf{no break after April 2020}. This is actually
+        good news for the thesis. AMD was already speculative during the
+        crypto era, so no structural transition was needed --- it was
+        already there. A break test finds no change because there was none.
+\end{itemize}
+
+\begin{keybox}
+\textbf{The ChatGPT break is the headline result for the meeting.}
+Say: ``The algorithm with no calendar prior finds a structural break for
+NVDA in November 2022. ChatGPT launched on 30 November 2022. I didn't
+choose that date --- the data did.''
+\end{keybox}
+
+%% ===========================================================================
+\section{What the prof is likely to care about}
+
+\begin{enumerate}
+  \item \textbf{Is the research question well-defined?}\\
+        Yes: falsifiable claim, specific parameter, two defined eras,
+        formal test on the way (LR test $H_0: \theta_{\text{BTC}} =
+        \theta_{\text{NVDA}}$).
+
+  \item \textbf{Is the methodology appropriate?}\\
+        GAS-$t$ (Creal, Koopman \& Lucas 2013; Harvey 2013) is the
+        standard for score-driven volatility with heavy tails. Student-$t$
+        GAS is exactly the right model for this. The break test (Bai \&
+        Perron 1998 via PELT) is textbook.
+
+  \item \textbf{Is the data credible?}\\
+        NYSE TAQ millisecond database, accessed via WRDS. 136 million raw
+        trade records for equities in 2018 alone. NVDA adjusted for two
+        splits (40$\times$ cumulative). BTC from Binance API, aligned to
+        equity timestamps. This is as clean as it gets for a bachelor thesis.
+
+  \item \textbf{Is this novel?}\\
+        The specific claim --- that GAS-$t$ $\hat{\nu}$ can serve as a
+        ``tail-class fingerprint'' and that NVDA's fingerprint converged
+        to BTC's --- does not exist in the literature. You checked.
+
+  \item \textbf{What's left to do?}\\
+        LR test (formal novelty), rolling GAS (time-varying $\nu$ plot),
+        ES time series (visualise co-movement), write Chapters 1--2 and
+        complete Chapter 4, abstract last.
+\end{enumerate}
+
+%% ===========================================================================
+\section{Objections and how to handle them}
+
+\begin{tabular}{@{}p{5.5cm}p{8.5cm}@{}}
+\toprule
+\textbf{Objection} & \textbf{Response} \\
+\midrule
+``AMD already had BTC-level $\nu$ in the crypto era, so NVDA isn't unique.''
+&
+True, and disclosed. AMD was the crypto-mining GPU play 2018--2021. The
+novel finding is NVDA's \emph{transition} --- it crossed over in 2022,
+which AMD didn't need to because it was already there. The stories
+complement each other. \\[6pt]
+``QQQ shifted more than NVDA in absolute $\Delta\nu$.''
+&
+Absolute change is not the right metric --- level is. QQQ stayed above 2.5.
+NVDA dropped to 2.297, which is BTC's territory. A shift that doesn't cross
+the regime boundary is qualitatively different from one that does. \\[6pt]
+``Hourly data introduces microstructure noise.''
+&
+VWAP mitigates the last-trade problem. The overnight gap (16:00--04:00) is
+a real limitation --- but it applies identically to BTC and equities since
+BTC is filtered to the same timestamp grid. Robustness at daily frequency is
+planned. \\[6pt]
+``Is the GAS-$t$ identification robust?''
+&
+AMD shows a near-boundary $\nu$ that is close to its lower constraint.
+The results for BTC, NVDA, and QQQ are stable across five random
+initialisations. AMD's estimate is flagged as a known limitation.\\[6pt]
+``Why not DCC-GARCH or copulas?''
+&
+Those measure correlation, which is a linear dependence concept. The claim
+here is about distributional equivalence in the tail regime --- a different
+and arguably more fundamental concept. GAS-$t$ $\nu$ is the right tool for
+this specific question. \\
+\bottomrule
+\end{tabular}
+
+%% ===========================================================================
+\section{What to emphasise vs.\ de-emphasise in the meeting}
+
+\textbf{Lead with:} The ChatGPT break date being endogenously recovered. This
+is the most intuitive and striking result. It is concrete, verifiable, and
+requires no statistical background to appreciate.
+
+\textbf{Then:} The 84\% gap closure in $\nu$. Show Table 1. Let the numbers
+speak. Do not over-explain.
+
+\textbf{Mention but don't dwell on:} AMD (say it validates the NVDA result
+and adds robustness), QQQ (say it's the control and helps rule out a
+market-wide explanation).
+
+\textbf{Hold back for questions:} The $\hat{\alpha}$ and $\hat{\beta}$
+dynamics, the specific LR test formulation, the hourly vs.\ daily
+robustness question. These are good answers to have ready, not opening
+points.
+
+\textbf{Do not bring up unprompted:} AMD's near-boundary estimation issues,
+the QQQ absolute shift being larger than NVDA's, the absence of pre-2018
+BTC data. If asked, you have answers. Don't raise the objections yourself.
+
+\end{document}

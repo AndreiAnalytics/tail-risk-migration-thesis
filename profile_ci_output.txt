@@ -1,0 +1,17 @@
+Loading data...
+Warming up JIT...
+
+Profile-likelihood 95% CIs for nu (LR inversion, chi2(1) 0.95 = 3.841)
+Cell             nu_hat  Wald-style check        profile 95% CI  asym
+---------------------------------------------------------------------------
+BTC  Crypto     2.1465  [2--]          [ 2.0806,  2.2233]   1.17  (62s)
+BTC  AI         2.2644  [2--]          [ 2.1768,  2.3594]   1.09  (52s)
+NVDA Crypto     2.3450  [2--]          [ 2.2390,  2.4600]   1.08  (56s)
+NVDA AI         2.2988  [2--]          [ 2.1971,  2.4081]   1.07  (53s)
+AMD  Crypto     2.1007  [2--]          [ 2.0500,  2.1909] (boundary)   1.78  (52s)
+AMD  AI         2.1347  [2--]          [ 2.0500,  2.2320] (boundary)   1.15  (56s)
+QQQ  Crypto     2.6157  [3--]          [ 2.4870,  2.7542]   1.08  (51s)
+QQQ  AI         2.5577  [3--]          [ 2.4311,  2.6949]   1.08  (55s)
+
+asym = (upper-nu_hat)/(nu_hat-lower); 1.00 would be symmetric (Wald-like).
+ALL DONE. Output: profile_ci_output.txt

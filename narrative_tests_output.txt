@@ -1,0 +1,89 @@
+Loading data...
+Loaded 127,686 rows.
+
+Warming up numba JIT...
+JIT ready.
+
+================================================================================
+FITTING: 8 era cells (validated against confirmed run) + 4 sub-era cells
+================================================================================
+  BTC  Crypto    nu=2.1465  (confirmed 2.1465)  OK  (59s)
+  BTC  AI        nu=2.2644  (confirmed 2.2644)  OK  (49s)
+  NVDA Crypto    nu=2.3450  (confirmed 2.3450)  OK  (54s)
+  NVDA AI        nu=2.2988  (confirmed 2.2988)  OK  (50s)
+  AMD  Crypto    nu=2.1007  (confirmed 2.1007)  OK  (51s)
+  AMD  AI        nu=2.1347  (confirmed 2.1347)  OK  (54s)
+  QQQ  Crypto    nu=2.6157  (confirmed 2.6157)  OK  (50s)
+  QQQ  AI        nu=2.5577  (confirmed 2.5577)  OK  (54s)
+  BTC  earlyAI   nu=2.2036  T=4986  (16s)
+  BTC  lateAI    nu=2.3108  T=10929  (34s)
+  NVDA earlyAI   nu=2.2890  T=4989  (18s)
+  NVDA lateAI    nu=2.4055  T=10816  (33s)
+  AMD  earlyAI   nu=2.2571  T=4989  (17s)
+  AMD  lateAI    nu=2.1395  T=10743  (41s)
+  QQQ  earlyAI   nu=2.5987  T=4989  (17s)
+  QQQ  lateAI    nu=2.3520  T=10795  (38s)
+
+================================================================================
+SECTION A/B — FULL LR TEST MATRIX  (H0: nu_BTC = nu_X)
+  Convergence story REQUIRES: Crypto era -> REJECT, AI era -> NOT reject
+================================================================================
+
+  Pair        Era        nu_BTC     nu_X     gap        LR         p  verdict
+  ---------------------------------------------------------------------------
+  BTC-NVDA   Crypto     2.1465   2.3450  0.1986     8.970    0.0027  DIFFERENT
+  BTC-NVDA   AI         2.2644   2.2988  0.0344     0.234    0.6283  same class
+
+  BTC-AMD    Crypto     2.1465   2.1007  0.0458     0.640    0.4237  same class
+  BTC-AMD    AI         2.2644   2.1347  0.1296     3.760    0.0525  same class
+
+  BTC-QQQ    Crypto     2.1465   2.6157  0.4692    39.849    0.0000  DIFFERENT
+  BTC-QQQ    AI         2.2644   2.5577  0.2933    13.428    0.0002  DIFFERENT
+
+  CONVERGENCE VERDICT PER PAIR:
+    BTC-NVDA: Crypto p=0.0027, AI p=0.6283  ->  TRUE CONVERGENCE (different -> same)
+    BTC-AMD: Crypto p=0.4237, AI p=0.0525  ->  ALWAYS SAME CLASS (no convergence event)
+    BTC-QQQ: Crypto p=0.0000, AI p=0.0002  ->  ALWAYS DIFFERENT (no convergence)
+
+================================================================================
+SECTION C — SUB-ERA LR TESTS  (split at NVDA's identified break 2023-04)
+  earlyAI = 2022-01..2023-03 (rate shock / crypto winter)
+  lateAI  = 2023-04..2025-12 (pure AI boom)
+  If BTC=NVDA only holds in earlyAI, 'AI convergence' is really
+  2022 bear-market comovement. If it holds in BOTH, robust.
+================================================================================
+
+  Pair        Sub-era    nu_BTC     nu_X     gap        LR         p  verdict
+  ---------------------------------------------------------------------------
+  BTC-NVDA   earlyAI    2.2036   2.2890  0.0854     0.522    0.4702  same class
+  BTC-NVDA   lateAI     2.3108   2.4055  0.0947     1.073    0.3002  same class
+
+  BTC-AMD    earlyAI    2.2036   2.2571  0.0535     0.207    0.6488  same class
+  BTC-AMD    lateAI     2.3108   2.1395  0.1713     4.335    0.0373  DIFFERENT
+
+  BTC-QQQ    earlyAI    2.2036   2.5987  0.3952     8.854    0.0029  DIFFERENT
+  BTC-QQQ    lateAI     2.3108   2.3520  0.0412     0.216    0.6422  same class
+
+================================================================================
+SECTION D — Rolling-nu gap paths + nu co-movement per era
+================================================================================
+  Rolling nu for BTC... 86 windows
+  Rolling nu for NVDA... 86 windows
+  Rolling nu for AMD... 86 windows
+  Rolling nu for QQQ... 86 windows
+  Saved figures/rolling_nu_gap.png
+
+  Metric                             Crypto era       AI era
+  ------------------------------------------------------------
+  mean |nu gap| BTC-NVDA                 0.1907       0.2364
+  mean |nu gap| BTC-AMD                  0.2139       0.2111
+  mean |nu gap| BTC-QQQ                  0.3869       0.3928
+
+  nu-path correlation with BTC (co-movement of tail dynamics):
+  Pair           Crypto era       AI era
+  ----------------------------------------
+  BTC-NVDA           0.4179      -0.0154
+  BTC-AMD           -0.5042      -0.3366
+  BTC-QQQ           -0.3370      -0.8243
+
+ALL DONE. Output: narrative_tests_output.txt | Figure: figures/rolling_nu_gap.png

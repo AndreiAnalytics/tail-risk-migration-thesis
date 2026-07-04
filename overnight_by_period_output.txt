@@ -1,0 +1,20 @@
+Loading data...
+Loaded.
+
+========================================================================================
+BTC overnight crash -> next OPEN-hour tail, by sub-period (strict windows)
+========================================================================================
+
+  === Target: NVDA ===
+  P1 Crypto        (T= 998): P(open tail|BTC on-crash)=0.160 vs base 0.050  OR=  4.11  p=0.0024 ***  (n_joint=8)
+  P2 preMerge-AI   (T= 174): P(open tail|BTC on-crash)=0.333 vs base 0.052  OR= 13.25  p=0.0070 ***  (n_joint=3)
+  P3 postMerge     (T= 825): P(open tail|BTC on-crash)=0.214 vs base 0.051  OR=  6.20  p=0.0001 ***  (n_joint=9)
+  P4 postBreak     (T= 688): P(open tail|BTC on-crash)=0.257 vs base 0.051  OR=  8.35  p=0.0000 ***  (n_joint=9)
+
+  === Target: QQQ ===
+  P1 Crypto        (T= 998): P(open tail|BTC on-crash)=0.120 vs base 0.050  OR=  2.80  p=0.0340 **  (n_joint=6)
+  P2 preMerge-AI   (T= 174): P(open tail|BTC on-crash)=0.444 vs base 0.052  OR= 25.60  p=0.0004 ***  (n_joint=4)
+  P3 postMerge     (T= 820): P(open tail|BTC on-crash)=0.244 vs base 0.050  OR=  7.78  p=0.0000 ***  (n_joint=10)
+  P4 postBreak     (T= 683): P(open tail|BTC on-crash)=0.286 vs base 0.051  OR=  9.97  p=0.0000 ***  (n_joint=10)
+
+ALL DONE. Output: overnight_by_period_output.txt
