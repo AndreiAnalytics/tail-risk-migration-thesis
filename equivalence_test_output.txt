@@ -1,0 +1,386 @@
+======================================================================
+STEP 1 — Calibrate equivalence margin delta from 5%-ES of t(nu)
+======================================================================
+
+Reference point: nu = 2.28, ES5% = 5.119953
+10% ES change at nu_ref=2.28: delta_upper=0.2148, delta_lower=-0.1564
+Equivalence margin DELTA = 0.1564  (symmetric, conservative choice)
+Interpretation: |Delta_nu| < 0.1564 <=> less than 10% difference in 5%-ES
+
+Loading data...
+Loaded 127,686 rows.
+Warming up JIT...
+JIT ready.
+
+======================================================================
+STEP 2 — Fit individual cells (validated against confirmed nu)
+======================================================================
+  AMD  AI        nu=2.1347  (expected 2.1347)  OK  (70s)
+  AMD  Crypto    nu=2.1007  (expected 2.1007)  OK  (64s)
+  BTC  AI        nu=2.2644  (expected 2.2644)  OK  (62s)
+  BTC  Crypto    nu=2.1465  (expected 2.1465)  OK  (79s)
+  NVDA AI        nu=2.2988  (expected 2.2988)  OK  (61s)
+  NVDA Crypto    nu=2.3450  (expected 2.3450)  OK  (66s)
+  QQQ  AI        nu=2.5577  (expected 2.5577)  OK  (74s)
+
+======================================================================
+STEP 3 — Profile CI for Delta_nu = nu_A - nu_B
+         90% CI (chi2(1, 0.90) = 2.706)  |  TOST margin = +/-0.1564
+======================================================================
+
+--- BTC-NVDA AI ---
+  nu_BTC=2.2644, nu_NVDA=2.2988, Delta_hat=-0.0344
+  LL_free = -24984.2863
+    delta=-1.534  profile_LL=-25113.7921  LR=259.012
+    delta=-1.484  profile_LL=-25107.1859  LR=245.799
+    delta=-1.434  profile_LL=-25100.6538  LR=232.735
+    delta=-1.384  profile_LL=-25094.2043  LR=219.836
+    delta=-1.334  profile_LL=-25087.8468  LR=207.121
+    delta=-1.284  profile_LL=-25081.5910  LR=194.609
+    delta=-1.234  profile_LL=-25075.4473  LR=182.322
+    delta=-1.184  profile_LL=-25069.4269  LR=170.281
+    delta=-1.134  profile_LL=-25063.5414  LR=158.510
+    delta=-1.084  profile_LL=-25057.8035  LR=147.034
+    delta=-1.034  profile_LL=-25052.2261  LR=135.880
+    delta=-0.984  profile_LL=-25046.8232  LR=125.074
+    delta=-0.934  profile_LL=-25041.6091  LR=114.645
+    delta=-0.884  profile_LL=-25036.5989  LR=104.625
+    delta=-0.834  profile_LL=-25031.8083  LR=95.044
+    delta=-0.784  profile_LL=-25027.2534  LR=85.934
+    delta=-0.734  profile_LL=-25022.9506  LR=77.329
+    delta=-0.684  profile_LL=-25018.9167  LR=69.261
+    delta=-0.634  profile_LL=-25015.1686  LR=61.765
+    delta=-0.584  profile_LL=-25011.7231  LR=54.874
+    delta=-0.534  profile_LL=-25009.6807  LR=50.789
+    delta=-0.484  profile_LL=-25005.8063  LR=43.040
+    delta=-0.434  profile_LL=-25003.3672  LR=38.162
+    delta=-0.384  profile_LL=-25024.8186  LR=81.064
+    delta=-0.334  profile_LL=-24992.9142  LR=17.256
+    delta=-0.284  profile_LL=-24990.3150  LR=12.057
+    delta=-0.234  profile_LL=-24988.1662  LR=7.760
+    delta=-0.184  profile_LL=-24986.4795  LR=4.386
+    delta=-0.134  profile_LL=-24985.2653  LR=1.958
+    delta=-0.084  profile_LL=-24984.5320  LR=0.491
+    delta=-0.034  profile_LL=-24984.2863  LR=0.000
+    delta=+0.016  profile_LL=-24984.5334  LR=0.494
+    delta=+0.066  profile_LL=-24985.2765  LR=1.980
+    delta=+0.116  profile_LL=-24986.5173  LR=4.462
+    delta=+0.166  profile_LL=-24988.2559  LR=7.939
+    delta=+0.216  profile_LL=-24990.4906  LR=12.409
+    delta=+0.266  profile_LL=-24993.2186  LR=17.864
+    delta=+0.316  profile_LL=-24996.4355  LR=24.298
+    delta=+0.366  profile_LL=-25000.1362  LR=31.700
+    delta=+0.416  profile_LL=-25004.3144  LR=40.056
+    delta=+0.466  profile_LL=-25008.9632  LR=49.354
+    delta=+0.516  profile_LL=-25014.0751  LR=59.578
+    delta=+0.566  profile_LL=-25019.6415  LR=70.710
+    delta=+0.616  profile_LL=-25025.6521  LR=82.732
+    delta=+0.666  profile_LL=-25032.1180  LR=95.663
+    delta=+0.716  profile_LL=-25039.0938  LR=109.615
+    delta=+0.766  profile_LL=-25046.4631  LR=124.354
+    delta=+0.816  profile_LL=-25054.2159  LR=139.859
+    delta=+0.866  profile_LL=-25062.3377  LR=156.103
+    delta=+0.916  profile_LL=-25070.7996  LR=173.027
+    delta=+0.966  profile_LL=-25079.5720  LR=190.571
+    delta=+1.016  profile_LL=-25088.6262  LR=208.680
+    delta=+1.066  profile_LL=-25097.9717  LR=227.371
+    delta=+1.116  profile_LL=-25107.5826  LR=246.592
+    delta=+1.166  profile_LL=-25117.2379  LR=265.903
+    delta=+1.216  profile_LL=-25127.1901  LR=285.808
+    delta=+1.266  profile_LL=-25137.3134  LR=306.054
+    delta=+1.316  profile_LL=-25147.5983  LR=326.624
+    delta=+1.366  profile_LL=-25162.1823  LR=355.792
+    delta=+1.416  profile_LL=-25168.5870  LR=368.601
+    delta=+1.466  profile_LL=-25181.0708  LR=393.569
+
+  RESULT: Delta_hat=-0.0344  90% CI=[-0.1498, +0.0802]
+  Margin: +/-0.1564  =>  EQUIVALENT  (262s)
+
+--- BTC-NVDA Crypto ---
+  nu_BTC=2.1465, nu_NVDA=2.3450, Delta_hat=-0.1986
+  LL_free = -26306.8892
+    delta=-1.699  profile_LL=-26461.0615  LR=308.345
+    delta=-1.649  profile_LL=-26453.5330  LR=293.288
+    delta=-1.599  profile_LL=-26446.0530  LR=278.328
+    delta=-1.549  profile_LL=-26446.9592  LR=280.140
+    delta=-1.499  profile_LL=-26440.5805  LR=267.383
+    delta=-1.449  profile_LL=-26428.8153  LR=243.852
+    delta=-1.399  profile_LL=-26417.6111  LR=221.444
+    delta=-1.349  profile_LL=-26413.1689  LR=212.559
+    delta=-1.299  profile_LL=-26407.8801  LR=201.982
+    delta=-1.249  profile_LL=-26399.0579  LR=184.337
+    delta=-1.199  profile_LL=-26388.9187  LR=164.059
+    delta=-1.149  profile_LL=-26382.4029  LR=151.027
+    delta=-1.099  profile_LL=-26377.0835  LR=140.388
+    delta=-1.049  profile_LL=-26375.0465  LR=136.315
+    delta=-0.999  profile_LL=-26363.2781  LR=112.778
+    delta=-0.949  profile_LL=-26357.3282  LR=100.878
+    delta=-0.899  profile_LL=-26351.5961  LR=89.414
+    delta=-0.849  profile_LL=-26347.2000  LR=80.622
+    delta=-0.799  profile_LL=-26342.6596  LR=71.541
+    delta=-0.749  profile_LL=-26335.9105  LR=58.043
+    delta=-0.699  profile_LL=-26331.2591  LR=48.740
+    delta=-0.649  profile_LL=-26326.9356  LR=40.093
+    delta=-0.599  profile_LL=-26322.9653  LR=32.152
+    delta=-0.549  profile_LL=-26319.3735  LR=24.969
+    delta=-0.499  profile_LL=-26316.1861  LR=18.594
+    delta=-0.449  profile_LL=-26313.4283  LR=13.078
+    delta=-0.399  profile_LL=-26311.1247  LR=8.471
+    delta=-0.349  profile_LL=-26309.2986  LR=4.819
+    delta=-0.299  profile_LL=-26307.9713  LR=2.164
+    delta=-0.249  profile_LL=-26307.1624  LR=0.546
+    delta=-0.199  profile_LL=-26306.8892  LR=0.000
+    delta=-0.149  profile_LL=-26307.1672  LR=0.556
+    delta=-0.099  profile_LL=-26308.0103  LR=2.242
+    delta=-0.049  profile_LL=-26309.4309  LR=5.083
+    delta=+0.001  profile_LL=-26311.4406  LR=9.103
+    delta=+0.051  profile_LL=-26314.0508  LR=14.323
+    delta=+0.101  profile_LL=-26317.2724  LR=20.766
+    delta=+0.151  profile_LL=-26321.1162  LR=28.454
+    delta=+0.201  profile_LL=-26325.5929  LR=37.407
+    delta=+0.251  profile_LL=-26330.7116  LR=47.645
+    delta=+0.301  profile_LL=-26336.4782  LR=59.178
+    delta=+0.351  profile_LL=-26342.8929  LR=72.007
+    delta=+0.401  profile_LL=-26349.9483  LR=86.118
+    delta=+0.451  profile_LL=-26357.6285  LR=101.479
+    delta=+0.501  profile_LL=-26365.9104  LR=118.042
+    delta=+0.551  profile_LL=-26374.7651  LR=135.752
+    delta=+0.601  profile_LL=-26384.1603  LR=154.542
+    delta=+0.651  profile_LL=-26394.0729  LR=174.367
+    delta=+0.701  profile_LL=-26404.5457  LR=195.313
+    delta=+0.751  profile_LL=-26416.6125  LR=219.447
+    delta=+0.801  profile_LL=-26426.6525  LR=239.527
+    delta=+0.851  profile_LL=-26438.3008  LR=262.823
+    delta=+0.901  profile_LL=-26450.3818  LR=286.985
+    delta=+0.951  profile_LL=-26462.6667  LR=311.555
+    delta=+1.001  profile_LL=-26477.8269  LR=341.875
+    delta=+1.051  profile_LL=-26488.1445  LR=362.511
+    delta=+1.101  profile_LL=-26503.1748  LR=392.571
+    delta=+1.151  profile_LL=-26514.6825  LR=415.587
+    delta=+1.201  profile_LL=-26528.1241  LR=442.470
+    delta=+1.251  profile_LL=-26541.8330  LR=469.887
+    delta=+1.301  profile_LL=-26555.6977  LR=497.617
+
+  RESULT: Delta_hat=-0.1986  90% CI=[-0.3088, -0.0904]
+  Margin: +/-0.1564  =>  INDETERMINATE  (197s)
+
+--- BTC-AMD Crypto ---
+  nu_BTC=2.1465, nu_AMD=2.1007, Delta_hat=0.0458
+  LL_free = -28799.0041
+    delta=-1.454  profile_LL=-29024.6047  LR=451.201
+    delta=-1.404  profile_LL=-29013.3548  LR=428.701
+    delta=-1.354  profile_LL=-29002.0839  LR=406.160
+    delta=-1.304  profile_LL=-28992.8615  LR=387.715
+    delta=-1.254  profile_LL=-28980.5360  LR=363.064
+    delta=-1.204  profile_LL=-28969.7948  LR=341.581
+    delta=-1.154  profile_LL=-28964.9224  LR=331.837
+    delta=-1.104  profile_LL=-28949.3070  LR=300.606
+    delta=-1.054  profile_LL=-28938.6867  LR=279.365
+    delta=-1.004  profile_LL=-28928.5930  LR=259.178
+    delta=-0.954  profile_LL=-28924.9280  LR=251.848
+    delta=-0.904  profile_LL=-28913.3377  LR=228.667
+    delta=-0.854  profile_LL=-28901.9605  LR=205.913
+    delta=-0.804  profile_LL=-28890.5998  LR=183.191
+    delta=-0.754  profile_LL=-28883.7764  LR=169.544
+    delta=-0.704  profile_LL=-28879.9465  LR=161.885
+    delta=-0.654  profile_LL=-28863.9243  LR=129.840
+    delta=-0.604  profile_LL=-28858.4655  LR=118.923
+    delta=-0.554  profile_LL=-28850.5445  LR=103.081
+    delta=-0.504  profile_LL=-28842.9529  LR=87.898
+    delta=-0.454  profile_LL=-28834.0939  LR=70.179
+    delta=-0.404  profile_LL=-28827.7962  LR=57.584
+    delta=-0.354  profile_LL=-28839.6749  LR=81.342
+    delta=-0.304  profile_LL=-28816.8198  LR=35.631
+    delta=-0.254  profile_LL=-28812.3099  LR=26.612
+    delta=-0.204  profile_LL=-28808.2594  LR=18.510
+    delta=-0.154  profile_LL=-28804.9724  LR=11.937
+    delta=-0.104  profile_LL=-28802.3848  LR=6.761
+    delta=-0.054  profile_LL=-28800.5172  LR=3.026
+    delta=-0.004  profile_LL=-28799.3853  LR=0.762
+    delta=+0.046  profile_LL=-28799.0041  LR=0.000
+    delta=+0.096  profile_LL=-28799.3941  LR=0.780
+    delta=+0.146  profile_LL=-28800.5929  LR=3.178
+    delta=+0.196  profile_LL=-28802.8889  LR=7.770
+    delta=+0.246  profile_LL=-28806.4578  LR=14.907
+    delta=+0.296  profile_LL=-28811.0860  LR=24.164
+    delta=+0.346  profile_LL=-28816.6914  LR=35.375
+    delta=+0.396  profile_LL=-28823.1926  LR=48.377
+    delta=+0.446  profile_LL=-28830.5315  LR=63.055
+    delta=+0.496  profile_LL=-28838.5267  LR=79.045
+    delta=+0.546  profile_LL=-28848.8249  LR=99.642
+    delta=+0.596  profile_LL=-28856.6865  LR=115.365
+    delta=+0.646  profile_LL=-28866.4091  LR=134.810
+    delta=+0.696  profile_LL=-28876.7898  LR=155.571
+    delta=+0.746  profile_LL=-28889.4491  LR=180.890
+    delta=+0.796  profile_LL=-28898.9663  LR=199.924
+    delta=+0.846  profile_LL=-28914.6150  LR=231.222
+    delta=+0.896  profile_LL=-28926.9801  LR=255.952
+    delta=+0.946  profile_LL=-28940.9936  LR=283.979
+    delta=+0.996  profile_LL=-28949.2602  LR=300.512
+    delta=+1.046  profile_LL=-28960.2689  LR=322.530
+    delta=+1.096  profile_LL=-28976.6466  LR=355.285
+    delta=+1.146  profile_LL=-28991.1249  LR=384.241
+    delta=+1.196  profile_LL=-29000.0705  LR=402.133
+    delta=+1.246  profile_LL=-29021.0751  LR=444.142
+    delta=+1.296  profile_LL=-29027.6278  LR=457.247
+    delta=+1.346  profile_LL=-29043.3993  LR=488.790
+    delta=+1.396  profile_LL=-29061.8595  LR=525.711
+    delta=+1.446  profile_LL=-29078.9581  LR=559.908
+    delta=+1.496  profile_LL=-29091.5817  LR=585.155
+    delta=+1.546  profile_LL=-29104.1005  LR=610.193
+
+  RESULT: Delta_hat=+0.0458  90% CI=[-0.0471, +0.1359]
+  Margin: +/-0.1564  =>  EQUIVALENT  (185s)
+
+--- BTC-AMD AI ---
+  nu_BTC=2.2644, nu_AMD=2.1347, Delta_hat=0.1296
+  LL_free = -24972.3647
+    delta=-1.370  profile_LL=-25158.1571  LR=371.585
+    delta=-1.320  profile_LL=-25148.7704  LR=352.811
+    delta=-1.270  profile_LL=-25139.4455  LR=334.161
+    delta=-1.220  profile_LL=-25130.1929  LR=315.656
+    delta=-1.170  profile_LL=-25123.3141  LR=301.899
+    delta=-1.120  profile_LL=-25111.9518  LR=279.174
+    delta=-1.070  profile_LL=-25102.9890  LR=261.248
+    delta=-1.020  profile_LL=-25094.1503  LR=243.571
+    delta=-0.970  profile_LL=-25085.4512  LR=226.173
+    delta=-0.920  profile_LL=-25076.9085  LR=209.088
+    delta=-0.870  profile_LL=-25068.5401  LR=192.351
+    delta=-0.820  profile_LL=-25060.3652  LR=176.001
+    delta=-0.770  profile_LL=-25052.4044  LR=160.079
+    delta=-0.720  profile_LL=-25128.8507  LR=312.972
+    delta=-0.670  profile_LL=-25037.2129  LR=129.696
+    delta=-0.620  profile_LL=-25030.0295  LR=115.330
+    delta=-0.570  profile_LL=-25023.1541  LR=101.579
+    delta=-0.520  profile_LL=-25016.7123  LR=88.695
+    delta=-0.470  profile_LL=-25021.9544  LR=99.179
+    delta=-0.420  profile_LL=-25004.6357  LR=64.542
+    delta=-0.370  profile_LL=-24999.2519  LR=53.774
+    delta=-0.320  profile_LL=-24994.3040  LR=43.879
+    delta=-0.270  profile_LL=-24989.8148  LR=34.900
+    delta=-0.220  profile_LL=-24985.8076  LR=26.886
+    delta=-0.170  profile_LL=-24982.2914  LR=19.853
+    delta=-0.120  profile_LL=-24980.0126  LR=15.296
+    delta=-0.070  profile_LL=-24976.8163  LR=8.903
+    delta=-0.020  profile_LL=-24974.8783  LR=5.027
+    delta=+0.030  profile_LL=-24973.4857  LR=2.242
+    delta=+0.080  profile_LL=-24972.6459  LR=0.562
+    delta=+0.130  profile_LL=-24972.3647  LR=0.000
+    delta=+0.180  profile_LL=-24972.6477  LR=0.566
+    delta=+0.230  profile_LL=-24973.5008  LR=2.272
+    delta=+0.280  profile_LL=-24974.9321  LR=5.135
+    delta=+0.330  profile_LL=-24976.9570  LR=9.185
+    delta=+0.380  profile_LL=-24979.8084  LR=14.887
+    delta=+0.430  profile_LL=-24983.2486  LR=21.768
+    delta=+0.480  profile_LL=-24995.5156  LR=46.302
+    delta=+0.530  profile_LL=-24992.5271  LR=40.325
+    delta=+0.580  profile_LL=-24998.0387  LR=51.348
+    delta=+0.630  profile_LL=-25004.7760  LR=64.822
+    delta=+0.680  profile_LL=-25018.1563  LR=91.583
+    delta=+0.730  profile_LL=-25017.9605  LR=91.192
+    delta=+0.780  profile_LL=-25039.5434  LR=134.357
+    delta=+0.830  profile_LL=-25044.4557  LR=144.182
+    delta=+0.880  profile_LL=-25053.9080  LR=163.087
+    delta=+0.930  profile_LL=-25062.9231  LR=181.117
+    delta=+0.980  profile_LL=-25064.3993  LR=184.069
+    delta=+1.030  profile_LL=-25078.6913  LR=212.653
+    delta=+1.080  profile_LL=-25089.5405  LR=234.351
+    delta=+1.130  profile_LL=-25091.1278  LR=237.526
+    delta=+1.180  profile_LL=-25115.5141  LR=286.299
+    delta=+1.230  profile_LL=-25119.2575  LR=293.786
+    delta=+1.280  profile_LL=-25132.7125  LR=320.695
+    delta=+1.330  profile_LL=-25144.5460  LR=344.363
+    delta=+1.380  profile_LL=-25159.2453  LR=373.761
+    delta=+1.430  profile_LL=-25152.4622  LR=360.195
+    delta=+1.480  profile_LL=-25165.6633  LR=386.597
+    delta=+1.530  profile_LL=-25179.3864  LR=414.043
+    delta=+1.580  profile_LL=-25199.8294  LR=454.929
+    delta=+1.630  profile_LL=-25198.6789  LR=452.628
+
+  RESULT: Delta_hat=+0.1296  90% CI=[+0.0213, +0.2372]
+  Margin: +/-0.1564  =>  INDETERMINATE  (212s)
+
+--- BTC-QQQ AI ---
+  nu_BTC=2.2644, nu_QQQ=2.5577, Delta_hat=-0.2933
+  LL_free = -11379.7144
+    delta=-1.793  profile_LL=-11490.4026  LR=221.376
+    delta=-1.743  profile_LL=-11484.7843  LR=210.140
+    delta=-1.693  profile_LL=-11479.2156  LR=199.002
+    delta=-1.643  profile_LL=-11473.7023  LR=187.976
+    delta=-1.593  profile_LL=-11468.2507  LR=177.073
+    delta=-1.543  profile_LL=-11462.8676  LR=166.306
+    delta=-1.493  profile_LL=-11457.5601  LR=155.691
+    delta=-1.443  profile_LL=-11452.3357  LR=145.243
+    delta=-1.393  profile_LL=-11447.2026  LR=134.976
+    delta=-1.343  profile_LL=-11442.1693  LR=124.910
+    delta=-1.293  profile_LL=-11437.2448  LR=115.061
+    delta=-1.243  profile_LL=-11432.4388  LR=105.449
+    delta=-1.193  profile_LL=-11427.7614  LR=96.094
+    delta=-1.143  profile_LL=-11423.2232  LR=87.017
+    delta=-1.093  profile_LL=-11418.8354  LR=78.242
+    delta=-1.043  profile_LL=-11414.6096  LR=69.790
+    delta=-0.993  profile_LL=-11410.5582  LR=61.687
+    delta=-0.943  profile_LL=-11406.6937  LR=53.958
+    delta=-0.893  profile_LL=-11403.0292  LR=46.630
+    delta=-0.843  profile_LL=-11399.5783  LR=39.728
+    delta=-0.793  profile_LL=-11396.3548  LR=33.281
+    delta=-0.743  profile_LL=-11393.3727  LR=27.317
+    delta=-0.693  profile_LL=-11390.6462  LR=21.864
+    delta=-0.643  profile_LL=-11388.1897  LR=16.950
+    delta=-0.593  profile_LL=-11386.0173  LR=12.606
+    delta=-0.543  profile_LL=-11384.1431  LR=8.857
+    delta=-0.493  profile_LL=-11382.5811  LR=5.733
+    delta=-0.443  profile_LL=-11381.3446  LR=3.260
+    delta=-0.393  profile_LL=-11380.4465  LR=1.464
+    delta=-0.343  profile_LL=-11379.8993  LR=0.370
+    delta=-0.293  profile_LL=-11379.7144  LR=0.000
+    delta=-0.243  profile_LL=-11379.9027  LR=0.377
+    delta=-0.193  profile_LL=-11380.4738  LR=1.519
+    delta=-0.143  profile_LL=-11381.4364  LR=3.444
+    delta=-0.093  profile_LL=-11382.7980  LR=6.167
+    delta=-0.043  profile_LL=-11384.5649  LR=9.701
+    delta=+0.007  profile_LL=-11386.7418  LR=14.055
+    delta=+0.057  profile_LL=-11389.3323  LR=19.236
+    delta=+0.107  profile_LL=-11392.3385  LR=25.248
+    delta=+0.157  profile_LL=-11395.7610  LR=32.093
+    delta=+0.207  profile_LL=-11399.5987  LR=39.769
+    delta=+0.257  profile_LL=-11403.8495  LR=48.270
+    delta=+0.307  profile_LL=-11408.5093  LR=57.590
+    delta=+0.357  profile_LL=-11413.5731  LR=67.717
+    delta=+0.407  profile_LL=-11419.0340  LR=78.639
+    delta=+0.457  profile_LL=-11424.8840  LR=90.339
+    delta=+0.507  profile_LL=-11431.1136  LR=102.798
+    delta=+0.557  profile_LL=-11437.7121  LR=115.995
+    delta=+0.607  profile_LL=-11444.6676  LR=129.906
+    delta=+0.657  profile_LL=-11451.9670  LR=144.505
+    delta=+0.707  profile_LL=-11459.5962  LR=159.764
+    delta=+0.757  profile_LL=-11467.5403  LR=175.652
+    delta=+0.807  profile_LL=-11475.7835  LR=192.138
+    delta=+0.857  profile_LL=-11484.3099  LR=209.191
+    delta=+0.907  profile_LL=-11493.1031  LR=226.777
+    delta=+0.957  profile_LL=-11502.1466  LR=244.864
+    delta=+1.007  profile_LL=-11511.4240  LR=263.419
+    delta=+1.057  profile_LL=-11520.9195  LR=282.410
+    delta=+1.107  profile_LL=-11530.6172  LR=301.806
+    delta=+1.157  profile_LL=-11540.5021  LR=321.575
+    delta=+1.207  profile_LL=-11550.5595  LR=341.690
+
+  RESULT: Delta_hat=-0.2933  90% CI=[-0.4279, -0.1625]
+  Margin: +/-0.1564  =>  DIFFERENT  (178s)
+
+======================================================================
+SUMMARY — Equivalence test results
+Pair              Era        Delta_hat                  90% CI    Margin  Verdict
+--------------------------------------------------------------------------------
+BTC-NVDA    AI           -0.0344  [-0.1498, +0.0802]  +/-0.1564  EQUIVALENT
+BTC-NVDA    Crypto       -0.1986  [-0.3088, -0.0904]  +/-0.1564  INDETERMINATE
+BTC-AMD     Crypto       +0.0458  [-0.0471, +0.1359]  +/-0.1564  EQUIVALENT
+BTC-AMD     AI           +0.1296  [+0.0213, +0.2372]  +/-0.1564  INDETERMINATE
+BTC-QQQ     AI           -0.2933  [-0.4279, -0.1625]  +/-0.1564  DIFFERENT
+
+Equivalence margin DELTA = 0.1564 (10% ES change at nu_ref=2.28)
+90% CI = TOST-equivalent: EQUIVALENT iff CI entirely within (-DELTA, +DELTA)
+
+Saved figures/equivalence_ci.png
+
+ALL DONE. Output: equivalence_test_output.txt | figures/equivalence_ci.png
