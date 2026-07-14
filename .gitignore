@@ -1,5 +1,7 @@
 # Licensed / large data — TAQ-derived data must not be redistributed
-Data/
+Data/*
+!Data/Unified_Market_Data_Adjusted.csv
+!Data/Unified_Market_Data_BTC_2018_2025.csv
 
 # LaTeX build artifacts
 *.aux
