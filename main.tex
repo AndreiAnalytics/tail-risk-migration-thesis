@@ -86,42 +86,39 @@
 % --- Abstract ---
 \begin{abstract}
 Did the speculative capital that once defined cryptocurrency markets carry its
-tail risk into AI-sector equities? This thesis finds that it did --- but
-through a channel the question did not anticipate. Using hourly returns on
-Bitcoin, Nvidia, AMD, and the Nasdaq-100 ETF over 2018--2025, the
+tail risk into AI-sector equities? Using hourly returns on Bitcoin, Nvidia,
+AMD, and the Nasdaq-100 ETF over 2018--2025, this thesis treats the
 degrees-of-freedom parameter of a score-driven Student-$t$ volatility model
-serves as a tail-class fingerprint for each asset and era. On the raw hourly
-grid the fingerprints converge exactly: NVDA, significantly lighter-tailed
-than Bitcoin in the crypto era ($p = 0.003$), becomes statistically
-indistinguishable from it in the AI era ($p = 0.63$), and in model-free terms
-an average tail hour comes to cost the same in either asset to within a tenth
-of a basis point per euro invested. A battery of robustness tests then
-decomposes this equivalence, and the decomposition is the contribution: once
-the deterministic intraday volatility cycle is removed, Bitcoin again stands
-alone ($p = 0.0001$), while the innovation gap between the two assets narrows
-by 38\% across eras without closing. NVDA's hourly loss distribution matches
-Bitcoin's not because its trading process became Bitcoin-like, but because
-its tail risk migrated into the discontinuities of the trading day ---
-overnight gaps, the premarket, and the open, where its extreme events occur
-on five to nine times median volume. Expressed through a
-filtered-historical-simulation model that passes Kupiec and McNeil--Frey
-backtests in all eight asset-era cells, Bitcoin's expected shortfall fell
-from 1.93 times NVDA's to 0.95 times.
+as a tail-class fingerprint for each asset and era. On the raw hourly grid
+the fingerprints converge: NVDA, significantly lighter-tailed than Bitcoin in
+the crypto era ($p = 0.003$), becomes statistically indistinguishable from it
+in the AI era ($p = 0.63$); model-free, an average tail hour comes to cost
+the same in either asset to within a tenth of a basis point per euro
+invested; and under a filtered-historical-simulation model that passes Kupiec
+and McNeil--Frey backtests in all eight asset-era cells, Bitcoin's expected
+shortfall fell from 1.93 times NVDA's to 0.95 times. A battery of robustness
+tests decomposes this equivalence, and the decomposition is the contribution:
+once the deterministic intraday volatility cycle is removed, Bitcoin again
+stands alone ($p = 0.0001$), while the gap between the innovation tail
+parameters narrows by 38\% across eras without closing. NVDA's tail risk
+migrated into the discontinuities of the trading day --- overnight gaps, the
+premarket, and the open, where its extreme events occur on five to nine times
+median volume --- not into its trading process.
 
-The dependence between the two markets tells the opposite story, and the
-contrast is the contribution. NVDA's fundamental link to crypto --- GPU mining
-demand --- died abruptly with the Ethereum Merge in September 2022, providing a
-natural experiment: lower tail dependence spikes with the 2022 macro drawdown,
-then decays back to its pre-2022 baseline as the AI era matures, and a
-Bitcoin-specific co-crash channel is detectable neither while mining was alive
-nor after it died. NVDA stopped crashing \emph{with} Bitcoin while it began
-crashing \emph{like} Bitcoin. The one persistent connection is directional:
-a bottom-decile Bitcoin move during the hours the equity market is closed
-raises the odds of an NVDA opening-hour tail event by a factor of about eight
-in the AI era. A nonparametric Hill calibration bounds the claim: the
-equivalence holds for the conditional risk profile, while Bitcoin's deepest
-tail remains heavier. Together the results describe a migration of speculative
-trading behaviour --- a signature that relocated, not a contagion that spread.
+The dependence between the two markets tells the opposite story. NVDA's
+fundamental link to crypto --- GPU mining demand --- died abruptly with the
+Ethereum Merge in September 2022, providing a natural experiment: lower tail
+dependence spikes with the 2022 macro drawdown, then decays back to its
+pre-2022 baseline as the AI era matures, and a Bitcoin-specific co-crash
+channel is detectable neither while mining was alive nor after it died. NVDA
+stopped crashing \emph{with} Bitcoin while it began crashing \emph{like}
+Bitcoin. The one persistent connection is directional: a bottom-decile
+Bitcoin move during the hours the equity market is closed raises the odds of
+an NVDA opening-hour tail event by a factor of about eight in the AI era. A
+nonparametric Hill calibration bounds the claim: the equivalence holds for
+the conditional risk profile, while Bitcoin's deepest tail remains heavier.
+The results describe a migration of speculative trading behaviour --- a
+signature that relocated, not a contagion that spread.
 \end{abstract}
 
 \tableofcontents
@@ -1422,6 +1419,17 @@ $[-0.428, -0.163]$ lies entirely outside the margin, and the pair is declared
 DIFFERENT. The equivalence test rejects on these data, so the BTC--NVDA
 verdict does not reflect an underpowered criterion.
 
+The 10\% ES-change tolerance that calibrates the margin is a choice, and the
+verdict was recomputed at tolerances from 5\% to 25\% to establish its
+sensitivity to that choice. For BTC--NVDA in the AI era the interval lies
+inside the recalibrated margin at every tolerance of 10\% and above; at 5\%
+and 7.5\% (margins $\pm 0.084$ and $\pm 0.121$) it is no longer contained,
+and the verdict is INDETERMINATE. At no tolerance in this range does the
+verdict reverse to DIFFERENT. The EQUIVALENT label therefore rests on
+accepting a 10\% change in Expected Shortfall as the threshold of economic
+relevance; a reader who insists on a stricter threshold should read the
+result as INDETERMINATE, not as a reversal.
+
 The benchmark comparison tells the opposite story: under
 $H_0\!:\nu_{\mathrm{BTC}} = \nu_{\mathrm{QQQ}}$ (AI era) the restricted model
 loses 6.7 log-likelihood points, yielding $\Lambda = 13.43$ and $p = 0.0002$.
@@ -1523,7 +1531,12 @@ are run on the raw hourly grid, and what exactly carries the BTC--NVDA
 equivalence --- the innovation process or the intraday structure of the
 trading day --- is a question the robustness programme of
 Sections~\ref{sec:hill_results}--\ref{sec:deseason_results} answers, in a
-direction that sharpens rather than preserves the naive reading.
+direction that sharpens rather than preserves the naive reading. The
+equivalence criterion was likewise evaluated on the raw grid only; because
+the deseasonalised fits of Section~\ref{sec:deseason_results} reject
+$\nu_{\mathrm{BTC}} = \nu_{\mathrm{NVDA}}$ outright ($p = 0.0001$), with a
+parameter gap several times the raw-grid margin, the EQUIVALENT verdict
+should not be extended to the innovation process.
 
 Splitting the AI era at NVDA's endogenously dated tail break (April 2023;
 Section~\ref{sec:break_results}) shows the equivalence is not a residue of the
@@ -2012,11 +2025,11 @@ risk dynamics of BTC and NVDA, identified endogenously and without imposing a
 calendar date.
 
 %%-----------------------------------------------------------------------------
-\section{Synthesis: Three Layers of Tail Risk, Three Different Fates}
+\section{Synthesis: Four Layers of Tail Risk, Four Different Fates}
 \label{sec:synthesis}
 
 The results of this chapter resolve into a single pattern once ``tail risk''
-is separated into the three distinct objects the tests actually measure.
+is separated into the four distinct objects the tests actually measure.
 
 \begin{table}[H]
 \centering
@@ -2077,7 +2090,8 @@ says how: NVDA's tail risk concentrated in the discontinuities of its
 trading day --- the overnight gap, the premarket, the open --- until an
 average bad hour, diurnal structure included, cost exactly what a bad hour
 in Bitcoin costs. The innovation processes drew closer (the deseasonalised
-gap narrows across eras) without meeting; the co-movement came and went with
+$\Delta\nu$ gap narrows by 38\% across eras) without meeting; the co-movement
+came and went with
 the 2022 macro shock; the one durable connection is informational, at the
 open. Tail risk migrated, but not as a contagion between markets and not as
 a wholesale change of NVDA's character: it migrated \emph{into the gaps} ---
@@ -2120,8 +2134,10 @@ Expected Shortfall went from nearly double NVDA's to fractionally below it
 either asset. But decomposing that equivalence shows it is carried by the
 architecture of NVDA's trading day, not by a Bitcoin-like trading process:
 remove the deterministic intraday volatility cycle and Bitcoin again stands
-alone ($p = 0.0001$), with the innovation gap halving across eras yet never
-closing. NVDA's tail risk migrated into the discontinuities --- overnight
+alone ($p = 0.0001$), with the gap in the innovation tail parameters
+narrowing by 38\% across eras --- the deseasonalised LR statistic falls
+fourfold, from 59 to 15 --- yet never closing. NVDA's tail risk migrated
+into the discontinuities --- overnight
 gaps, the premarket, the open --- where its extreme events occur on five to
 nine times median volume. The risk is real, fully borne by every holder, and
 Bitcoin-sized; it is delivered in gaps rather than in cascades.
