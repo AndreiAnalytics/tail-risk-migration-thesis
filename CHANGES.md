@@ -1,5 +1,5 @@
 # Thesis Changes — WU Prize / Supervisor Polish
-Last updated: 2026-07-06
+Last updated: 2026-07-14
 
 ## Status
 
@@ -9,7 +9,7 @@ Last updated: 2026-07-06
 | Fix Gap 2 (H₀ error, line 1463) | Pending | No |
 | Fix Gap 5 ("halves" × 3) | Pending | No |
 | Fix Gap 4 (independence caveat) | Pending | No |
-| Plug equivalence results into thesis | Pending | Yes — needs output |
+| Plug equivalence results into thesis | DONE (all 12 pairs in tab:taxonomy, 2026-07-14) | No |
 | Prize jury polish (captions, abstract) | Pending | No |
 
 ---

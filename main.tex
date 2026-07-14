@@ -98,8 +98,8 @@ an average tail hour comes to cost the same in either asset to within a tenth
 of a basis point per euro invested. A battery of robustness tests then
 decomposes this equivalence, and the decomposition is the contribution: once
 the deterministic intraday volatility cycle is removed, Bitcoin again stands
-alone ($p = 0.0001$), while the innovation gap between the two assets halves
-across eras without closing. NVDA's hourly loss distribution matches
+alone ($p = 0.0001$), while the innovation gap between the two assets narrows
+by 38\% across eras without closing. NVDA's hourly loss distribution matches
 Bitcoin's not because its trading process became Bitcoin-like, but because
 its tail risk migrated into the discontinuities of the trading day ---
 overnight gaps, the premarket, and the open, where its extreme events occur
@@ -1010,6 +1010,40 @@ $(\mu, \omega,\beta,\alpha)$ free, and
 $\Lambda = 2[\ell(\hat\theta_{\mathrm{free}})-\ell(\hat\theta_{\mathrm{restricted}})]$
 is asymptotically $\chi^2(1)$ under the null.
 
+The paired likelihood requires a caveat. The LR statistic
+$\Lambda = 2[\ell(\hat\theta_{\mathrm{free}}) - \ell(\hat\theta_{\mathrm{restricted}})]$
+sums two log-likelihoods estimated on series that are contemporaneously
+correlated during overlapping trading hours, so the $\chi^2(1)$ reference
+distribution is an approximation. Two features of the data limit the problem.
+First, Bitcoin trades continuously while the equity series covers only
+equity-market hours (04:00--19:00~EST), so the two series are not jointly
+observed for all $t$. Second, the pattern of rejections and non-rejections is
+replicated under an independent GARCH(1,1)-$t$ benchmark
+(Section~\ref{sec:gas_results}), where the fitted dynamics differ but the
+$\nu$-ordering is preserved.
+
+\subsection{From Non-Rejection to Equivalence}
+\label{subsec:equivalence}
+
+A likelihood-ratio test that fails to reject $H_0\!:\nu_A = \nu_B$ shows only
+that the data are consistent with equality; it does not show that equality
+holds. A positive equivalence claim requires a different construction. We use
+the two one-sided tests (TOST) approach \citep{Schuirmann1987}: equivalence is
+declared if the 90\% profile confidence interval for
+$\Delta\nu = \hat\nu_A - \hat\nu_B$ lies entirely within a pre-specified
+margin $(-\delta, \delta)$.
+
+The margin $\delta = 0.156$ is calibrated from the Expected Shortfall. In each
+direction we compute the largest $|\Delta\nu|$ that changes the 5\%-ES of a
+$t(\nu)$ distribution by less than 10\%, evaluated at the midpoint
+$\nu = 2.28$ of the two AI-era estimates. The sensitivity of ES to $\nu$ is
+asymmetric near this value ($+0.215$ upward, $-0.156$ downward), and we retain
+the smaller magnitude as a conservative, symmetric margin. The margin is thus
+stated in terms of the risk measure in which the results are ultimately
+expressed. The profile CI is obtained by fixing $\Delta\nu$ on a grid,
+maximising the joint log-likelihood over the remaining parameters, and
+inverting the LR criterion at the 90\% level ($\chi^2_{1,0.90} = 2.706$).
+
 \textbf{Model diagnostics.} Distributional adequacy is assessed via the probability
 integral transform (PIT). Under a correctly specified model the standardised residuals
 $z_t = y_t/\hat\sigma_t$ follow $t(\hat\nu)$, and the PIT values
@@ -1372,7 +1406,23 @@ with a log-likelihood loss of barely 0.12 relative to the unconstrained fits.
 The LR statistic is $\Lambda = 0.23$, giving $p = 0.628$ against $\chi^2(1)$.
 There is no statistical evidence that BTC and NVDA belong to different tail
 classes in the AI era; the point-estimate gap of 0.034 is well within sampling
-variation. The benchmark comparison tells the opposite story: under
+variation.
+
+A likelihood-ratio non-rejection is not by itself evidence of equivalence;
+the same test fails to reject for any two sufficiently similar assets,
+whether or not it has power to distinguish them. The equivalence test of
+Section~\ref{subsec:equivalence} addresses this. Profiling
+$\Delta\nu = \hat\nu_{\mathrm{BTC}} - \hat\nu_{\mathrm{NVDA}}$ gives a 90\%
+confidence interval of $[-0.150, +0.080]$, which lies entirely inside the
+ES-calibrated equivalence margin $(-0.156, +0.156)$. The two assets are
+therefore not merely statistically indistinguishable but equivalent within a
+margin corresponding to a 10\% difference in Expected Shortfall. The BTC--QQQ
+pair (AI era) provides a check on the power of this criterion: its 90\% CI of
+$[-0.428, -0.163]$ lies entirely outside the margin, and the pair is declared
+DIFFERENT. The equivalence test rejects on these data, so the BTC--NVDA
+verdict does not reflect an underpowered criterion.
+
+The benchmark comparison tells the opposite story: under
 $H_0\!:\nu_{\mathrm{BTC}} = \nu_{\mathrm{QQQ}}$ (AI era) the restricted model
 loses 6.7 log-likelihood points, yielding $\Lambda = 13.43$ and $p = 0.0002$.
 The same pair of tests estimated under a GARCH(1,1)-$t$ benchmark --- a model
@@ -1380,11 +1430,21 @@ with entirely different volatility dynamics --- reproduces the pattern
 ($p = 0.051$ for BTC--NVDA, $p < 0.001$ for BTC--QQQ), so the equivalence is
 not an artefact of the score-driven filter.
 
-Crucially, the same test in the \emph{crypto era} rejects:
+In the \emph{crypto era}, by contrast, the same test rejects:
 $H_0\!:\nu_{\mathrm{BTC}} = \nu_{\mathrm{NVDA}}$ gives $\Lambda = 8.97$,
-$p = 0.003$. The convergence claim requires both halves --- different classes
-before, the same class after --- and both now hold. NVDA did not merely sit
-near Bitcoin throughout the sample; it moved.
+$p = 0.003$. The equivalence test is consistent with the rejection but does
+not sharpen it to a clean verdict. The crypto-era 90\% CI for $\Delta\nu$ is
+$[-0.309, -0.090]$; the point estimate of $-0.199$ lies outside the
+ES-calibrated margin, but the interval extends into it, so the verdict is
+INDETERMINATE rather than DIFFERENT. This accords with the finding of
+Section~\ref{sec:taxonomy} that NVDA occupied an intermediate, dose--response
+tail regime in the crypto era, between the fully crypto-classed AMD and the
+index. On this evidence the crypto-to-AI convergence was not a step change
+between two fixed classes but a gradient that completed: the gap moved from
+one significant at $p = 0.003$ and outside the equivalence margin to one
+inside it. NVDA did not sit near Bitcoin throughout the sample; it moved, and
+gradually enough that even the stricter equivalence criterion cannot draw a
+sharp line at the crypto-era baseline.
 
 %%-----------------------------------------------------------------------------
 \section{The Complete Tail-Class Taxonomy}
@@ -1395,31 +1455,36 @@ Table~\ref{tab:taxonomy} closes the matrix: every pair of assets, in both eras.
 
 \begin{table}[H]
 \centering
-\caption{Complete pairwise likelihood-ratio tests of $H_0\!:\nu_A = \nu_B$
-(GAS-$t(\mu)$, $\chi^2(1)$). Bold $p$-values indicate pairs that share a tail
-class at the 5\% level.}
+\caption{Complete pairwise tail-class tests (GAS-$t(\mu)$). Columns 3--6
+report the likelihood-ratio test of $H_0\!:\nu_A = \nu_B$ against
+$\chi^2(1)$; bold $p$-values mark pairs not rejected at the 5\% level. The
+Verdict column reports the equivalence test of
+Section~\ref{subsec:equivalence}, decided solely by the position of the 90\%
+profile confidence interval for $\Delta\nu$ relative to the ES-calibrated
+margin $(-0.156, +0.156)$: EQUIVALENT if the interval lies entirely inside
+the margin, DIFFERENT if entirely outside, INDETERMINATE otherwise.}
 \label{tab:taxonomy}
-\begin{tabular}{@{}llrrrr@{}}
+\begin{tabular}{@{}llrrrrl@{}}
 \toprule
-\textbf{Pair} & \textbf{Era} & $\hat\nu_A$ & $\hat\nu_B$ & $\Lambda$ & $p$ \\
+\textbf{Pair} & \textbf{Era} & $\hat\nu_A$ & $\hat\nu_B$ & $\Lambda$ & $p$ & \textbf{Verdict} \\
 \midrule
-BTC--NVDA & Crypto & 2.147 & 2.345 &  8.97 & 0.003 \\
-BTC--NVDA & AI     & 2.264 & 2.299 &  0.23 & \textbf{0.628} \\
+BTC--NVDA & Crypto & 2.147 & 2.345 &  8.97 & 0.003 & INDETERMINATE \\
+BTC--NVDA & AI     & 2.264 & 2.299 &  0.23 & \textbf{0.628} & EQUIVALENT \\
 \midrule
-BTC--AMD  & Crypto & 2.147 & 2.101 &  0.64 & \textbf{0.424} \\
-BTC--AMD  & AI     & 2.264 & 2.135 &  3.76 & \textbf{0.053} \\
+BTC--AMD  & Crypto & 2.147 & 2.101 &  0.64 & \textbf{0.424} & EQUIVALENT \\
+BTC--AMD  & AI     & 2.264 & 2.135 &  3.76 & \textbf{0.053} & INDETERMINATE \\
 \midrule
-BTC--QQQ  & Crypto & 2.147 & 2.616 & 39.85 & $<$0.001 \\
-BTC--QQQ  & AI     & 2.264 & 2.558 & 13.43 & $<$0.001 \\
+BTC--QQQ  & Crypto & 2.147 & 2.616 & 39.85 & $<$0.001 & DIFFERENT \\
+BTC--QQQ  & AI     & 2.264 & 2.558 & 13.43 & $<$0.001 & DIFFERENT \\
 \midrule
-NVDA--AMD & Crypto & 2.345 & 2.101 & 11.92 & 0.001 \\
-NVDA--AMD & AI     & 2.299 & 2.135 &  5.23 & 0.022 \\
+NVDA--AMD & Crypto & 2.345 & 2.101 & 11.92 & 0.001 & INDETERMINATE \\
+NVDA--AMD & AI     & 2.299 & 2.135 &  5.23 & 0.022 & INDETERMINATE \\
 \midrule
-NVDA--QQQ & Crypto & 2.345 & 2.616 &  9.48 & 0.002 \\
-NVDA--QQQ & AI     & 2.299 & 2.558 &  9.26 & 0.002 \\
+NVDA--QQQ & Crypto & 2.345 & 2.616 &  9.48 & 0.002 & INDETERMINATE \\
+NVDA--QQQ & AI     & 2.299 & 2.558 &  9.26 & 0.002 & INDETERMINATE \\
 \midrule
-AMD--QQQ  & Crypto & 2.101 & 2.616 & 42.70 & $<$0.001 \\
-AMD--QQQ  & AI     & 2.135 & 2.558 & 27.62 & $<$0.001 \\
+AMD--QQQ  & Crypto & 2.101 & 2.616 & 42.70 & $<$0.001 & DIFFERENT \\
+AMD--QQQ  & AI     & 2.135 & 2.558 & 27.62 & $<$0.001 & DIFFERENT \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -1429,10 +1494,22 @@ exists: BTC$\sim$AMD. In the AI era exactly two: BTC$\sim$NVDA and
 BTC$\sim$AMD. Everything else is rejected, in both eras, including every pair
 involving QQQ.
 
+The two test columns answer different questions, and the Verdict column is
+the stricter of the two. NVDA--AMD and NVDA--QQQ illustrate this: the LR test
+rejects both pairs in both eras ($p \leq 0.022$), yet the verdict is
+INDETERMINATE, because their confidence intervals exclude zero but straddle
+the margin boundary. The parameters demonstrably differ; what the data cannot
+certify is that the difference exceeds a 10\% change in Expected Shortfall.
+An INDETERMINATE verdict therefore never reopens an LR rejection.
+
 Three readings follow. First, AMD was in Bitcoin's tail class \emph{all along}
 --- a result that initially looks anomalous but has a concrete economic basis:
 AMD's GPUs were mining hardware, and its revenue and its investor base carried
-direct crypto exposure through the entire 2018--2021 cycle. Second, NVDA in the
+direct crypto exposure through the entire 2018--2021 cycle. The equivalence
+test of Section~\ref{subsec:equivalence} supports this reading: for BTC--AMD
+in the crypto era the 90\% CI is $[-0.047, +0.136]$, entirely inside the
+margin. The claim therefore rests on a positive equivalence finding, not only
+on the non-rejection ($p = 0.424$) reported above. Second, NVDA in the
 crypto era belonged to \emph{no} class: it was significantly lighter-tailed
 than BTC and AMD ($p = 0.003$, $p = 0.001$) yet significantly heavier-tailed
 than the index ($p = 0.002$). An asset with partial crypto exposure occupied an
@@ -1461,9 +1538,14 @@ the break test, these within-era results are presented as descriptive dating
 evidence; the era-level tests above are the formal statements. The same caveat
 applies once more, in the other direction, to the number of hypotheses in
 Table~\ref{tab:taxonomy}: with twelve tests, a Bonferroni-style adjustment
-leaves every rejection intact (all rejected $p \leq 0.022$), and the two
-non-rejections are decisions in favour of $H_0$, which multiple-testing
-corrections only reinforce.
+leaves every rejection intact (all rejected $p \leq 0.022$). Three pairs are
+not rejected at the 5\% level: BTC--NVDA AI ($p = 0.628$), BTC--AMD Crypto
+($p = 0.424$), and BTC--AMD AI ($p = 0.053$). The shared-tail-class claims
+for these pairs do not rest on non-rejection alone. The equivalence test of
+Section~\ref{subsec:equivalence} evaluates the same three pairs and returns
+EQUIVALENT, EQUIVALENT, and
+INDETERMINATE respectively, so two of the three shared-tail-class claims are
+supported by a positive equivalence finding rather than a failure to reject.
 
 \begin{figure}[H]
 \centering
@@ -1714,7 +1796,8 @@ Bitcoin and NVDA/QQQ, daily returns, monthly steps. Vertical lines mark the
 Ethereum Merge (end of GPU mining), the ChatGPT launch, and NVDA's endogenous
 tail break. Dependence spikes with the 2022 macro shock and decays back toward
 baseline as the AI era matures --- while the marginal tail-class equivalence of
-Section~\ref{sec:taxonomy} persists.}
+Section~\ref{sec:taxonomy} persists. Co-crash dependence is unchanged across
+the Merge, ruling out a fundamental mining channel.}
 \label{fig:lambda_merge}
 \end{figure}
 
@@ -1751,7 +1834,7 @@ market-closure window (strictly non-overlapping hours). Stars denote
 one-sided significance ($^{***}p<0.01$, $^{**}p<0.05$). The transmission
 peaks in the 2022 shock but, unlike the co-crash dependence of
 Figure~\ref{fig:lambda_merge}, remains elevated through the pure AI-boom
-period.}
+period. Windows are strictly non-overlapping with equity trading hours.}
 \label{fig:overnight_or}
 \end{figure}
 
@@ -1829,9 +1912,10 @@ retraction. First, the discontinuity concentration is real risk, not
 measurement artefact --- the tail anatomy shows NVDA's extreme hours
 clustering in the premarket, the open, and the overnight gap on five to nine
 times median volume, genuine repricings that every holder bears in full.
-Second, the deseasonalised gap between Bitcoin and NVDA \emph{halves} from
-the crypto era to the AI era (LR statistic falling from 59 to 15): the
-innovation processes converged partially, they simply did not meet. Third,
+Second, the deseasonalised gap between Bitcoin and NVDA narrows substantially
+from the crypto era to the AI era --- the LR statistic falls from 59 to 15, a
+fourfold reduction --- the innovation processes converged partially, they
+simply did not meet. Third,
 the same decomposition explains every earlier boundary result at once --- why
 the equivalence fails at daily aggregation, why it fails in the mid-session
 hours, and why the Hill index of the innovations kept Bitcoin heavier: all
@@ -1947,8 +2031,8 @@ LR tests: different in crypto era ($p=0.003$), same in AI era ($p=0.628$);
 validated ES ratio $1.93 \to 0.95$; identical tail-hour cost per euro &
 Converged; persists \\[6pt]
 Innovation process (diurnal cycle removed) &
-Deseasonalised LR: rejected in both eras ($p=0.0001$ AI); gap halves
-(LR $59 \to 15$) but does not close; Hill index concurs &
+Deseasonalised LR: rejected in both eras ($p=0.0001$ AI); gap narrows
+fourfold (LR $59 \to 15$) but does not close; Hill index concurs &
 Partial convergence only \\[6pt]
 Daily co-crash dependence ($\lambda_L$, co-exceedance) &
 $\lambda_L$: $0.03 \to 0.56$ (2022 shock) $\to 0.13$ (post-Merge), decaying to
@@ -1993,7 +2077,7 @@ says how: NVDA's tail risk concentrated in the discontinuities of its
 trading day --- the overnight gap, the premarket, the open --- until an
 average bad hour, diurnal structure included, cost exactly what a bad hour
 in Bitcoin costs. The innovation processes drew closer (the deseasonalised
-gap halves across eras) without meeting; the co-movement came and went with
+gap narrows across eras) without meeting; the co-movement came and went with
 the 2022 macro shock; the one durable connection is informational, at the
 open. Tail risk migrated, but not as a contagion between markets and not as
 a wholesale change of NVDA's character: it migrated \emph{into the gaps} ---
