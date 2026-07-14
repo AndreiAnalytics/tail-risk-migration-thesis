@@ -1,11 +1,13 @@
 # Fdb version 4
-["bibtex main"] 1784056487.70284 "main.aux" "main.bbl" "main" 1784056489.84633 0
-  "main.aux" 1784056489 10980 c006de2194a0c060d3ff833b8a96f2ec "pdflatex"
+["bibtex main"] 1784059319.51956 "main.aux" "main.bbl" "main" 1784059323.50026 0
+  "./references.bib" 1784056495 10560 e9f3599eeb63bae902860f756abf0e93 ""
+  "C:/Users/andre/AppData/Local/Programs/MiKTeX/bibtex/bst/natbib/plainnat.bst" 1284455456 26816 ffe5423d2019860bad9f54bc402fac15 ""
+  "main.aux" 1784059322 33128 3de98a94736934ddf8982f9ec81c0451 "pdflatex"
   (generated)
   "main.bbl"
   "main.blg"
   (rewritten before read)
-["pdflatex"] 1784056488.07461 "c:/Users/andre/Documents/Bachelor_Thesis/main.tex" "main.pdf" "main" 1784056489.84719 2
+["pdflatex"] 1784059319.7576 "c:/Users/andre/Documents/Bachelor_Thesis/main.tex" "main.pdf" "main" 1784059323.50096 0
   "C:/Users/andre/AppData/Local/MiKTeX/fonts/map/pdftex/pdftex.map" 1782732680 81088 29d6fa367ac022d1b69251d68c0742e6 ""
   "C:/Users/andre/AppData/Local/MiKTeX/miktex/data/le/pdftex/pdflatex.fmt" 1737656786 24225046 9486d5ed577163b359c4a1d17bf56c11 ""
   "C:/Users/andre/AppData/Local/Programs/MiKTeX/fonts/enc/dvips/lm/lm-ec.enc" 1256929440 2375 baa924870cfb487815765f9094cf3728 ""
@@ -133,7 +135,7 @@
   "C:/Users/andre/AppData/Local/Programs/MiKTeX/tex/latex/tools/longtable.sty" 1700599895 12935 94a3291359b5f73ff1b19345a6983105 ""
   "C:/Users/andre/AppData/Local/Programs/MiKTeX/tex/latex/url/url.sty" 1388490452 12796 8edb7d69a20b857904dd0ea757c14ec9 ""
   "C:/Users/andre/AppData/Local/Programs/MiKTeX/tex/latex/xcolor/xcolor.sty" 1700127522 55487 80a65caedd3722f4c20a14a69e785d8f ""
-  "c:/Users/andre/Documents/Bachelor_Thesis/main.tex" 1784056482 136795 f8961ebb069ca5ae61f6def9f6a658fe ""
+  "c:/Users/andre/Documents/Bachelor_Thesis/main.tex" 1784059218 138708 9da6a6df136e44897d6ba98c130b6b1d ""
   "figures/NVDA_ADJ.png" 1779134939 75373 ce65858447fd23668d0d1ec306a3a9da ""
   "figures/NVDA_Pre_ADJ.png" 1779134939 84726 2269ca4455f2f2cd7beb4f6ef0e70329 ""
   "figures/PIT_GASt_all.png" 1781083621 110567 bb6546c6dba23aa0e9d1d1b3d47a4322 ""
@@ -151,13 +153,13 @@
   "figures/rolling_lambdaL_merge.png" 1783009204 185537 9054be3434b7d7e10f66aa534660f875 ""
   "figures/rolling_nu.png" 1782833834 224969 d7b17bca3d6fe9a494f42cacfe34db71 ""
   "figures/volume_distribution.png" 1779134939 16447 9063def2649c2cbbd0a92e772475483b ""
-  "main.aux" 1784056489 10980 c006de2194a0c060d3ff833b8a96f2ec "pdflatex"
-  "main.bbl" 1784056488 7406 44789bdbcd7f81e7bb39ad37808d02a8 "bibtex main"
-  "main.lof" 1784056488 0 d41d8cd98f00b204e9800998ecf8427e "pdflatex"
-  "main.lot" 1784056488 0 d41d8cd98f00b204e9800998ecf8427e "pdflatex"
-  "main.out" 1784056489 6045 aee2d7e9528727c3b83fd8e03b1409ee "pdflatex"
-  "main.tex" 1784056482 136795 f8961ebb069ca5ae61f6def9f6a658fe ""
-  "main.toc" 1784056488 0 d41d8cd98f00b204e9800998ecf8427e "pdflatex"
+  "main.aux" 1784059322 33128 3de98a94736934ddf8982f9ec81c0451 "pdflatex"
+  "main.bbl" 1784059319 7770 8103be184ee2070d71dacc6fb55f18c6 "bibtex main"
+  "main.lof" 1784059322 4945 f144658e66c56e968a39f6c1f2a560a4 "pdflatex"
+  "main.lot" 1784059322 2947 2468903b69de3f06416a6a154e1418b9 "pdflatex"
+  "main.out" 1784059322 13857 590670ff0efaf57f06cf1e23d414c424 "pdflatex"
+  "main.tex" 1784059218 138708 9da6a6df136e44897d6ba98c130b6b1d ""
+  "main.toc" 1784059322 5618 451469139b52d34624addf92f7226c74 "pdflatex"
   (generated)
   "main.aux"
   "main.lof"
