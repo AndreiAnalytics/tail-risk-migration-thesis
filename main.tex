@@ -139,21 +139,21 @@ signature that relocated, not a contagion that spread.
 \label{subsec:spec_vol}
 
 Financial markets periodically host episodes in which asset prices decouple from
-conventional measures of fundamental value. These episodes share a common profile:
-initial adoption by a narrow community of high-conviction buyers, followed by a
-broadening wave of capital inflows attracted by recent price appreciation, culminating
-in elevated volatility and an increased probability of sharp reversal. \citet{Shiller2015}
+conventional measures of fundamental value. These episodes follow a recognisable
+arc. A narrow community of high-conviction buyers adopts the asset first; capital
+inflows broaden as recent appreciation draws in new money; volatility rises, and
+with it the probability of a sharp reversal. \citet{Shiller2015}
 argues that the mechanism is fundamentally narrative: transformative technologies
-generate compelling stories that propagate through networks of investors, generating
-self-reinforcing price dynamics that persist until the narrative loses credibility or
-liquidity conditions tighten.
+spawn compelling stories that propagate through networks of investors and set off
+self-reinforcing price dynamics, which persist until the narrative loses credibility
+or liquidity conditions tighten.
 
 Speculative volatility, as used in this thesis, refers to the component of return
 variability that cannot be accounted for by changes in the fundamental cash-flow
-prospects of an asset. It manifests in the statistical properties of returns as heavy
-tails (a high probability of extreme gains and losses), volatility clustering (periods
-of calm followed by turbulent episodes), and impulsive rather than mean-reverting
-dynamics. These properties are precisely what conditional volatility models such as
+prospects of an asset. In the return series it shows up as heavy tails --- a high
+probability of extreme gains and losses --- alongside volatility clustering and
+impulsive rather than mean-reverting dynamics.
+These properties are precisely what conditional volatility models such as
 the GAS-$t$ framework are designed to capture: the tail-heaviness parameter $\nu$ and
 the score sensitivity $\alpha$ jointly describe how extreme the tail and how reactive
 the volatility dynamics are.
@@ -163,7 +163,7 @@ the volatility dynamics are.
 
 Bitcoin emerged between 2017 and 2021 as the archetype of speculative volatility in
 modern financial markets. Its price dynamics over this period --- a tenfold rally in
-2017, a 80\% drawdown in 2018, another tenfold rally in 2020--2021 --- were
+2017, an 80\% drawdown in 2018, another tenfold rally in 2020--2021 --- were
 accompanied by extreme tail behaviour that conventional equity risk models were not
 designed to handle. Intraday return distributions with near-infinite variance,
 volatility spikes driven by regulatory announcements or exchange failures, and a
@@ -196,9 +196,9 @@ to empirical tail distributions.
 This thesis challenges that separation. Beginning in 2022, a wave of speculative
 capital that had previously concentrated in digital asset markets began rotating into
 AI-sector equities, most visibly into Nvidia and AMD. The rotation was not merely a
-shift in portfolio weights: it brought with it the speculative dynamics --- the
-volatility clustering, the narrative-driven price swings, the sensitivity to
-non-fundamental shocks --- that characterise crypto markets. If these dynamics also
+shift in portfolio weights: it brought with it the narrative-driven price swings
+and the sensitivity to non-fundamental shocks that characterise crypto
+markets. If these dynamics also
 altered the extreme tail of the return distribution, then risk systems calibrated to
 conventional equity behaviour may systematically underestimate the actual downside risk
 of AI-sector holdings. This is the perception--reality gap the thesis investigates.
@@ -302,7 +302,7 @@ only bounded revisions to the latent volatility state. \citet{Harvey2014} show t
 this property --- automatic robustification --- arises from the information geometry of
 the parameter update and does not need to be imposed ad hoc. The result is a model
 class that combines the flexibility of GARCH-type dynamics with the robustness of
-outlier-resistant estimation, making it well-suited to financial time series where
+outlier-resistant estimation --- well suited to financial time series in which
 genuine volatility clusters must be distinguished from isolated price dislocations.
 
 Empirical applications confirm the advantages of the GAS-$t$ framework in modelling
@@ -355,9 +355,9 @@ intellectual history. \citet{Shiller2015} argues that speculative bubbles are dr
 by narrative contagion: stories about transformative technologies draw capital into new
 asset classes, amplifying price dynamics far beyond what fundamentals justify. The
 cryptocurrency cycle of 2017--2021 and the AI equity cycle of 2022--2025 share
-structural features with this narrative: both were accompanied by retail participation
-surges, leverage expansion, and a decoupling of price dynamics from earnings or
-utility fundamentals.
+structural features with this narrative: both saw surges in retail participation
+and leverage, and in both, price dynamics decoupled from earnings or utility
+fundamentals.
 
 At the cross-asset level, \citet{Bouri2019} document co-explosive dynamics in
 cryptocurrency markets, showing that tail events co-occur across tokens at rates
@@ -383,6 +383,12 @@ artefacts.
 \chapter{Data and Methodology}
 \label{chap:data_methods}
 
+The instruments assembled in this chapter --- a parametric score-driven model,
+a semi-parametric extreme-value repair, a model-free Hill calibration, a
+natural experiment, and a formal equivalence test --- are chosen because they
+fail in different ways, so that no conclusion of Chapter~\ref{chap:results}
+rests on the characteristic weakness of any single method.
+
 %%-----------------------------------------------------------------------------
 \section{Data Acquisition}
 \label{sec:data_acquisition}
@@ -390,8 +396,8 @@ artefacts.
 The empirical analysis draws on high-frequency intraday data for two U.S.-listed
 equities and one cryptocurrency, covering January 2018 through December 2025.
 This window spans both the cryptocurrency boom of 2018--2021 and the
-artificial-intelligence driven equity rally of 2022--2025, enabling a direct
-cross-regime comparison of tail-risk dynamics. Pre-aggregated commercial datasets
+artificial-intelligence driven equity rally of 2022--2025, so tail-risk
+dynamics can be compared directly across the two regimes. Pre-aggregated commercial datasets
 such as Bloomberg terminal OHLC bars were not used for the equity series, as their
 standard data retention periods do not cover the full sample period.
 
@@ -767,7 +773,7 @@ QQQ  & 0.0000 & 0.0032 & $-0.2179$ & 31.10 &  7.04 & 13.04 \\
 \end{tabular}
 \end{table}
 
-\noindent Three features of Table~\ref{tab:return_moments} are noteworthy.
+\noindent Three features of Table~\ref{tab:return_moments} deserve comment.
 First, the excess kurtosis values --- 24.3 for AMD, 29.2 for NVDA, and 31.1
 for QQQ --- are an order of magnitude above the zero-excess-kurtosis benchmark
 of a Gaussian distribution. This provides strong a priori motivation for
@@ -1200,7 +1206,15 @@ QQQ  & AI     (2022--25) & 0.9956 & 0.0705 & 2.572 & 15{,}800 \\
 \end{table}
 
 \noindent Table~\ref{tab:gas_params} collects the estimates for all eight
-asset-era cells, and one column carries most of the thesis: $\hat{\nu}$. The
+asset-era cells,\footnote{For each equity the two era counts sum to 33 fewer
+observations than the raw totals of Table~\ref{tab:sample_coverage}
+(e.g.\ NVDA: $16{,}064 + 15{,}821 = 31{,}885$ against $31{,}918$). The
+decomposition is exact: one observation is lost to return differencing at the
+start of the sample, and the era windows, which close at midnight of their end
+dates, exclude the sixteen intraday bars of 31~December~2021 and
+31~December~2025. Since the GAS model is estimated separately per cell, the
+excluded bars have no bearing on cross-asset comparability.} and one column
+carries most of the thesis: $\hat{\nu}$. The
 lower it sits, the heavier the conditional tails, and every value flagged with
 an asterisk lies uncomfortably close to $\nu = 2$, the point at which the
 conditional variance stops existing altogether. We are, in other words,
@@ -1524,7 +1538,14 @@ across assets and its change between eras --- survives, because the
 mis-calibration is structural and hits all eight cells in the same way. The
 QQ plots of Figure~\ref{fig:qqfit} make the point visually: the deviation from
 the fitted $t(\hat\nu)$ has the same shape everywhere, which is what one
-expects from a feature of the model rather than a quirk of any one sample. The
+expects from a feature of the model rather than a quirk of any one sample.
+Reproducibility across the 240-start estimation grid rules out numerical
+accident, but not the sharper worry that the misspecification itself biases
+$\hat\nu$. The answer to that worry is cross-model: the GARCH(1,1)-$t$
+benchmark of Section~\ref{sec:inference}, whose volatility recursion shares
+nothing with the score-driven filter, reproduces the same pattern of
+rejections and non-rejections in every pairwise test. A bias manufactured by
+the GAS dynamics would have no reason to survive their replacement. The
 honest conclusion is that $\hat\nu$ is a reliable fingerprint and an unreliable
 forecast, and Section~\ref{sec:fhs_results} takes up the task of building a
 forecast that deserves the name.
@@ -1589,8 +1610,10 @@ strips the $\sigma$ level and isolates tail shape, retains 76\% of the
 convergence. Roughly three quarters of the effect is distributional, not a
 volatility artefact.
 
-The plainest version of the result needs no model at all. Take the raw hourly
-returns and average the worst 5\% of them: in the crypto era, a tail hour cost
+The plainest version of the result needs no model at all --- and, computed
+from raw returns rather than through a volatility filter, it is a companion
+figure to the conditional FHS ratios above, not the same quantity. Take the
+raw hourly returns and average the worst 5\% of them: in the crypto era, a tail hour cost
 2.66\% in Bitcoin against 1.60\% in NVDA --- on a million euros, roughly
 EUR~26{,}600 against EUR~16{,}000. In the AI era the same
 calculation gives 1.7207\% for Bitcoin and 1.7216\% for NVDA: identical to
@@ -1647,13 +1670,13 @@ Ratio (AI / Crypto) & --- & 2.53$\times$ & 2.59$\times$ & 2.34$\times$ \\
 \end{tabular}
 \end{table}
 
-Table~\ref{tab:tail_coincidence} reports three striking patterns. First, even in the
+Three patterns stand out in Table~\ref{tab:tail_coincidence}. First, even in the
 crypto era, equity tail events were far from independent of BTC tail events. With
 conditional rates of 9.87--14.31\%, an equity portfolio holding NVDA, AMD, or QQQ
 faced a probability of simultaneous Bitcoin-driven loss roughly 40--57 times the
 independence baseline. This elevated co-crash rate in the crypto era most likely
-reflects macro common factors --- risk-off episodes, liquidity shocks, and broad
-derisking events that simultaneously affect both crypto and equity markets.
+reflects common macro factors: risk-off episodes and liquidity shocks hit the
+crypto and equity markets at once.
 
 Second, the AI era roughly doubles the conditional co-crash rate for all three equities.
 NVDA rises from 11.35\% to 28.72\% (a $2.5\times$ increase), AMD from 9.87\% to
@@ -1731,7 +1754,7 @@ hours in the construction of Section~\ref{sec:dependence_method}.
 
 A bottom-5\% BTC overnight return raises the probability of a bottom-5\% NVDA
 opening hour from the 5\% baseline to 16\% in the crypto era (odds ratio 4.1,
-$p = 0.002$) and to 26\% in the post-break AI-boom window (odds ratio 8.4,
+$p = 0.002$) and to 26\% in the post-break AI-boom window (odds ratio 8.3,
 $p < 0.001$); for QQQ the corresponding odds ratios are 2.8 and 10.0
 (Figure~\ref{fig:overnight_or}). Unlike
 the daily co-crash dependence, this transmission does not decay after 2022. Its
@@ -1742,6 +1765,23 @@ reading is not that Bitcoin causes equity crashes, but that a common
 speculative risk factor now moves continuously, and Bitcoin --- the only asset
 in the class that never closes --- has become its around-the-clock barometer,
 priced into AI equities each morning at the open.
+
+One confound this design cannot exclude should be stated explicitly. U.S.\
+equity-index futures trade through most of the hours in which Bitcoin's
+overnight return is formed. If macro news breaks overnight, Bitcoin and
+Nasdaq-100 futures fall together, and NVDA's open reprices the shared shock;
+Bitcoin would then be marking the news, not transmitting anything. The odds
+ratios above are estimated without a control for overnight index-futures
+returns, so on their own they measure predictive content, not a
+crypto-specific channel. One piece of evidence weighs against a purely
+confounded reading. Shared macro exposure should drive the daily co-crash
+dependence of Section~\ref{sec:merge_results} and the overnight effect in the
+same direction across regimes; instead the co-crash dependence decayed back to
+its pre-2022 baseline while the overnight odds ratio strengthened into the
+pure AI-boom window. That divergence is suggestive, not conclusive. The
+rigorous test is a joint specification conditioning the equity open on both
+the Bitcoin overnight return and the contemporaneous index-futures return,
+and it is not carried out here.
 
 \begin{figure}[H]
 \centering
@@ -1930,7 +1970,7 @@ $\lambda_L$: $0.03 \to 0.56$ (2022 shock) $\to 0.13$ (post-Merge), decaying to
 baseline; no channel emergence when mining died &
 Transient spike; reverted \\[6pt]
 Overnight transmission (BTC night $\to$ equity open) &
-Odds ratio $4.1 \to 8.4$ (NVDA), significant in every period; direction of
+Odds ratio $4.1 \to 8.3$ (NVDA), significant in every period; direction of
 lead reversed relative to crypto era &
 Strengthened; persists \\
 \bottomrule
