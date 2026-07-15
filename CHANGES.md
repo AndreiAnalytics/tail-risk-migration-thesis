@@ -1,16 +1,32 @@
 # Thesis Changes — WU Prize / Supervisor Polish
-Last updated: 2026-07-14
+Last updated: 2026-07-15
+
+See also `SESSION_NOTES.md` for the full running task list, open decisions,
+and context across the whole packaging phase (this file covers the original
+equivalence-testing gap list only).
 
 ## Status
 
 | Item | Status | Needs PC? |
 |---|---|---|
 | Write `equivalence_test.py` | DONE | Run on PC |
-| Fix Gap 2 (H₀ error, line 1463) | Pending | No |
-| Fix Gap 5 ("halves" × 3) | Pending | No |
-| Fix Gap 4 (independence caveat) | Pending | No |
+| Fix Gap 2 (H₀ error, line 1463) | DONE (2026-07-14) | No |
+| Fix Gap 5 ("halves" × 3) | DONE, all 4 occurrences (2026-07-14/15) | No |
+| Fix Gap 4 (independence caveat) | DONE (2026-07-14) | No |
 | Plug equivalence results into thesis | DONE (all 12 pairs in tab:taxonomy, 2026-07-14) | No |
-| Prize jury polish (captions, abstract) | Pending | No |
+| Prize jury polish (captions, abstract) | Mostly done -- both figure captions added; abstract closer judged already present in substance, not duplicated | No |
+| Margin-sensitivity disclosure (5-25% ES-tolerance sweep) | DONE (2026-07-14) | No |
+| Overnight-transmission omitted-variable (NQ futures) limitation | DONE (2026-07-15) | No |
+| ν-reliability defense (GARCH cross-validation argument) | DONE, sharpened (2026-07-15) | No |
+| Triangulation-framing sentence in methods | DONE (2026-07-15) | No |
+| 8.3 vs 8.4 odds-ratio mismatch | DONE, fixed to 8.3 (2026-07-15) | No |
+| 33-observation gap footnote (Table sample coverage vs GAS-t table) | DONE (2026-07-15) | No |
+| AI-detector-sounding prose pass (Ch. 1-3) | DONE (2026-07-15) | No |
+| Diagnostics prose CC-failure undercount (missing NVDA Crypto) | Pending | No |
+| λ_L late-2024/2025 rebound disclosure + post-break phase re-split | Pending -- design agreed, not yet written | No |
+| Swap Ch.4 diagnostic figures to μ-model versions | Pending -- decided yes, not yet done | No |
+| Add 4 new notebook-derived figures to main.tex (after cosmetic fixes) | Pending | No |
+| Big trim round 2 (user: still too long for a Bachelor's thesis) | Deferred, explicit hold | No |
 
 ---
 
