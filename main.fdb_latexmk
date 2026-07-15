@@ -1,13 +1,13 @@
 # Fdb version 4
-["bibtex main"] 1784096963.78401 "main.aux" "main.bbl" "main" 1784096968.28688 0
+["bibtex main"] 1784102507.17789 "main.aux" "main.bbl" "main" 1784102587.89852 0
   "./references.bib" 1784056495 10560 e9f3599eeb63bae902860f756abf0e93 ""
   "C:/Users/andre/AppData/Local/Programs/MiKTeX/bibtex/bst/natbib/plainnat.bst" 1284455456 26816 ffe5423d2019860bad9f54bc402fac15 ""
-  "main.aux" 1784096967 33417 4ea630d57fc5e4d192a1b926d15aa582 "pdflatex"
+  "main.aux" 1784102587 33376 bd43f5e02cdb4e1e6b423434d9fc2295 "pdflatex"
   (generated)
   "main.bbl"
   "main.blg"
   (rewritten before read)
-["pdflatex"] 1784096964.0525 "c:/Users/andre/Documents/Bachelor_Thesis/main.tex" "main.pdf" "main" 1784096968.28758 0
+["pdflatex"] 1784102584.48208 "c:/Users/andre/Documents/Bachelor_Thesis/main.tex" "main.pdf" "main" 1784102587.89933 0
   "C:/Users/andre/AppData/Local/MiKTeX/fonts/map/pdftex/pdftex.map" 1782732680 81088 29d6fa367ac022d1b69251d68c0742e6 ""
   "C:/Users/andre/AppData/Local/MiKTeX/miktex/data/le/pdftex/pdflatex.fmt" 1737656786 24225046 9486d5ed577163b359c4a1d17bf56c11 ""
   "C:/Users/andre/AppData/Local/Programs/MiKTeX/fonts/enc/dvips/lm/lm-ec.enc" 1256929440 2375 baa924870cfb487815765f9094cf3728 ""
@@ -147,14 +147,14 @@
   "C:/Users/andre/AppData/Local/Programs/MiKTeX/tex/latex/tools/longtable.sty" 1700599895 12935 94a3291359b5f73ff1b19345a6983105 ""
   "C:/Users/andre/AppData/Local/Programs/MiKTeX/tex/latex/url/url.sty" 1388490452 12796 8edb7d69a20b857904dd0ea757c14ec9 ""
   "C:/Users/andre/AppData/Local/Programs/MiKTeX/tex/latex/xcolor/xcolor.sty" 1700127522 55487 80a65caedd3722f4c20a14a69e785d8f ""
-  "c:/Users/andre/Documents/Bachelor_Thesis/main.tex" 1784075072 133779 734ba471a4f75a5eae1baa0e92ff8b2f ""
+  "c:/Users/andre/Documents/Bachelor_Thesis/main.tex" 1784102582 130069 5260839178510f19bc51c35bf67e5902 ""
   "figures/NVDA_ADJ.png" 1779134939 75373 ce65858447fd23668d0d1ec306a3a9da ""
   "figures/NVDA_Pre_ADJ.png" 1779134939 84726 2269ca4455f2f2cd7beb4f6ef0e70329 ""
-  "figures/PIT_GASt_all.png" 1781083621 110567 bb6546c6dba23aa0e9d1d1b3d47a4322 ""
+  "figures/PIT_GASt_mu.png" 1783114445 102430 a11991978e58a87d54e3a885740710fb ""
   "figures/QQ_AMD.png" 1779134939 42153 ce47d0ad0091e320c5091abd8a78bdee ""
   "figures/QQ_NVDA.png" 1779134939 45129 6c1ded4e8ac65000ca5b6bccc5732846 ""
   "figures/QQ_QQQ.png" 1779134939 43827 aad775850db9ebda65a0f4a1b2f8b229 ""
-  "figures/QQfit_GASt_all.png" 1781083620 262838 16d233d95d21f38cffe2411f8e2060d2 ""
+  "figures/QQfit_GASt_mu.png" 1783114444 252457 d4cea3f6d310b4c43d937f53cd9b923f ""
   "figures/closing_price_distribution.png" 1779134939 45184 0750c23e1851b1fdedd4410e5c1b56a7 ""
   "figures/es_bridge.png" 1783084567 69176 88d5875d7165d5fd6533d5707e11b6b8 ""
   "figures/hill_calibration.png" 1783084470 80899 ebfee19e45d3ad1a3182061da88ba325 ""
@@ -165,13 +165,13 @@
   "figures/rolling_lambdaL_merge.png" 1783009204 185537 9054be3434b7d7e10f66aa534660f875 ""
   "figures/rolling_nu.png" 1782833834 224969 d7b17bca3d6fe9a494f42cacfe34db71 ""
   "figures/volume_distribution.png" 1779134939 16447 9063def2649c2cbbd0a92e772475483b ""
-  "main.aux" 1784096967 33417 4ea630d57fc5e4d192a1b926d15aa582 "pdflatex"
-  "main.bbl" 1784096963 7770 8103be184ee2070d71dacc6fb55f18c6 "bibtex main"
-  "main.lof" 1784096967 4965 54bf0339f349a3a91ad915ae0f688e81 "pdflatex"
-  "main.lot" 1784096967 2967 0e235e712c8308932cee528c4533d151 "pdflatex"
-  "main.out" 1784096967 14073 6394fa76a813b167220280d38c28d4eb "pdflatex"
-  "main.tex" 1784075072 133779 734ba471a4f75a5eae1baa0e92ff8b2f ""
-  "main.toc" 1784096967 5710 fd3e8cf6fa12c7b33f35b3578ab5ff2d "pdflatex"
+  "main.aux" 1784102587 33376 bd43f5e02cdb4e1e6b423434d9fc2295 "pdflatex"
+  "main.bbl" 1784102541 7770 8103be184ee2070d71dacc6fb55f18c6 "bibtex main"
+  "main.lof" 1784102587 4955 e44642a7ac3f6518872a78b1e017606f "pdflatex"
+  "main.lot" 1784102587 2967 49a1ce1e225de68b21fd1f5609b433b2 "pdflatex"
+  "main.out" 1784102587 14073 6394fa76a813b167220280d38c28d4eb "pdflatex"
+  "main.tex" 1784102582 130069 5260839178510f19bc51c35bf67e5902 ""
+  "main.toc" 1784102587 5710 2b83ccd3aa9d7d5bc809a3d3ec4f701b "pdflatex"
   (generated)
   "main.aux"
   "main.lof"
