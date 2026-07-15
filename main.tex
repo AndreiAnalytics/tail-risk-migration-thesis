@@ -2505,4 +2505,250 @@ applied by the condition filter of Section~\ref{subsec:filtering}.
 \texttt{@\ \ Q}  & Official Open Price    &      1,506 & Market centre open; real price       & Keep \\
 \end{longtable}
 
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%  APPENDIX C — EMPIRICAL ESTIMATION CODE
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\chapter{Empirical Estimation Code}
+\label{app:estimation_code}
+
+The following listings document the core estimation and testing machinery
+underlying Chapter~\ref{chap:results}: the GAS-$t(\mu)$ filter and
+log-likelihood, the multi-start fitting routine used to produce every
+$\hat\nu$ reported in the thesis, the equivalence-test construction of
+Section~\ref{subsec:equivalence}, and the structural break detection of
+Section~\ref{sec:structural_break}. All listings are excerpted from the
+underlying analysis scripts (\texttt{equivalence\_test.py},
+\texttt{run\_horse\_race.py}, \texttt{run\_breaks.py}); imports, logging
+setup, and print statements are trimmed where they do not affect the
+mathematical content.
+
+%%-----------------------------------------------------------------------------
+\section{GAS-\emph{t}($\mu$) Filter and Log-Likelihood}
+\label{app:gas_filter_code}
+
+The function below is the numba-jitted volatility recursion shared verbatim
+across every estimation script in the thesis (\texttt{run\_horse\_race.py},
+\texttt{tail\_class\_taxonomy.py}, \texttt{equivalence\_test.py}). It
+implements the GAS-$t(\mu)$ score-driven update for the log-variance $f_t$
+using the standardised Student-$t$ score, together with the corresponding
+negative log-likelihood. Every $\hat\nu$ estimate reported in
+Table~\ref{tab:gas_params} and elsewhere is produced by numerically
+maximising this likelihood.
+
+\begin{lstlisting}[language=Python, caption={GAS-$t(\mu)$ Filter and Negative Log-Likelihood (numba-jitted core)}, label={lst:gas_filter}]
+@njit(cache=True)
+def _gas_filter_jit(mu, omega, beta, alpha, nu, y):
+    T = len(y); f = np.empty(T); s2 = np.empty(T)
+    var0 = 0.0
+    for i in range(T): var0 += (y[i] - mu)**2
+    var0 = max(var0 / T, 1e-8)
+    f[0] = np.log(var0); s2[0] = var0
+    for t in range(1, T):
+        e = y[t-1] - mu
+        u = (nu+1)*e*e/((nu-2)*s2[t-1]+e*e) - 1
+        f[t] = omega + beta*f[t-1] + alpha*u
+        v = np.exp(f[t])
+        s2[t] = min(max(v, 1e-12), 1e6)
+    return f, s2
+
+def neg_loglik_mu(params, y):
+    mu, omega, beta, alpha, nu = params
+    if nu <= 2.05 or abs(beta) >= 0.9999 or alpha <= 0: return 1e10
+    eps = y - mu; f, s2 = _gas_filter_jit(mu, omega, beta, alpha, nu, y)
+    ll = (gammaln((nu+1)/2) - gammaln(nu/2) - 0.5*np.log(np.pi*(nu-2))
+          - 0.5*f - 0.5*(nu+1)*np.log(1+eps**2/((nu-2)*s2)))
+    return -np.sum(ll) if np.isfinite(ll.sum()) else 1e10
+\end{lstlisting}
+
+%%-----------------------------------------------------------------------------
+\section{Multi-Start Fitting Routine}
+\label{app:fit_code}
+
+The GAS-$t(\mu)$ likelihood is non-concave in $\nu$ near the boundary
+$\nu \to 2$, so a single Nelder--Mead run from an arbitrary start is
+unreliable. The routine below performs the multi-start search referred to
+throughout Chapter~\ref{chap:results}: it grids over starting values for
+$(\mu_0, \beta_0, \alpha_0, \nu_0)$, discards infeasible combinations
+($\alpha_0+\beta_0\geq1$), and retains the optimum with the lowest negative
+log-likelihood across all starts. When a warm-start hint is available (e.g.
+from a neighbouring rolling window), it is prepended to the $\nu$ grid.
+
+\begin{lstlisting}[language=Python, caption={Multi-Start GAS-$t(\mu)$ Maximum-Likelihood Fit}, label={lst:fit_gas}]
+def fit_gas_mu(y, nu_hint=None):
+    """Full multi-start fit. If nu_hint provided, add it to the nu start grid."""
+    v0 = max(np.var(y), 1e-8); lv0 = np.log(v0)
+    y_mean = float(np.mean(y))
+    nu_starts = [2.1, 2.5, 3.5, 5.0, 8.0, 15.0]
+    if nu_hint is not None:
+        nu_starts = [nu_hint] + nu_starts
+    best_val = np.inf; best_res = None
+    for mu0 in [0.0, y_mean]:
+        for b0 in [0.70, 0.85, 0.92, 0.96, 0.99]:
+            for a0 in [0.02, 0.05, 0.10, 0.20]:
+                if a0 + b0 >= 0.9999: continue
+                om0 = (1 - b0) * lv0
+                for n0 in nu_starts:
+                    try:
+                        res = minimize(neg_loglik_mu, [mu0, om0, b0, a0, n0],
+                                       args=(y,), method='Nelder-Mead',
+                                       options={'maxiter': 50000, 'xatol': 1e-8, 'fatol': 1e-8})
+                        if res.fun < best_val:
+                            best_val, best_res = res.fun, res
+                    except Exception:
+                        pass
+    return best_res
+\end{lstlisting}
+
+%%-----------------------------------------------------------------------------
+\section{Equivalence Test: Margin Calibration and Profile Confidence Interval}
+\label{app:equivalence_code}
+
+This listing implements the equivalence criterion of
+Section~\ref{subsec:equivalence}. \texttt{es5\_t} computes the 5\% Expected
+Shortfall of a standardised $t(\nu)$ distribution by numerical integration;
+\texttt{brentq} then locates the $|\Delta\nu|$ that changes this ES by 10\%
+in either direction around the reference point $\nu=2.28$, giving the
+symmetric margin $\delta$ used in Table~\ref{tab:gas_params}'s companion
+discussion. \texttt{neg\_ll\_fixed\_delta} and \texttt{profile\_at\_delta}
+implement the profile likelihood: for a fixed value of
+$\Delta\nu=\nu_A-\nu_B$, the joint negative log-likelihood is re-maximised
+over all remaining parameters, tracing out the profile used to invert the
+$90\%$ likelihood-ratio confidence interval for $\Delta\nu$. This excerpt
+requires the surrounding script's imports (\texttt{numpy}, \texttt{scipy.stats},
+\texttt{scipy.integrate}, \texttt{scipy.optimize.brentq/minimize}) and the
+\texttt{neg\_loglik\_mu} function of Section~\ref{app:gas_filter_code}.
+
+\begin{lstlisting}[language=Python, caption={Expected-Shortfall Margin Calibration and Profile Likelihood for $\Delta\nu$}, label={lst:equivalence}]
+def es5_t(nu):
+    """5% Expected Shortfall of standardised t(nu). Returns a positive number."""
+    q05 = stats.t.ppf(0.05, df=nu)
+    num, _ = integrate.quad(lambda x: x * stats.t.pdf(x, df=nu), -np.inf, q05)
+    return -num / 0.05
+
+nu_ref = 2.28   # midpoint of BTC(2.2644) and NVDA(2.2988) in AI era
+es_ref = es5_t(nu_ref)
+
+# Find delta such that |ES5(nu_ref + delta) - ES5(nu_ref)| / ES5(nu_ref) = 0.10
+def es_rel_change(d):
+    return abs(es5_t(nu_ref + d) - es_ref) / es_ref - 0.10
+
+delta_upper = brentq(es_rel_change, 0.001, 2.0)
+delta_lower = brentq(es_rel_change, -1.5, -0.001)
+DELTA = min(abs(delta_upper), abs(delta_lower))   # conservative, symmetric margin
+
+CRIT_90 = stats.chi2.ppf(0.90, 1)   # 2.706 for 90% CI
+
+def neg_ll_fixed_delta(params, delta, yA, yB):
+    """
+    Joint NLL with nu_B = nu_A - delta (delta = nu_A - nu_B is fixed).
+    Free params: (muA, omA, bA, aA, nuA, muB, omB, bB, aB)
+    """
+    muA, omA, bA, aA, nuA, muB, omB, bB, aB = params
+    nuB = nuA - delta
+    if nuA <= 2.05 or nuB <= 2.05: return 1e10
+    if abs(bA) >= 0.9999 or aA <= 0 or abs(bB) >= 0.9999 or aB <= 0: return 1e10
+    return neg_loglik_mu([muA, omA, bA, aA, nuA], yA) + neg_loglik_mu([muB, omB, bB, aB, nuB], yB)
+
+def profile_at_delta(delta, resA, resB, yA, yB):
+    """Maximize joint LL with Delta fixed. Returns profile LL (positive)."""
+    pA = resA.x; pB = resB.x
+    nuA_init = pA[4]
+    init = [pA[0], pA[1], pA[2], pA[3], nuA_init, pB[0], pB[1], pB[2], pB[3]]
+    best_val = np.inf; best_res = None
+    # Try a few warm starts for nuA in case the surface is bumpy
+    for nuA_try in [nuA_init, nuA_init + delta/2, pB[4] + delta]:
+        if nuA_try <= 2.05 or nuA_try - delta <= 2.05: continue
+        x0 = [pA[0], pA[1], pA[2], pA[3], nuA_try, pB[0], pB[1], pB[2], pB[3]]
+        try:
+            r = minimize(neg_ll_fixed_delta, x0, args=(delta, yA, yB),
+                         method='Nelder-Mead',
+                         options={'maxiter': 50000, 'xatol': 1e-8, 'fatol': 1e-8})
+            if r.fun < best_val:
+                best_val, best_res = r.fun, r
+        except Exception:
+            pass
+    return -best_val if best_val < 1e9 else np.nan   # return LL (positive)
+\end{lstlisting}
+
+The 90\% profile confidence interval for $\Delta\nu$ is then the set of grid
+values for which the likelihood-ratio statistic
+$2[\ell(\hat\theta_{\mathrm{free}})-\ell_{\mathrm{profile}}(\Delta\nu)]$ does
+not exceed \texttt{CRIT\_90}; equivalence is declared when this interval lies
+entirely inside $(-\delta,\delta)$.
+
+%%-----------------------------------------------------------------------------
+\section{Structural Break Detection}
+\label{app:breaks_code}
+
+Two break-detection procedures reproduce Table~\ref{tab:breaks} and
+Figure~\ref{fig:rolling_nu}. The first applies PELT and BinSeg (via the
+\texttt{ruptures} package) directly to the absolute log-return series,
+producing the volatility-level break dates of Table~\ref{tab:breaks}.
+
+\begin{lstlisting}[language=Python, caption={Structural Break Detection on Absolute Log-Returns (PELT and BinSeg)}, label={lst:breaks}]
+import ruptures as rpt
+
+for sym in ['BTC', 'NVDA', 'AMD']:
+    sub = df[df['Symbol'] == sym].sort_values('DateTime').reset_index(drop=True)
+    signal = np.abs(sub['Log_Return'].values * 100).reshape(-1, 1)
+
+    algo_pelt = rpt.Pelt(model='l2', min_size=500).fit(signal)
+    idx_pelt = algo_pelt.predict(pen=50)
+    dates_pelt = [str(sub['DateTime'].iloc[min(i, len(sub)-1)].date())
+                  for i in idx_pelt[:-1]]
+
+    algo_binseg = rpt.Binseg(model='l2', min_size=500).fit(signal)
+    idx_binseg = algo_binseg.predict(n_bkps=2)
+    dates_binseg = [str(sub['DateTime'].iloc[min(i, len(sub)-1)].date())
+                    for i in idx_binseg[:-1]]
+\end{lstlisting}
+
+The second procedure detects breaks in tail \emph{shape} rather than
+volatility level: a Quandt--Andrews sup-$F$ test for a single unknown break
+in the mean of the rolling-window $\hat\nu$ path, with the null distribution
+obtained by permutation. This produces the sup-$F$ statistics, break dates,
+and permutation $p$-values reported in Figure~\ref{fig:rolling_nu} and
+discussed in Section~\ref{sec:structural_break}.
+
+\begin{lstlisting}[language=Python, caption={Sup-$F$ Break Test on the Rolling GAS-$t(\mu)$ Tail Parameter}, label={lst:supf}]
+for sym in ['NVDA', 'BTC']:
+    dates_r = [d for d, _ in rolling_nu[sym]]
+    nus_r   = np.array([nu for _, nu in rolling_nu[sym]])
+    N = len(nus_r)
+
+    # Search over middle 70% of sample
+    lo = int(0.15 * N); hi = int(0.85 * N)
+    best_F = -np.inf; best_tau = None
+
+    for tau in range(lo, hi):
+        y1 = nus_r[:tau]; y2 = nus_r[tau:]
+        if len(y1) < 5 or len(y2) < 5: continue
+        # F-statistic for mean break (Chow-style, equal variance)
+        sp = np.sqrt(((y1.var(ddof=1)*(len(y1)-1) + y2.var(ddof=1)*(len(y2)-1))
+                      / (N - 2)) * (1/len(y1) + 1/len(y2)))
+        if sp < 1e-10: continue
+        F = abs(y1.mean() - y2.mean()) / sp
+        if F > best_F:
+            best_F = F; best_tau = tau
+
+    break_date = dates_r[best_tau]
+    nu_before  = np.mean(nus_r[:best_tau]); nu_after = np.mean(nus_r[best_tau:])
+
+    # p-value via permutation (resample under H0: constant mean)
+    rng = np.random.default_rng(42)
+    null_dist = []
+    for _ in range(4999):
+        perm = rng.permutation(nus_r)
+        f_max = -np.inf
+        for t in range(lo, hi):
+            p1 = perm[:t]; p2 = perm[t:]
+            sp2 = np.sqrt(((p1.var(ddof=1)*(len(p1)-1)+p2.var(ddof=1)*(len(p2)-1))
+                           / (N-2)) * (1/len(p1)+1/len(p2)))
+            if sp2 < 1e-10: continue
+            f2 = abs(p1.mean()-p2.mean())/sp2
+            if f2 > f_max: f_max = f2
+        null_dist.append(f_max)
+    p_val = np.mean(np.array(null_dist) >= best_F)
+\end{lstlisting}
+
 \end{document}
