@@ -99,9 +99,13 @@ code. Expected inputs:
 
 ## Requirements
 
-Python ≥3.11: `numpy pandas scipy numba matplotlib statsmodels yfinance`.
+Python ≥3.11: `numpy pandas scipy numba matplotlib statsmodels yfinance ruptures`.
+See `requirements.txt` for a pinnable install (`pip install -r requirements.txt`).
 On Windows, run scripts with `PYTHONIOENCODING=utf-8`. Full-grid fits use
 numba; the notebook contains an accelerator cell that must run before §11.
+`ruptures` is only needed for the PELT/BinSeg structural-break cell in
+`Thesis_Empirical_Summary.ipynb`; that cell skips gracefully with a note if
+it's missing.
 
 ## Honest limitations
 
