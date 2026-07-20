@@ -96,7 +96,7 @@ in the AI era ($p = 0.63$); model-free, an average tail hour comes to cost
 the same in either asset to within a tenth of a basis point per euro
 invested; and under a filtered-historical-simulation model that passes Kupiec
 and McNeil--Frey backtests in all eight asset-era cells, Bitcoin's expected
-shortfall fell from 1.93 times NVDA's to 0.95 times. A battery of robustness
+shortfall fell from 1.93 times NVDA's to 0.96 times. A battery of robustness
 tests decomposes this equivalence, and the decomposition is the contribution:
 once the deterministic intraday volatility cycle is removed, Bitcoin again
 stands alone ($p = 0.0001$), while the gap between the innovation tail
@@ -1494,10 +1494,12 @@ test --- a substantial improvement that still falls short. Letting the data
 supply the quantile entirely, through filtered historical simulation on a
 rolling window of 1{,}000 standardised residuals, closes the gap: evaluated
 strictly walk-forward on the final 30\% of every era, empirical hit rates land
-between 5.0\% and 5.3\% and \emph{all eight cells pass} the Kupiec test
-($p = 0.29$--$0.91$). The McNeil--Frey bootstrap likewise finds the
-accompanying Expected Shortfall forecasts correctly calibrated in all eight
-cells. One weakness persists and should be stated plainly: violations cluster
+between 5.0\% and 5.4\% and \emph{all eight cells pass} the Kupiec test
+($p = 0.27$--$0.91$). A McNeil--Frey bootstrap on the exceedance residuals
+--- implemented with a centred resampling scheme, since the naive uncentred
+version cannot reject by construction --- finds the accompanying Expected
+Shortfall forecasts consistent with correct calibration in all eight cells
+(one-sided $p \geq 0.39$). One weakness persists and should be stated plainly: violations cluster
 in time, and the Christoffersen independence test fails in seven of eight
 cells. A GARCH(1,1) filter, even with an empirical tail, does not fully absorb
 the serial dependence of extreme hours; richer dynamics (leverage terms,
@@ -1514,16 +1516,16 @@ correct coverage. The parametric GAS-$t$ quantile violates at around 1\%
 everywhere --- the mis-calibration diagnosed in
 Section~\ref{sec:diagnostics}. The GPD tail lifts rates to 4.3--4.9\% and
 passes in three cells; rolling filtered historical simulation lands at
-5.0--5.3\% and passes in all eight.}
+5.0--5.4\% and passes in all eight.}
 \label{fig:var_progression}
 \end{figure}
 
 With a validated ES forecast in hand, the tail-class story can finally be
 expressed in the units risk managers use. Over the walk-forward test windows,
 Bitcoin's average 5\% Expected Shortfall was 1.93 times NVDA's in the crypto
-era. In the AI era the ratio is 0.95 --- statistically indistinguishable from
+era. In the AI era the ratio is 0.96 --- statistically indistinguishable from
 parity, so the two assets have become interchangeable in expected crash
-magnitude. The same ratio against QQQ stays at 2.19, so the
+magnitude. The same ratio against QQQ stays at 2.21, so the
 equalisation is again specific to NVDA. Part of this convergence simply
 reflects volatility levels; recomputing ES on standardised residuals, which
 strips the $\sigma$ level and isolates tail shape, retains 76\% of the
@@ -1563,17 +1565,22 @@ A portfolio cares about a different question --- whether the worst hours
 opposite answers in our data, and conflating them is exactly the mistake the
 raw co-crash counts invite.
 
-\textbf{Method.} A tail event for asset $i$ is defined as a return below the 5th
-percentile of its full-sample distribution. The conditional co-crash rate is then
-$P(\text{equity tail} \mid \text{BTC tail})$, estimated within each era as the
-fraction of hours in which, given that BTC recorded a tail event, the equity also
-did. Under independence, this probability equals $0.05^2 = 0.0025$ (0.25\%).
+\textbf{Method.} A tail event for asset $i$ is a return below the 5th
+percentile of its own within-era distribution, so each era is judged against
+its own volatility level rather than against the pooled sample. The
+conditional co-crash rate is then $P(\text{equity tail} \mid \text{BTC
+tail})$: the fraction of BTC-tail hours in which the equity also recorded a
+tail event. The relevant independence benchmark is the equity's own tail rate,
+5\% by construction, not the $0.25\%$ joint probability --- if the two series
+were independent, conditioning on a BTC crash would leave the equity's
+marginal rate exactly where it was.
 
 \begin{table}[H]
 \centering
 \caption{Conditional tail-coincidence rates: $P(\text{equity tail} \mid
-\text{BTC tail})$, by era. Independence baseline: 0.25\%. All estimates are far
-above the independence null; the AI era roughly doubles the crypto-era rates.}
+\text{BTC tail})$, by era. Independence baseline: each equity's own within-era
+tail rate (5\% by construction). All estimates are far above the independence
+null; the AI era roughly doubles the crypto-era rates.}
 \label{tab:tail_coincidence}
 \begin{tabular}{@{}lrrrr@{}}
 \toprule
@@ -1581,30 +1588,29 @@ above the independence null; the AI era roughly doubles the crypto-era rates.}
 $P(\text{NVDA} \mid \text{BTC})$ & $P(\text{AMD} \mid \text{BTC})$ &
 $P(\text{QQQ} \mid \text{BTC})$ \\
 \midrule
-Crypto (2018--21) & 1{,}013 & 11.35\% & 9.87\% & 14.31\% \\
-AI\phantom{xxx}(2022--25)     & 571     & 28.72\% & 25.57\% & 33.45\% \\
+Crypto (2018--21) & 801 & 12.36\% & 10.49\% & 14.86\% \\
+AI\phantom{xxx}(2022--25)     & 784     & 25.64\% & 22.45\% & 31.76\% \\
 \midrule
-Ratio (AI / Crypto) & --- & 2.53$\times$ & 2.59$\times$ & 2.34$\times$ \\
+Ratio (AI / Crypto) & --- & 2.07$\times$ & 2.14$\times$ & 2.14$\times$ \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-Three patterns stand out in Table~\ref{tab:tail_coincidence}. Even in the
-crypto era, equity tail events were far from independent of BTC tail events:
-at conditional rates of 9.87--14.31\%, the probability of a simultaneous
-Bitcoin-driven loss was roughly 40--57 times the independence baseline, most
-plausibly through common macro factors --- risk-off episodes and liquidity
-shocks hit both markets at once. The AI era then roughly doubles the rate for
-all three equities: when BTC falls into its extreme tail, there is about a
-one-in-three chance that the index is in a 5th-percentile loss on the same
-hourly bar, one-in-four for NVDA or AMD. And QQQ posts the highest
-conditional rate in both eras, slightly above NVDA and AMD --- not
-inconsistent with the marginal results of
-Sections~\ref{sec:gas_results}--\ref{sec:inference}, since co-crash frequency
-measures joint tail dependence, driven largely by common macro derisking,
+Even in the crypto era the co-crash record was far from independent.
+Conditional rates of 10.49--14.86\% against a 5\% baseline put a simultaneous
+Bitcoin-hour loss at roughly two to three times what independence would allow,
+most plausibly through common macro exposure: risk-off episodes and liquidity
+shocks hit both markets at once. The AI era roughly doubles this. When BTC
+falls into its extreme tail after 2022, the index has about a one-in-three
+chance of sitting in its own 5th-percentile loss on the same hourly bar; for
+NVDA and AMD the figure is near one in four. QQQ posts the highest
+conditional rate in both eras, slightly above the two single names. That
+ordering does not contradict the marginal results of
+Sections~\ref{sec:gas_results}--\ref{sec:inference}: co-crash frequency
+measures joint tail dependence, which common macro derisking largely drives,
 while the fingerprint characterises each asset's marginal distribution. NVDA
-and AMD carry heavier unconditional tails than QQQ even though the timing of
-their extremes is less tightly coupled to BTC's.
+and AMD carry the heavier unconditional tails even though the timing of their
+extremes is less tightly coupled to BTC's.
 
 Taken at face value, the doubling of co-crash rates would suggest that the
 marginal convergence is accompanied by growing joint-tail integration. The
@@ -1994,7 +2000,7 @@ is separated into the four distinct objects the tests actually measure.
 \midrule
 Hourly loss distribution (raw grid, diurnal structure included) &
 LR tests: different in crypto era ($p=0.003$), same in AI era ($p=0.628$);
-validated ES ratio $1.93 \to 0.95$; identical tail-hour cost per euro &
+validated ES ratio $1.93 \to 0.96$; identical tail-hour cost per euro &
 Converged; persists \\[6pt]
 Innovation process (diurnal cycle removed) &
 Deseasonalised LR: rejected in both eras ($p=0.0001$ AI); gap narrows
