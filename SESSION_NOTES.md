@@ -125,3 +125,23 @@ verified state on another machine.
   session hit rate-limit/session-limit interruptions with an accompanying
   safety-classifier-unavailable warning, which is reason enough to verify
   rather than trust blindly.
+
+## 2026-07-20: Notebook re-execution landed (commit f70f8e6)
+
+- Full 85-cell re-execution of Thesis_Empirical_Summary.ipynb completed clean
+  (zero error outputs; per-cell timeout had to be disabled -- the TOST
+  profile-CI cell alone runs >40 min).
+- Corrected (centred) McNeil-Frey bootstrap: all 8 asset-era cells still pass,
+  now with real p-values (one-sided p = 0.39-0.82) instead of the broken
+  test's p~0.5-by-construction. Pass-branch wording used in main.tex with an
+  explicit disclosure of the centred scheme.
+- All headline numbers verified unchanged (LR p = 0.0027/0.6283, ORs
+  4.11/8.35, TOST verdicts, nu estimates to 4 dp, Clayton/Merge/sup-F).
+- Numbers that moved by design: co-exceedance under era-specific thresholds
+  (crypto 12.36/10.49/14.86% N=801; AI 25.64/22.45/31.76% N=784; ratio ~2.1x
+  against the corrected 5% conditional baseline, replacing the wrong 0.25%
+  joint baseline and the 40-57x framing); Kupiec 5.0-5.4% / p = 0.27-0.91;
+  ES ratios 0.95 -> 0.96 and QQQ benchmark 2.19 -> 2.21 (train-only refit).
+- Section 4.6 prose restyled (the 15th and last AI-tone location). Document
+  recompiles with zero errors/undefined refs at 84 pages.
+- Finalization pipeline complete; all work pushed to PR #1 (review-fixes).
