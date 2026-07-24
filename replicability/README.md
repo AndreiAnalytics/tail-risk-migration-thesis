@@ -1,0 +1,38 @@
+# Replication package
+
+Self-contained code and data for the thesis *Tail-Risk Migration from Bitcoin
+to AI Equities*. Run the two analysis files from the aggregated data in `Data/`;
+no WRDS access is needed.
+
+## Contents
+
+    Data/                              aggregated inputs (no raw trades)
+      Unified_Market_Data_BTC_2018_2025.csv   hourly OHLCV+VWAP, all four assets
+      BTC_2018_2025_raw.csv                   24/7 Bitcoin bars (overnight section)
+      daily_prehistory.csv                    daily closes back to 2005
+      rolling_nu_series.csv                   precomputed rolling-window nu path
+    01_data_aggregation.ipynb          how the unified file is built (needs WRDS)
+    02_parameter_estimation.py         GAS-t(mu) fit + shared-nu LR tests
+    03_empirical_summary.ipynb         all tables and figures
+
+## Run order
+
+    pip install -r requirements.txt
+
+1. `02_parameter_estimation.py` — `python 02_parameter_estimation.py`. Fits the
+   eight asset-era cells from a 240-start grid and writes `gas_parameters.csv`.
+   About 10-15 minutes.
+2. `03_empirical_summary.ipynb` — run top to bottom. Reproduces every table and
+   figure. A few hours end to end; the slow parts are the equivalence profiling
+   and the deseasonalized refits.
+
+`03_empirical_summary.ipynb` re-fits the parameters internally, so it does not
+depend on step 2.
+
+## Note on the data
+
+The equity series come from NYSE TAQ millisecond trades, aggregated to hourly
+bars and back-adjusted for the two NVDA splits. The raw trade file is licensed
+and not redistributable, so `Data/` holds the aggregated, adjusted output rather
+than the raw trades. `01_data_aggregation.ipynb` documents the extraction for
+anyone with a WRDS subscription; the Bitcoin steps use the public Binance API.

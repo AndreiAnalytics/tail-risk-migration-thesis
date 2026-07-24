@@ -1,0 +1,153 @@
+import os
+import numpy as np
+import pandas as pd
+from numba import njit
+from scipy.optimize import minimize
+from scipy.special import gammaln
+from scipy import stats
+
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+DATA_PATH = os.path.join(BASE_DIR, 'Data', 'Unified_Market_Data_BTC_2018_2025.csv')
+OUT_PATH = os.path.join(BASE_DIR, 'gas_parameters.csv')
+
+ASSETS = ['BTC', 'NVDA', 'AMD', 'QQQ']
+ERAS = ['Crypto', 'AI']
+ERA_DATES = {'Crypto': ('2018-01-01', '2021-12-31'), 'AI': ('2022-01-01', '2025-12-31')}
+
+
+def load_returns():
+    raw = pd.read_csv(DATA_PATH)
+    raw['DateTime'] = pd.to_datetime(raw['DateTime'])
+    raw = raw.sort_values(['Symbol', 'DateTime']).reset_index(drop=True)
+    raw['Log_Return'] = raw.groupby('Symbol')['VWAP'].transform(lambda x: np.log(x / x.shift(1)))
+    return raw.dropna(subset=['Log_Return']).copy()
+
+
+def get_y(df, sym, era):
+    s, e = ERA_DATES[era]
+    mask = (df['Symbol'] == sym) & (df['DateTime'] >= s) & (df['DateTime'] <= e)
+    return df.loc[mask, 'Log_Return'].values * 100.0
+
+
+@njit(cache=True)
+def gas_filter(mu, omega, beta, alpha, nu, y):
+    T = len(y)
+    f = np.empty(T)
+    s2 = np.empty(T)
+    var0 = 0.0
+    for i in range(T):
+        var0 += (y[i] - mu) ** 2
+    var0 = max(var0 / T, 1e-8)
+    f[0] = np.log(var0)
+    s2[0] = var0
+    for t in range(1, T):
+        e = y[t - 1] - mu
+        u = (nu + 1) * e * e / ((nu - 2) * s2[t - 1] + e * e) - 1
+        f[t] = omega + beta * f[t - 1] + alpha * u
+        s2[t] = min(max(np.exp(f[t]), 1e-12), 1e6)
+    return f, s2
+
+
+def neg_loglik(params, y):
+    mu, omega, beta, alpha, nu = params
+    if nu <= 2.05 or abs(beta) >= 0.9999 or alpha <= 0:
+        return 1e10
+    eps = y - mu
+    f, s2 = gas_filter(mu, omega, beta, alpha, nu, y)
+    ll = (gammaln((nu + 1) / 2) - gammaln(nu / 2) - 0.5 * np.log(np.pi * (nu - 2))
+          - 0.5 * f - 0.5 * (nu + 1) * np.log(1 + eps ** 2 / ((nu - 2) * s2)))
+    return -np.sum(ll) if np.isfinite(ll.sum()) else 1e10
+
+
+def fit_gas(y):
+    lv0 = np.log(max(np.var(y), 1e-8))
+    y_mean = float(np.mean(y))
+    best = None
+    for mu0 in [0.0, y_mean]:
+        for b0 in [0.70, 0.85, 0.92, 0.96, 0.99]:
+            for a0 in [0.02, 0.05, 0.10, 0.20]:
+                if a0 + b0 >= 0.9999:
+                    continue
+                om0 = (1 - b0) * lv0
+                for n0 in [2.1, 2.5, 3.5, 5.0, 8.0, 15.0]:
+                    try:
+                        res = minimize(neg_loglik, [mu0, om0, b0, a0, n0], args=(y,),
+                                       method='Nelder-Mead',
+                                       options={'maxiter': 50000, 'xatol': 1e-8, 'fatol': 1e-8})
+                        if best is None or res.fun < best.fun:
+                            best = res
+                    except Exception:
+                        pass
+    return best
+
+
+def nu_stderr(params, y):
+    x = np.asarray(params, dtype=float)
+    n = len(x)
+    eps = 1e-4
+    H = np.zeros((n, n))
+    for i in range(n):
+        for j in range(i, n):
+            pp = x.copy(); pp[i] += eps; pp[j] += eps
+            pm = x.copy(); pm[i] += eps; pm[j] -= eps
+            mp = x.copy(); mp[i] -= eps; mp[j] += eps
+            mm = x.copy(); mm[i] -= eps; mm[j] -= eps
+            H[i, j] = (neg_loglik(pp, y) - neg_loglik(pm, y)
+                       - neg_loglik(mp, y) + neg_loglik(mm, y)) / (4 * eps ** 2)
+            H[j, i] = H[i, j]
+    try:
+        return float(np.sqrt(abs(np.linalg.inv(H)[4, 4])))
+    except np.linalg.LinAlgError:
+        return float('nan')
+
+
+def restricted_nll(params, yA, yB):
+    muA, omA, bA, aA, muB, omB, bB, aB, nu = params
+    if nu <= 2.05 or abs(bA) >= 0.9999 or aA <= 0 or abs(bB) >= 0.9999 or aB <= 0:
+        return 1e10
+    return neg_loglik([muA, omA, bA, aA, nu], yA) + neg_loglik([muB, omB, bB, aB, nu], yB)
+
+
+def lr_test(resA, resB, yA, yB):
+    llA, llB = -resA.fun, -resB.fun
+    pA, pB = resA.x, resB.x
+    init = [pA[0], pA[1], pA[2], pA[3], pB[0], pB[1], pB[2], pB[3], (pA[4] + pB[4]) / 2]
+    r = minimize(restricted_nll, init, args=(yA, yB), method='Nelder-Mead',
+                 options={'maxiter': 50000, 'xatol': 1e-7, 'fatol': 1e-7})
+    lr = max(2 * (llA + llB + r.fun), 0.0)
+    return lr, 1 - stats.chi2.cdf(lr, df=1), r.x[8]
+
+
+def main():
+    df = load_returns()
+    gas_filter(0.0, 0.01, 0.95, 0.05, 4.0, np.random.randn(200))
+
+    print(f"{'Asset':5s} {'Era':7s} {'mu':>9} {'omega':>9} {'beta':>8} "
+          f"{'alpha':>8} {'nu':>8} {'SE(nu)':>8}")
+    fits = {}
+    rows = []
+    for sym in ASSETS:
+        for era in ERAS:
+            y = get_y(df, sym, era)
+            res = fit_gas(y)
+            fits[(sym, era)] = (res, y)
+            mu, om, b, a, nu = res.x
+            se = nu_stderr(res.x, y)
+            print(f"{sym:5s} {era:7s} {mu:9.5f} {om:9.5f} {b:8.4f} {a:8.4f} {nu:8.4f} {se:8.4f}")
+            rows.append({'Asset': sym, 'Era': era, 'mu': mu, 'omega': om, 'beta': b,
+                         'alpha': a, 'nu': nu, 'se_nu': se, 'loglik': -res.fun, 'n_obs': len(y)})
+
+    pd.DataFrame(rows).to_csv(OUT_PATH, index=False)
+
+    print(f"\n{'Pair':14s} {'Era':7s} {'LR':>9} {'p':>9} {'nu_shared':>10}  verdict")
+    for era in ERAS:
+        rB, yB = fits[('BTC', era)]
+        for eq in ['NVDA', 'AMD', 'QQQ']:
+            rE, yE = fits[(eq, era)]
+            lr, p, nush = lr_test(rB, rE, yB, yE)
+            verdict = 'same tail class' if p > 0.05 else 'different'
+            print(f"{'BTC-' + eq:14s} {era:7s} {lr:9.4f} {p:9.4f} {nush:10.4f}  {verdict}")
+
+
+if __name__ == '__main__':
+    main()
