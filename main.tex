@@ -1,0 +1,2838 @@
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%        BACHELOR THESIS — FULL STRUCTURE
+%        Topic: Tail-Risk Migration from Crypto to AI Equities
+%        GAS Models & Monetary Expected Shortfall
+%        Assets: NVDA, AMD, QQQ, BTC
+%        Sample: 2018–2025
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\documentclass[12pt, a4paper, oneside]{report}
+
+% --- Encoding & Language ---
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+% babel not required for English-only document; hyphenation handled natively
+% \usepackage[english]{babel}
+
+% --- Spacing ---
+% setspace not installed in TinyTeX; linespread{1.5} is equivalent to onehalfspacing
+\linespread{1.5}
+
+% --- Math ---
+\usepackage{amsmath, amssymb, amsthm}
+
+% --- Tables & Figures ---
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{longtable}
+\usepackage{graphicx}
+\usepackage{float}
+% caption package not available in TinyTeX; \caption works natively
+% \usepackage{caption}
+
+% --- Code listings (fancyvrb replaces listings) ---
+\usepackage{fancyvrb}
+\usepackage{xcolor}
+% listings not installed; define lstlisting as fancyvrb Verbatim
+\newenvironment{lstlisting}[1][]%
+  {\VerbatimEnvironment\begin{Verbatim}[fontsize=\footnotesize,frame=single]}%
+  {\end{Verbatim}}
+\newcommand{\lstset}[1]{}
+
+% --- Hyperlinks ---
+\usepackage[hidelinks]{hyperref}
+
+% --- Bibliography ---
+\usepackage[authoryear, round]{natbib}
+
+% --- Geometry ---
+\usepackage[top=2.5cm, bottom=2.5cm, left=3cm, right=2.5cm]{geometry}
+
+% --- Chapter heading style (titlesec not installed; use native LaTeX) ---
+% \usepackage{titlesec}
+% \titleformat{\chapter}[hang]{\Large\bfseries}{\thechapter.}{1em}{}
+% \titlespacing*{\chapter}{0pt}{20pt}{12pt}
+\makeatletter
+\renewcommand{\@makechapterhead}[1]{%
+  \vspace*{20pt}%
+  {\parindent\z@\raggedright\normalfont\Large\bfseries\thechapter.\quad#1\par\nobreak\vskip12pt}}
+\renewcommand{\@makeschapterhead}[1]{%
+  \vspace*{20pt}%
+  {\parindent\z@\raggedright\normalfont\Large\bfseries#1\par\nobreak\vskip12pt}}
+\makeatother
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{document}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+% --- Title Page ---
+\begin{titlepage}
+  \centering
+  \vspace*{2cm}
+  {\Large\bfseries Does the Migration of Speculative Capital from\\[6pt]
+  Decentralized Assets to AI-Sector Equities Represent\\[6pt]
+  a Structural Transfer of Tail-Risk?\\[12pt]}
+  {\large An Empirical Investigation Using Score-Driven Tail-Class Fingerprinting\\
+  with Likelihood-Ratio Tests on Hourly Returns of BTC, NVDA, AMD, and QQQ}\\[2cm]
+  {\large Bachelor Thesis}\\[0.5cm]
+  {\large Andrei Mija}\\[0.5cm]
+  {\large Vienna University of Economics and Business}\\[2cm]
+  {\large Supervisor: Bettina Grün}\\[0.5cm]
+  {\large Institute for Statistics and Mathematics}\\[1cm]
+  {\large Vienna, Austria, 2026}
+\end{titlepage}
+
+% --- Abstract ---
+\begin{abstract}
+This thesis asks whether the speculative capital that formerly concentrated
+in cryptocurrency markets has carried its tail risk into AI-sector equities.
+Using hourly returns on Bitcoin, Nvidia, AMD, and the Nasdaq-100 ETF over
+2018--2025, we treat the degrees-of-freedom parameter of a score-driven
+Student-$t$ volatility model as a tail-class fingerprint for each asset and
+era. On the raw hourly grid the fingerprints converge: NVDA, which is
+significantly lighter-tailed than Bitcoin in the crypto era ($p = 0.003$),
+becomes statistically indistinguishable from Bitcoin in the AI era
+($p = 0.63$). A model-free calculation gives the same answer: the average
+cost of a tail hour comes to the same figure in either asset to within a
+tenth of a basis point per euro invested. Moreover, under a
+filtered-historical-simulation model that passes Kupiec and McNeil--Frey
+backtests in all eight asset-era cells, Bitcoin's expected shortfall fell
+from 1.93 times NVDA's to 0.96 times. The main contribution of the thesis
+lies in decomposing this equivalence through a battery of robustness checks.
+Once the deterministic intraday volatility cycle is removed, Bitcoin is
+again clearly separated from the equities ($p = 0.0001$), while the gap
+between the innovation tail parameters narrows by 38\% across eras without
+closing. NVDA's tail risk appears to be concentrated in the discontinuities
+of the trading day --- overnight gaps, the premarket, and the open --- where
+its extreme events arrive on five to nine times median volume; its trading
+process, however, does not seem to have taken on Bitcoin's character.
+
+The dependence between the two markets behaves rather differently. The
+Ethereum Merge of September 2022 removed NVDA's one fundamental link to
+crypto --- GPU mining demand --- on a known date, and the co-crash record
+barely reacted: lower tail dependence spiked with the 2022 macro drawdown,
+decayed back toward its pre-2022 baseline as the AI era matured, and shows
+no Bitcoin-specific channel either before or after the mining channel
+disappeared. Hence the convergence in tail shape is not accompanied by any
+increase in co-movement. The one persistent connection is directional: a
+bottom-decile Bitcoin move during the hours the equity market is closed
+raises the odds of an NVDA opening-hour tail event by a factor of about
+eight in the AI era. A nonparametric Hill calibration restricts the
+equivalence claim to the conditional risk profile; Bitcoin's deepest tail
+remains heavier. Taken together, the results are consistent with a
+migration of speculative trading behaviour.
+\end{abstract}
+
+\tableofcontents
+\listoffigures
+\listoftables
+
+\newpage
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%  CHAPTER 1 — INTRODUCTION
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\chapter{Introduction}
+\label{chap:introduction}
+
+\section{Context: Speculative Volatility from Blockchain to Artificial Intelligence}
+\label{sec:context}
+\subsection{Speculative Volatility}
+\label{subsec:spec_vol}
+
+Every so often an asset's price detaches from anything that standard
+valuation arguments can support. Episodes of this kind tend to run a
+recognisable course. A small group of committed buyers gets in early; as
+prices rise, the rise itself draws in further inflows; volatility builds,
+and the odds of an abrupt reversal build with it. \citet{Shiller2015}
+traces the underlying mechanism to narrative: a story about a
+transformative technology spreads through networks of investors, the story
+feeds price dynamics that reinforce themselves, and the process runs on
+until the story stops being believed or until liquidity conditions
+tighten.
+
+Speculative volatility, as the term is used in this thesis, refers to the
+component of return variability that cannot be accounted for by changes in the
+fundamental cash-flow prospects of an asset. In the return series this
+component shows up as heavy tails --- that is, a high probability of extreme
+gains and losses --- together with volatility clustering and impulsive rather
+than mean-reverting dynamics. Note that these are precisely the properties
+that conditional volatility models such as the GAS-$t$ framework are designed
+to capture: the tail-heaviness parameter $\nu$ and the score sensitivity
+$\alpha$ jointly describe how extreme the tail is and how reactive the
+volatility dynamics are.
+
+\subsection{From Blockchain to Artificial Intelligence}
+\label{subsec:btc_to_ai}
+
+Between 2017 and 2021 Bitcoin came to be regarded as the archetype of
+speculative volatility in modern financial markets. Its price dynamics over
+this period --- a tenfold rally in 2017, an 80\% drawdown in 2018, another
+tenfold rally in 2020--2021 --- were accompanied by extreme tail behaviour
+that conventional equity risk models were not designed to handle. In
+particular, intraday return distributions with near-infinite variance,
+volatility spikes driven by regulatory announcements or exchange failures,
+and a correlation with earnings fundamentals of essentially zero set Bitcoin
+apart from the usual equity risk categories. In this thesis we use Bitcoin as
+the speculative baseline, that is, as the asset whose risk fingerprint marks
+the upper end of the tail-class spectrum.
+
+Starting in 2022, Nvidia's return dynamics began to exhibit features that had
+previously been associated with speculative assets rather than with listed
+semiconductor companies. Quarterly earnings releases became macro events;
+analyst rating changes triggered multi-sigma moves; and the correlation
+between NVDA and BTC, which had been close to zero in the pre-2022 period,
+increased as both assets became focal points for speculative capital.
+Advanced Micro Devices showed somewhat similar dynamics from an earlier
+starting point, since its GPU revenue had been exposed to cryptocurrency
+mining demand throughout the crypto era. As the broad-market benchmark we
+use the Invesco QQQ Trust, an ETF on the Nasdaq-100. The index took in
+part of the AI narrative too, but it spreads that exposure over one
+hundred large-cap technology companies.
+
+\section{Problem Statement: The Perception--Reality Gap in AI-Equity Risk}
+\label{sec:problem}
+
+Risk practice sorts assets into classes and assigns each class its own
+character. An equity, however volatile, is expected to move on earnings
+and on sector rotation; a cryptocurrency is filed under retail speculation
+and leverage cascades, with no fundamental anchor presumed. The sorting
+has consequences beyond terminology. Margin requirements, stress-test
+scenarios, and risk-system parameters are set from the class archetype,
+and not from the tail behaviour that the individual asset actually
+exhibits.
+
+Whether this separation still holds is the question we examine here. From
+2022 onwards, speculative capital that had previously concentrated in
+digital asset markets began to rotate into AI-sector equities, most visibly
+into Nvidia and AMD. It appears that the rotation involved more than a
+change in portfolio weights; the narrative-driven price swings and the
+sensitivity to non-fundamental shocks that one associates with crypto
+markets seem to have come along with it. Should these dynamics also have
+altered the extreme tail of the return distribution, risk systems calibrated
+to conventional equity behaviour may systematically underestimate the actual
+downside risk of AI-sector holdings. The thesis investigates this
+perception--reality gap.
+
+Nobody disputes that NVDA is a ``risky'' asset. What is open is the kind of
+risk that NVDA carries: extreme-loss behaviour of the sort found among
+equities, or extreme-loss behaviour of the sort otherwise reserved for
+crypto. In this thesis the notion of ``kind'' is made precise through the
+degrees-of-freedom parameter $\nu$ of a heavy-tailed conditional volatility
+model. Moreover, we pose the question in two forms --- whether the shape of
+NVDA's own crash distribution has changed, and whether NVDA's crashes arrive
+together with Bitcoin's --- and, as it turns out, the two forms receive
+different answers. If NVDA has entered Bitcoin's tail class, then
+equity-calibrated risk metrics applied to AI hardware stocks are
+mis-specified in the tail, which is exactly the region on which risk
+management depends.
+
+\section{Research Objectives and Questions}
+\label{sec:objectives}
+
+The thesis pursues five objectives, which are interrelated.
+
+\begin{enumerate}
+\item \textbf{Tail-class fingerprinting.} We fit a Generalised Autoregressive
+  Score model with Student-$t$ innovations (GAS-$t$) to the hourly returns of
+  BTC, NVDA, AMD, and QQQ over two eras (2018--2021 and 2022--2025). The
+  estimated degrees-of-freedom parameter $\hat\nu$ then serves as a
+  tail-class fingerprint for each asset-era combination. Every pairwise
+  equivalence $H_0\!:\nu_A = \nu_B$ is tested by likelihood ratio; we test
+  the full six-pair matrix in both eras and not only the headline pair, so
+  that what results is a taxonomy of the market as a whole.
+
+\item \textbf{Validated risk quantification.} We do not want the tail
+  story to rest on a model that fails its own backtests. The parametric
+  $t$-quantile turns out to fail Kupiec coverage, so we repair it, first
+  through extreme-value tails and then through filtered historical
+  simulation, and we express the convergence in Expected Shortfall terms
+  only after the McNeil--Frey test has certified the ES forecasts.
+
+\item \textbf{Endogenous timing.} The era partition is not fixed in
+  advance by the calendar. Instead we let the data supply the dates:
+  break detection runs on the volatility levels, and a sup-$F$ test runs
+  on a rolling re-estimation of $\hat\nu$, so the within-era dynamics come
+  out of the data as well.
+
+\item \textbf{Dependence and direction.} The question ``does NVDA crash like
+  Bitcoin?'' is kept separate from the question ``does NVDA crash with
+  Bitcoin?''. For the latter we employ copula tail dependence, co-exceedance
+  regressions with a market control, and an overnight lead--lag design that
+  exploits Bitcoin's around-the-clock trading. Moreover, the Ethereum Merge
+  of September 2022, the date on which NVDA's fundamental GPU-mining link to
+  crypto abruptly ended, is used as a natural experiment that separates the
+  fundamental channel from the speculative one.
+
+\item \textbf{Boundaries of the claim.} We check the parametric equivalence
+  against a nonparametric Hill calibration and state where the convergence
+  claim ends. As it turns out, the claim ends at the conditional risk
+  profile and does not extend to the asymptotic extreme.
+\end{enumerate}
+
+The primary research question is: \emph{Does the migration of speculative
+capital from cryptocurrency markets to AI-sector equities constitute a
+structural transfer of tail risk --- and if so, does it operate through
+co-movement between the markets or through a change in the equities' own
+return distributions?}
+
+\section{Structure of the Thesis}
+\label{sec:structure}
+
+The remainder of the thesis is organised as follows. Chapter~2 reviews the
+literature on score-driven volatility models, on expected shortfall as a
+coherent risk measure, and on the theoretical basis for speculative regime
+shifts. Chapter~3 describes the data and the methodological toolkit.
+Chapter~4 presents the empirical findings in the order in which the argument
+develops and closes with a synthesis. Chapter~5 concludes.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%  CHAPTER 2 — LITERATURE REVIEW
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\chapter{Literature Review}
+\label{chap:literature}
+
+\section{Score-Driven Volatility Models: The GAS/DCS Framework}
+\label{sec:lit_gas}
+
+The observation-driven family of time-series models, in which time-varying parameters
+are updated by information extracted from the current observation rather than from an
+exogenous parameter process, has its modern formulation in \citet{Creal2013} and, in
+parallel, in \citet{Harvey2013} under the name Dynamic Conditional Score (DCS). The
+key innovation relative to GARCH-type models is the updating direction: rather than
+using a squared residual $y_{t-1}^2$ (as in the GARCH model of
+\citealp{Bollerslev1986}) or its sign and magnitude (as in
+GJR-GARCH and the EGARCH model of \citealp{Nelson1991}), the GAS/DCS framework uses the score of the conditional
+log-likelihood, which is the locally optimal updating direction in the Kullback--Leibler
+sense \citep{Harvey2014}.
+
+For heavy-tailed observation densities this distinction turns out to matter.
+The score of a Student-$t$ likelihood saturates as $|y_t|\to\infty$, so that
+extreme observations cause only bounded revisions to the latent volatility
+state. \citet{Harvey2014} show that this property --- automatic
+robustification --- arises from the information geometry of the parameter
+update and does not need to be imposed ad hoc. Hence one obtains a model
+class that combines GARCH-type flexibility with outlier-resistant
+estimation, which is well suited to series in which genuine volatility
+clusters must be distinguished from isolated price dislocations.
+
+Empirical applications confirm the advantages of the GAS-$t$ framework in modelling
+heavy-tailed financial returns \citep{Koopman2016}. The present thesis uses the
+GAS-$t$ specification of \citet{Harvey2013} in its log-variance form (introduced in
+Chapter~3), which produces a bounded score update and ensures that the degrees-of-freedom
+parameter $\nu$ is identified separately from the dynamics of $\sigma_t$.
+
+\section{Expected Shortfall as a Coherent Risk Measure}
+\label{sec:lit_es}
+
+Value-at-Risk (VaR) at level $p$ is defined as the $p$-quantile of the conditional
+loss distribution: the loss threshold exceeded with probability $p$ over a given
+horizon. Under the Basel framework, VaR is the industry standard for
+capital regulation. It nevertheless carries a well-known theoretical
+defect. VaR is not subadditive: the VaR of a combined position can exceed
+the sum of the two stand-alone VaRs \citep{Artzner1999}, so merging
+portfolios can appear to create risk where the usual diversification
+intuition says risk should fall.
+
+This deficiency is addressed by Expected Shortfall (ES), a measure also
+known as Conditional VaR or CVaR. ES at level $p$ is defined as the expected
+loss conditional on the loss exceeding the $p$-quantile:
+\begin{equation}
+\mathrm{ES}_{p,t} = -\mathbb{E}\bigl[y_t \mid y_t < \mathrm{VaR}_{p,t}\bigr].
+\end{equation}
+That ES is a coherent risk measure --- that is, that it satisfies
+subadditivity, monotonicity, positive homogeneity, and translation
+invariance --- is established in \citet{Artzner1999}. In the Basel III/IV
+Fundamental Review of the Trading Book (FRTB), ES was formally adopted as
+the primary capital metric for internal model approaches, with ES at the
+2.5\% level replacing VaR at the 1\% level. A survey of the theoretical
+coherence of ES, and of the practical implications of that coherence, is
+given in \citet{Acerbi2002}.
+
+Since ES is an expectation over the tail rather than a single quantile,
+backtesting ES is more difficult than backtesting VaR. For VaR violations,
+the proportion-of-failures framework of \citet{Kupiec1995} and the
+conditional-coverage test of \citet{Christoffersen1998} apply directly. The
+ES case requires different tools. \citet{McNeil2000} propose a bootstrap
+test based on the mean exceedance residual. Regression-based ES backtests
+with better power against model-specific misspecification are developed by
+\citet{BayerDimitriadis2022}, who build on the joint quantile--ES regression
+framework of \citet{DimitriadisBayer2019}; \citet{Patton2019} provide a
+semiparametric framework in which the VaR and the ES are treated jointly, so
+that the estimation and testing problems are unified. In this thesis we
+apply the Kupiec and Christoffersen tests to VaR and the
+exceedance-residual bootstrap of \citet{McNeil2000} to ES.
+
+\section{Theoretical Underpinnings of Speculative Regime Shifts}
+\label{sec:lit_speculation}
+
+That speculative dynamics can migrate across asset classes is not a new
+idea. In the account of \citet{Shiller2015}, speculative bubbles run on
+narrative contagion: a story about a transformative technology pulls
+capital into an asset class, and prices then move much further than
+fundamentals could justify. The two cycles studied here look structurally
+similar in this respect. Retail participation and leverage surged in the
+cryptocurrency market of 2017--2021 and again in the AI equity market of
+2022--2025, and in both markets price dynamics decoupled from earnings or
+utility fundamentals.
+
+At the cross-asset level, co-explosive dynamics in cryptocurrency markets
+are documented by \citet{Bouri2019}, who show that tail events co-occur
+across tokens at rates inconsistent with a stable-distribution model. To
+identify when a return distribution undergoes a regime shift, we rely on
+formal changepoint detection. The econometric tradition of testing for
+multiple structural breaks goes back to \citet{BaiPerron1998}; in this
+thesis we use the \textsc{pelt} algorithm of
+\citet{KillickFearnheadEckley2012} as implemented in the \textsc{ruptures}
+framework of \citet{TruongOudreVayatis2020}. Note that, applied to the
+present data, this approach recovers the 2022 break endogenously; the
+ChatGPT release date does not have to be imposed as a prior.
+
+For the high-frequency data infrastructure we follow \citet{Andersen1998}.
+Once volatility forecasts are evaluated against volatility measures built
+from intraday data, conditional volatility models turn out to be far better
+calibrated than daily squared-return proxies suggest, and this is the
+standard argument for basing volatility inference on high-frequency
+returns. The noise-reduction properties of volume-weighted price aggregates
+under market microstructure noise are characterised in \citet{Hansen2006}.
+Taken together, these references support the use of hourly VWAP log-returns
+as an input for conditional volatility modelling at the intraday frequency.
+The proviso is that standard trade-condition filters must be used to exclude
+microstructure artefacts; here these filters are applied via the TAQ
+\texttt{tr\_corr} and \texttt{tr\_scond} fields.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%  CHAPTER 3 — DATA AND METHODOLOGY
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\chapter{Data and Methodology}
+\label{chap:data_methods}
+
+In this chapter we assemble the methodological toolkit: a parametric
+score-driven model, a semi-parametric extreme-value repair, a model-free
+Hill calibration, a natural experiment, and a formal equivalence test. There
+is admittedly some redundancy in this collection, but the redundancy is
+intended. Each of the methods has a characteristic weakness, and we would
+like the conclusions of Chapter~\ref{chap:results} to survive even if any
+one of the methods were to fail.
+
+%%-----------------------------------------------------------------------------
+\section{Data Acquisition}
+\label{sec:data_acquisition}
+
+Our raw material consists of high-frequency intraday data on three
+U.S.-listed instruments and one cryptocurrency. The sample runs from
+January 2018 through December 2025, and this range is deliberate: it
+contains the cryptocurrency boom of 2018--2021 as well as the AI-driven
+equity rally of 2022--2025, so the tail-risk dynamics of the two regimes
+can be set side by side. For the equity series we did not rely on
+pre-aggregated commercial bars, such as Bloomberg terminal OHLC data,
+because the standard retention windows of such products fall short of the
+full sample period.
+
+\subsection{Equity Data: NVDA and AMD}
+\label{subsec:equity_data}
+
+Intraday trade data for NVIDIA Corporation (\texttt{NVDA}), Advanced Micro
+Devices, Inc.\ (\texttt{AMD}), and the Invesco QQQ Trust (\texttt{QQQ}) were
+obtained from the NYSE Trade and Quote (TAQ) Millisecond database
+(\texttt{taqmsec}), accessed programmatically through the Wharton Research Data
+Services (WRDS) Python API. TAQ records every transaction executed on U.S.\
+equity markets at the individual trade level, providing a complete audit trail
+of price formation across all reporting venues. Rather than downloading the full
+annual files --- each of which amounts to approximately 40\,GB --- data were
+queried directly from the WRDS server, with symbol selection and quality filters
+applied server-side in SQL prior to transmission.
+
+Data were retrieved in monthly batches for each calendar year, querying the
+table \texttt{taqmsec.ctm\_\{year\}}. For each target symbol the query
+extracts the ticker root and suffix (\texttt{sym\_root},
+\texttt{sym\_suffix}), the calendar date and microsecond-precision execution
+timestamp (\texttt{date}, \texttt{time\_m}, combined for bar assignment in
+Section~\ref{subsec:timestamps}), the execution price and share count
+(\texttt{price}, \texttt{size}, the basis of the hourly OHLCV and VWAP
+aggregates), and the trade-quality fields \texttt{tr\_corr} and
+\texttt{tr\_scond} used by the server-side filters of
+Section~\ref{subsec:filtering}. Appendix~\ref{app:taq_code} reproduces the
+extraction script in full.
+
+We study four assets, listed below.
+
+\begin{itemize}
+    \item \textbf{NVDA} --- NVIDIA Corporation. This is our primary
+          AI-sector proxy, and it occupies an unusual double position: GPU
+          demand tied the company to the cryptocurrency mining boom of
+          2018--2021 more directly than any other listed technology firm,
+          and from 2022 onward the same company became the main beneficiary
+          of the AI infrastructure buildout.
+    \item \textbf{AMD} --- Advanced Micro Devices, Inc. AMD competes with
+          NVIDIA in discrete GPUs and data-centre processors and was
+          exposed to both speculative eras. We use it as a cross-asset
+          validation instrument; a tail-risk pattern that shows up in NVDA
+          but not in AMD is idiosyncratic, whereas one shared by both is
+          sector-wide.
+    \item \textbf{QQQ} --- the Invesco QQQ Trust, an ETF that tracks the
+          Nasdaq-100 index. The ETF supplies the broad technology-sector
+          baseline; whatever tail dynamics are sector-wide should appear
+          here as well, and whatever is asset-specific should not.
+    \item \textbf{BTC} --- Bitcoin. As the cryptocurrency with the largest
+          market capitalisation it stands in for the decentralised asset
+          class as a whole, and throughout the thesis it serves as the
+          speculative baseline against which AI-equity risk is compared.
+\end{itemize}
+
+\subsection{Bitcoin Data}
+\label{subsec:btc_data}
+
+For Bitcoin we obtained hourly OHLCV bars from the Binance API, again for
+2018--2025. Bitcoin has no trading calendar; it trades around the clock,
+seven days a week, and the equities do not. Left unadjusted, this mismatch
+would contaminate every cross-asset comparison. We therefore keep only
+those Bitcoin observations whose timestamps fall within the hours the
+equity data cover --- pre-market and after-hours sessions on NYSE trading
+days included --- and align them to the same hourly grid as the TAQ
+equity bars. Weekend and overnight hours that have no equity counterpart
+are dropped. Hence the volatility and Expected Shortfall comparisons later
+in the thesis draw on an identical calendar and hourly structure for every
+asset, and the Bitcoin series carries no mechanically inflated apparent
+variance from sessions the equities never traded.
+
+%%-----------------------------------------------------------------------------
+\section{Data Aggregation: Hourly OHLCV Bar Construction}
+\label{sec:data_aggregation}
+
+\subsection{Trade Filtering}
+\label{subsec:filtering}
+
+We apply all trade-quality filters server-side, within the WRDS SQL query
+and hence prior to data transmission, so that malformed or
+non-representative prints do not enter the aggregation pipeline in the first
+place. Two filters are enforced.
+
+\textbf{Correction filter.} The Trade Correction Indicator records whether
+a print was later amended or cancelled on the consolidated tape. A
+non-zero value marks a post-hoc correction rather than a genuine market
+execution, so we keep only records with \texttt{tr\_corr = `00'}.
+
+\textbf{Condition filter.} We exclude, via the pattern \texttt{NOT SIMILAR
+TO `\%[ZLWCNRUPV]\%'}, all records whose \texttt{tr\_scond} field contains
+any of the characters \texttt{Z} (out-of-sequence), \texttt{L} (late
+report), \texttt{W} (average-price trade), \texttt{C} (cash settlement),
+\texttt{N} (next-day settlement), \texttt{R} (seller's option), \texttt{U}
+(out-of-turn), \texttt{P} (prior reference price), or \texttt{V} (contingent
+trade). Note that \texttt{tr\_scond} is a multi-character field, so a
+substring search is required rather than an exact match. Extended-hours
+condition codes (character \texttt{T}) are deliberately \emph{not} excluded;
+the pre- and post-market sessions are retained because we want the full
+intraday price process.
+
+To illustrate what the two filters do in practice, we use the full 2018 TAQ
+file for the three target symbols; this file contains 136,848,771 raw trade
+records. The aggregate filter outcome is reported in
+Table~\ref{tab:filter_2018}.
+
+\begin{table}[H]
+\centering
+\caption{Trade filter applied to 2018 TAQ data (NVDA, AMD, QQQ)}
+\label{tab:filter_2018}
+\begin{tabular}{@{}llrr@{}}
+\toprule
+\textbf{Stage} & \textbf{Criterion} & \textbf{Rows removed} & \textbf{\% of total} \\
+\midrule
+Correction filter    & \texttt{tr\_corr} $\neq$ \texttt{00} &   5,682 & 0.004\% \\
+Condition filter     & \texttt{tr\_scond} $\ni$ \{Z,L,W,C,N,R,U,P,V\} & 398,292 & 0.291\% \\
+\midrule
+\textbf{Records retained} & & \textbf{136,444,797} & \textbf{99.71\%} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Appendix~\ref{app:scond} (Table~\ref{tab:scond_2018}) reports the complete
+distribution of \texttt{tr\_scond} codes observed in the 2018 sample,
+together with the economic interpretation of each code and the retention
+decision taken for it.
+
+The overall removal rate of 0.30\% is low, which is what one would expect
+for heavily traded Nasdaq-listed large-caps. Moreover, the retained codes
+are dominated by \texttt{@}, \texttt{@F}, \texttt{@ I}, and \texttt{@F I},
+which together account for over 97\% of all records; these codes mark
+genuine, price-forming executions across regular and extended hours.
+
+\subsection{Timestamp Cleaning and Bar Assignment}
+\label{subsec:timestamps}
+
+From the WRDS API we receive \texttt{date} as a parsed date object and
+\texttt{time\_m} as a microsecond-precision string (e.g.\
+\texttt{04:00:18.135997}). We concatenate the two fields into a single
+datetime string and parse the concatenated string with \texttt{pandas}
+\texttt{to\_datetime}, using \texttt{format=`mixed'} because a minority of
+records carry no fractional-second component. The resulting timestamp is
+then floored to the hour via \texttt{dt.floor(`h')}. Hence every filtered
+trade in the interval $[t_h,\; t_h + 60\,\text{min})$ is assigned to the bar
+opening at hour $t_h$.
+
+\subsection{Aggregation Logic and Chunk-Boundary Handling}
+\label{subsec:aggregation}
+
+We retrieve the data from WRDS in monthly batches of up to $5 \times 10^6$
+rows, each batch covering a single calendar month for all three symbols.
+However, trades belonging to the same (symbol, hour) pair can be split
+across a batch boundary, in which case a partial aggregate computed from a
+single batch would be incomplete. To prevent this kind of data loss, we
+accumulate all partial aggregates in an in-memory dictionary keyed on
+(\textit{symbol}, \textit{floored hour}). Whenever a key already exists, the
+running volume and the VWAP numerator $\sum(P \times S)$ are incremented,
+the high and the low are extended, and the close is overwritten with the
+latest value. The open, in contrast, is never overwritten after initial
+insertion, so the first filtered trade price of the hour survives regardless
+of where the batch boundaries fall (Appendix~\ref{app:taq_code}).
+
+The resulting variables are defined in Table~\ref{tab:variables}.
+
+\begin{table}[H]
+\centering
+\caption{Aggregated bar variables}
+\label{tab:variables}
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{Variable} & \textbf{Construction} & \textbf{Description} \\
+\midrule
+Open   & First filtered trade price in USD & Bar opening price \\
+High   & $\max(\text{price})$ in USD & Intra-hour price maximum \\
+Low    & $\min(\text{price})$ in USD & Intra-hour price minimum \\
+Close  & Last filtered trade price in USD & Bar closing price \\
+Volume & $\sum \text{size}$ (shares) & Total shares traded \\
+VWAP   & $\sum(P \cdot S)\;/\;\sum S$ & Volume-weighted average price \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+%%-----------------------------------------------------------------------------
+\section{Data Cleaning and Adjustments}
+\label{sec:data_cleaning}
+
+\subsection{NVDA Stock Split Back-Adjustment}
+\label{subsec:split_adj}
+
+During the sample period NVIDIA Corporation underwent two forward stock
+splits, namely a 4-for-1 split effective 20 July 2021 and a 10-for-1 split
+effective 10 June 2024. The TAQ database records raw transaction prices at
+their historically observed levels. Hence the two corporate actions
+introduce artificial discontinuities into the price series, and these
+discontinuities would distort return calculations and volatility estimates
+if left in place (Figure~\ref{fig:nvda_adj}, left panel). We therefore
+construct a continuous, back-adjusted series as follows. All NVDA pure
+price fields (Open, High, Low, Close) prior to 10 June 2024 are divided by
+10, and the corresponding Volume is multiplied by 10. For the subset of
+observations prior to 20 July 2021 we apply, on top of the first
+adjustment, a further division by 4 (with volume multiplication by 4); the
+cumulative divisor for the earliest portion of the sample is therefore 40.
+In this way every observation is expressed on a post-split basis consistent
+with the most recent share structure (Figure~\ref{fig:nvda_adj}, right
+panel). AMD and QQQ underwent no splits during the sample period, so no
+adjustment is required for these two assets.
+\begin{figure}[H]
+\centering
+\begin{minipage}[t]{0.48\textwidth}
+  \centering
+  \includegraphics[width=\textwidth]{figures/NVDA_Pre_ADJ.png}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.48\textwidth}
+  \centering
+  \includegraphics[width=\textwidth]{figures/NVDA_ADJ.png}
+\end{minipage}
+\caption{NVDA closing prices 2018--2025 before (left) and after (right)
+back-adjustment for the 4-for-1 (July 2021) and 10-for-1 (June 2024) stock
+splits.}
+\label{fig:nvda_adj}
+\end{figure}
+\subsection{Outlier Treatment}
+\label{subsec:outlier}
+
+On visual inspection of the QQQ price series we found a single anomalous
+hourly bar, dated 16 June 2025 at 16:00 EST. For this bar the recorded
+Close and VWAP deviated substantially from the adjacent observations. The
+deviation most likely reflects a data transmission or recording artefact and
+not genuine price discovery. We therefore set both the Close and the VWAP
+field for this observation to missing and filled the two values by linear
+interpolation between the preceding and the following bar within the QQQ
+series. Note that all return calculations were performed after this
+correction had been made.
+
+%%-----------------------------------------------------------------------------
+\section{Return Computation}
+\label{sec:return_computation}
+
+The target variable for the econometric analysis is the hourly log-return,
+defined as
+\begin{equation}
+\label{eq:log_return}
+r_t = \ln\!\left(\frac{\text{VWAP}_t}{\text{VWAP}_{t-1}}\right),
+\end{equation}
+where $\text{VWAP}_t$ denotes the volume-weighted average price of hourly bar
+$t$. The VWAP is preferred over the bar's closing price as the basis for return
+computation because the Close of an hourly bar is set by a single transaction
+--- the last trade to print before the bar boundary --- and is therefore
+susceptible to microstructure noise, particularly in low-liquidity
+extended-hours sessions. The VWAP aggregates every trade in the interval
+weighted by its volume, standard practice in high-frequency work aimed at
+reducing microstructure effects \citep{Hansen2006}.
+
+Returns are computed within each symbol group independently, so that the first
+observation of each trading day does not produce a spurious overnight return
+linked to the previous day's final bar. The inclusion of extended-hours bars
+(Section~\ref{subsec:filtering}) yields an average of approximately 15.9 hourly
+bars per trading day, compared to 6.5 bars for regular-hours-only series. The
+annualisation factor used throughout the analysis is therefore $N = 252 \times
+15.9 = 4{,}007$ hourly periods per year.
+
+%%-----------------------------------------------------------------------------
+\section{Descriptive Analysis}
+\label{sec:descriptive}
+
+\subsection{Sample Coverage}
+\label{subsec:sample_coverage}
+
+For each equity symbol, Table~\ref{tab:sample_coverage} lists the first
+and last bar together with the observation count. Coverage of the full
+2018--2025 sample window is complete for all three series. AMD falls 70
+bars short of the other two instruments; the shortfall comes from a small
+number of extended-hours periods in which no AMD trade passed the filters.
+We estimate the GAS model separately for each asset, so these gaps have no
+bearing on cross-asset comparability. Price levels
+themselves play no further role in a returns study; it suffices to note that
+the cumulative 40$\times$ back-adjustment places NVDA's hourly closes in a
+range of \$3.28 to \$211.98 over the sample, with the width of that range
+reflecting the AI-driven rally of 2023--2025.
+
+\begin{table}[H]
+\centering
+\caption{Sample coverage by symbol}
+\label{tab:sample_coverage}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+\textbf{Symbol} & \textbf{Start} & \textbf{End} & \textbf{Observations} \\
+\midrule
+AMD  & 2018-01-02 04:00 & 2025-12-31 19:00 & 31{,}848 \\
+NVDA & 2018-01-02 04:00 & 2025-12-31 19:00 & 31{,}918 \\
+QQQ  & 2018-01-02 04:00 & 2025-12-31 19:00 & 31{,}918 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Return Distribution and Moment Analysis}
+\label{subsec:return_moments}
+
+In Table~\ref{tab:return_moments} we report, for the hourly VWAP-based
+log-return series, the first four moments together with annualised return
+and volatility estimates. The annualisation factor is $N = 4{,}007$
+periods per year, obtained from the empirical average of 15.9 hourly bars
+per trading day and 252 trading days per year.
+
+\begin{table}[H]
+\centering
+\caption{First four moments of the hourly log-returns, with annualised
+risk--return figures, 2018--2025}
+\label{tab:return_moments}
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+\textbf{Symbol} & \textbf{Mean} & \textbf{Std} & \textbf{Skewness} &
+\textbf{Kurtosis} & \textbf{Ann.\ Return (\%)} & \textbf{Ann.\ Vol.\ (\%)} \\
+\midrule
+AMD  & 0.0001 & 0.0073 & $-0.2751$ & 24.32 & 38.13 & 46.26 \\
+NVDA & 0.0001 & 0.0068 & $-0.3805$ & 29.16 & 45.85 & 43.04 \\
+QQQ  & 0.0000 & 0.0032 & $-0.2179$ & 31.10 &  7.04 & 13.04 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\noindent The kurtosis column is the one to note. Excess kurtosis comes to
+24.3 for AMD, 29.2 for NVDA, and 31.1 for QQQ
+(Table~\ref{tab:return_moments}); all three values sit an order of
+magnitude above the Gaussian benchmark, which is a priori support for the
+Student-$t$ assumption in the GAS framework. Note that QQQ having the
+highest kurtosis despite the lowest volatility is not contradictory:
+kurtosis is normalised by the distribution's own scale, and because QQQ's
+returns are tightly clustered under normal conditions, an occasional
+broad-market shock produces a rather large ratio of tail mass to central
+mass. All three series are also negatively skewed --- crashes are more
+frequent or severe than rallies of the same size --- which is consistent
+with the leverage-effect literature and gives a reason to focus on the left
+tail when constructing Expected Shortfall estimates.
+
+
+Two further descriptive views may be mentioned here.
+Figure~\ref{fig:price_ts} traces the VWAP price paths over the full sample:
+NVDA's post-2023 rise is far larger than anything in its own crypto-era
+history or in the paths of the two comparators, although we recall that the
+tail analysis of Chapter~\ref{chap:results} operates on returns rather than
+on these price levels. Figure~\ref{fig:correlation_matrix} reports the
+pairwise equity return correlations by era: 0.64--0.77, high but far from
+unity, and only mildly higher in the AI era. Hence ordinary comovement in
+the body of the distribution changed little between the two eras, and
+whatever migration Chapter~\ref{chap:results} documents must be a property
+of the tails. One feature of the volume data is worth carrying forward.
+Hourly volume within each symbol spans five or more orders of magnitude ---
+the difference between thin extended-hours bars and the heavily traded open
+and close --- and this session structure turns out to matter considerably
+for the tail comparison in Section~\ref{sec:deseason_results}.
+
+% Return Correlation Heatmap
+\begin{figure}[H]
+\centering
+ \includegraphics[width=0.9\textwidth]{figures/return_correlation_eras.png}
+\caption{Pairwise equity return correlation matrices of hourly log-returns,
+by era: crypto era 2018--2021 (left) and AI era 2022--2025 (right).}
+\label{fig:correlation_matrix}
+\end{figure}
+
+%  Time-Series Plot of Prices
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth]{figures/price_timeseries_events.png}
+\caption{VWAP price evolution for NVDA, AMD, and QQQ, January 2018 --
+December 2025, with the era shading and key market events annotated (Fed
+tightening selloff, COVID-19 crash, crypto peak, start of the 2022 rate-hike
+cycle, ChatGPT launch, NVDA 10-for-1 split, DeepSeek shock).}
+\label{fig:price_ts}
+\end{figure}
+
+%%-----------------------------------------------------------------------------
+\section{The Generalised Autoregressive Score (GAS) Framework}
+\label{sec:gas_framework}
+
+The Generalised Autoregressive Score (GAS) framework is a class of
+observation-driven models in which the time-varying parameters are updated
+at each step by the scaled score of the conditional density. The framework
+was introduced independently by \citet{Creal2013} and by \citet{Harvey2013},
+in the latter case under the name Dynamic Conditional Score (DCS). Let
+$f_t$ be a vector of time-varying parameters governing the conditional
+distribution $p(y_t \mid f_t)$. The GAS recursion takes the form
+\begin{equation}
+\label{eq:gas_recursion}
+f_{t+1} = \omega + B\,f_t + A\,\mathcal{S}(f_t)^{-1}\,\nabla_t,
+\end{equation}
+where $\omega$ is an intercept vector, $B$ and $A$ are persistence and sensitivity
+matrices, $\nabla_t = \partial\log p(y_t \mid f_t)/\partial f_t$ is the score of the
+conditional log-likelihood at time $t$, and $\mathcal{S}(f_t)$ is a scaling matrix ---
+typically the Fisher information or its square root --- that normalises the step size.
+
+In the likelihood metric, the scaled score $\mathcal{S}(f_t)^{-1}\nabla_t$
+is the locally steepest-ascent direction, that is, the update that most
+improves the fit of the model to $y_t$ given $f_t$ \citep{Harvey2014}. A
+GARCH recursion inflates $\sigma_t^2$ in proportion to $y_{t-1}^2$, and it
+does so no matter how implausible the observation is. The Student-$t$
+score, in contrast, saturates as $|y_t|\to\infty$, so an extreme
+observation causes only a bounded revision to the latent state
+(Section~\ref{sec:lit_gas}), and a single price dislocation cannot
+persistently inflate the volatility estimate. In the present context this
+property is of some importance, because we are interested in the
+\emph{long-run} tail class of an asset and not in its short-run volatility
+response.
+
+\section{Student-$t$ GAS Model Specification}
+\label{sec:gas_student_t}
+
+\textbf{Conditional distribution.} Let $f_t = \log\sigma_t^2$ denote the log-variance
+at time $t$. Under the GAS-$t$ specification, the conditional distribution of
+scaled log-returns $y_t$ given the information set $\mathcal{F}_{t-1}$ is
+Student-$t$ with scale $\sigma_t$ and degrees of freedom $\nu > 2$:
+\begin{equation}
+\label{eq:gas_density}
+y_t \mid \mathcal{F}_{t-1} \sim \sigma_t\,t_\nu, \qquad \sigma_t^2 = e^{f_t}.
+\end{equation}
+The score of $\log p(y_t \mid f_t)$ with respect to $f_t$ is
+\begin{equation}
+\nabla_t = -\tfrac{1}{2} + \tfrac{\nu+1}{2}\cdot
+           \frac{y_t^2}{(\nu-2)\,\sigma_t^2 + y_t^2}.
+\end{equation}
+Scaling by the inverse Fisher information $\mathcal{S}(f_t) = (\nu+1)/[2(\nu+3)]$
+yields the bounded score update
+\begin{equation}
+\label{eq:score_update}
+u_t = \frac{(\nu+1)\,y_t^2}{(\nu-2)\,\sigma_t^2 + y_t^2} - 1,
+\end{equation}
+which lies in $(-1,\,\nu-1]$ for all finite $y_t$. The log-variance recursion is
+\begin{equation}
+\label{eq:gas_logvar}
+f_t = \omega + \beta\,f_{t-1} + \alpha\,u_{t-1},
+\end{equation}
+with parameters $\theta = (\omega,\,\beta,\,\alpha,\,\nu)$ estimated by
+maximum likelihood. For stationarity we require $|\beta| < 1$; for
+identification we require $\alpha > 0$ and $\nu > 2$. In estimation a lower
+bound $\nu \geq 2.05$ is imposed, which keeps the optimisation numerically
+stable near the variance boundary. Note that this baseline specification
+fixes the conditional mean of $y_t$ at zero. Hourly returns do, however,
+carry a small but nonzero drift. The final specification, denoted
+GAS-$t(\mu)$ throughout, therefore adds a free location parameter $\mu$, so
+that $y_t - \mu \mid \mathcal{F}_{t-1} \sim \sigma_t\,t_\nu$ and
+$\theta = (\mu,\,\omega,\,\beta,\,\alpha,\,\nu)$. The five-parameter model
+carries all headline inference; we keep the zero-mean fit as a robustness
+check (Section~\ref{sec:gas_results}).
+
+\textbf{The tail-class fingerprint.} The central object of inference in
+this thesis is the degrees-of-freedom parameter $\nu$, which we treat as a
+\emph{tail-class fingerprint}. A smaller $\nu$ implies heavier conditional
+tails and hence a higher probability of catastrophic losses. At the
+boundary $\nu = 2$ the conditional variance ceases to exist. Values in the
+interval $2 < \nu < 2.5$ constitute what we call the near-infinite-variance
+regime; in this regime the extreme-loss probabilities are qualitatively
+different from those of distributions with $\nu \geq 3$. One implication
+should be noted here. The absolute magnitude of any single estimate is
+sensitive to the realised extremes of the sample, so the primary evidence
+for or against tail-risk migration is the relative ordering of the
+$\hat\nu$ values across assets, together with the change of that ordering
+between eras.
+
+\textbf{Estimation.} All parameters are estimated by maximum likelihood,
+with the log-variance filter initialised at
+$f_1 = \log\hat\sigma^2_{\mathrm{OLS}}$. The likelihood surface is not a
+pleasant one: it is non-smooth at the $\nu$ boundary, it is prone to
+overflow where $|\beta|$ is large and $\nu$ is small, and it contains many
+local optima. Hence we run Nelder--Mead simplex minimisation from a full
+grid of starting values --- 240 starts per cell in the final specification,
+spanning the admissible ranges of all five parameters --- and we keep the
+best solution. Repeated runs reproduce every estimate to four decimals.
+
+\textbf{Inference on $\nu$.} Standard errors for $\hat\nu$ are taken from
+the numerical Hessian at the MLE, and 95\% Wald intervals are formed as
+$\hat\nu \pm 1.96\times\widehat{\mathrm{SE}}(\hat\nu)$. We treat these Wald
+intervals with some caution. This close to the $\nu = 2$ boundary, the
+quadratic approximation behind the Wald construction is questionable.
+Hence we also compute profile-likelihood intervals; these are obtained by
+re-maximising over the remaining parameters along a grid of fixed $\nu$
+values and inverting the likelihood-ratio criterion. Where the two
+constructions agree, the Wald summaries can be read at face value. For
+comparing assets, the formal instrument is the likelihood-ratio test of
+$H_0\!:\nu_A=\nu_B$. The restricted model pools the two log-likelihoods
+under a single shared $\nu$ while leaving each asset's
+$(\mu, \omega,\beta,\alpha)$ free, and
+$\Lambda = 2[\ell(\hat\theta_{\mathrm{free}})-\ell(\hat\theta_{\mathrm{restricted}})]$
+is asymptotically $\chi^2(1)$ under the null.
+
+A caveat applies to the paired likelihood. The LR statistic
+$\Lambda = 2[\ell(\hat\theta_{\mathrm{free}}) - \ell(\hat\theta_{\mathrm{restricted}})]$
+sums two log-likelihoods that were estimated on series which are
+contemporaneously correlated during overlapping trading hours; the
+$\chi^2(1)$ reference distribution is therefore an approximation. However,
+two features of the data limit the problem. First, Bitcoin trades
+continuously whereas the equity series covers only equity-market hours
+(04:00--19:00~EST), so the two series are not jointly observed for all
+$t$. Second, the pattern of rejections and non-rejections is replicated
+under an independent GARCH(1,1)-$t$ benchmark \citep{Bollerslev1986}
+(Section~\ref{sec:gas_results}); the fitted dynamics differ there, but the
+$\nu$-ordering is preserved.
+
+\subsection{From Non-Rejection to Equivalence}
+\label{subsec:equivalence}
+
+When a likelihood-ratio test fails to reject $H_0\!:\nu_A = \nu_B$, this
+shows only that the data are consistent with equality; whether equality
+actually holds is not established by the non-rejection. For a positive
+equivalence claim we therefore use a different construction, namely the two
+one-sided tests (TOST) approach of \citet{Schuirmann1987}. Equivalence is
+declared if the 90\% profile confidence interval for
+$\Delta\nu = \hat\nu_A - \hat\nu_B$ lies entirely within a pre-specified
+margin $(-\delta, \delta)$.
+
+We calibrate the margin $\delta = 0.156$ from the Expected Shortfall. In
+each direction we compute the largest $|\Delta\nu|$ that changes the 5\%-ES
+of a $t(\nu)$ distribution by less than 10\%, evaluated at the midpoint
+$\nu = 2.28$ of the two AI-era estimates. Near this value the sensitivity
+of ES to $\nu$ is asymmetric ($+0.215$ upward, $-0.156$ downward). We
+retain the smaller of the two magnitudes, which gives a conservative,
+symmetric margin. Hence the margin is stated in terms of the risk measure
+in which the results are ultimately expressed. To obtain the profile CI, we
+fix $\Delta\nu$ on a grid, maximise the joint log-likelihood over the
+remaining parameters, and invert the LR criterion at the 90\% level
+($\chi^2_{1,0.90} = 2.706$).
+
+\textbf{Model diagnostics.} We assess distributional adequacy via the
+probability integral transform (PIT). Under a correctly specified model the
+standardised residuals $z_t = y_t/\hat\sigma_t$ follow $t(\hat\nu)$, so the
+PIT values $\hat u_t = F(z_t;\hat\nu)$ should be i.i.d.\ Uniform$(0,1)$;
+this is tested by the Kolmogorov--Smirnov statistic. In addition,
+quantile--quantile plots of $z_t$ against $t(\hat\nu)$ quantiles give a
+visual summary of where the fit breaks down. For Value-at-Risk adequacy we
+apply the proportion-of-failures (POF) test of \citet{Kupiec1995} and the
+conditional-coverage test of \citet{Christoffersen1998}, in both cases at
+the 1\% and 5\% levels.
+
+%%-----------------------------------------------------------------------------
+\section{Structural Break Detection}
+\label{sec:structural_break}
+
+The 2022 regime shift is assumed throughout the analysis, and we wish to
+verify that this assumption is not an arbitrary calendar choice. To this
+end a formal structural break test is applied to the absolute log-return
+series of each asset. Absolute returns are a model-free proxy for
+volatility, and they are standard inputs in break-detection procedures
+applied to financial time series \citep[see, e.g.,][]{Zeileis2002}.
+
+We use two complementary algorithms from the \textsc{ruptures} library
+\citep{TruongOudreVayatis2020}. The first is the \textsc{pelt} (Pruned
+Exact Linear Time) algorithm of \citet{KillickFearnheadEckley2012}, which
+searches for the globally optimal set of change-points under an $\ell_2$
+cost function on the RBF kernel matrix; here the number of breaks is
+determined endogenously by a penalty parameter. The second is the classical
+binary segmentation (\textsc{BinSeg}) algorithm \citep[first proposed
+in][]{ScottKnott1974}, which we run with the number of breaks constrained
+to two and which serves as a benchmark comparison. In both procedures a
+minimum segment length of 500 observations ($\approx 31$ trading days) is
+imposed, since without it individual volatility clusters would produce
+spurious micro-breaks.
+
+The identified break dates are reported in Table~\ref{tab:breaks} of
+Section~\ref{sec:break_results}. There we compare the dates against the
+hypothesised 2022 transition between the cryptocurrency-dominated era and
+the AI-equity era.
+
+%%-----------------------------------------------------------------------------
+\section{Risk-Model Validation: Backtesting VaR and Expected Shortfall}
+\label{sec:backtesting_method}
+
+An estimated tail parameter is of limited use unless the model built around
+it produces risk forecasts that pass standard backtests. In
+Chapter~\ref{chap:results} we therefore backtest three progressively less
+parametric risk models, all of which share the same volatility filter but
+differ in how they turn $\hat\sigma_t$ into a quantile.
+
+The first is the fully parametric route: $\mathrm{VaR}_{p,t} = \hat\mu +
+\hat\sigma_t\, t_p(\hat\nu)$, using the fitted $t$ quantile directly. The second
+follows \citet{McNeil2000} and grafts a Generalized Pareto tail onto the
+standardised residuals: exceedances of $-z_t$ over its 90th percentile $u$ are
+fitted by GPD($\xi, \beta_u$) via maximum likelihood, and the 5\% quantile is
+recovered from the peaks-over-threshold formula
+$q = u + (\beta_u/\xi)\big[(p/(1-F(u)))^{-\xi} - 1\big]$. The GPD shape $\xi$
+doubles as an extreme-value analogue of the $\nu$ fingerprint. The third is
+filtered historical simulation in the spirit of \citet{BaroneAdesi1999}: the
+quantile of $z_t$ is estimated empirically on a rolling window of the most
+recent $N = 1000$ standardised residuals, lagged one bar so that the forecast at
+$t$ uses only information through $t-1$, and evaluated strictly walk-forward on
+the final 30\% of each era. Expected Shortfall is computed analogously as the
+rolling mean of residuals below the rolling quantile.
+
+Unconditional VaR coverage is tested with the proportion-of-failures likelihood
+ratio of \citet{Kupiec1995}, independence and conditional coverage with the
+Markov test of \citet{Christoffersen1998}. Expected Shortfall calibration is
+tested with the exceedance-residual bootstrap of \citet{McNeil2000}: under a
+correct ES forecast the standardised exceedance residuals have mean zero, and
+the studentised mean is compared against its bootstrap distribution.
+
+%%-----------------------------------------------------------------------------
+\section{Nonparametric Tail Measurement and Calibration}
+\label{sec:hill_method}
+
+Every $\nu$ estimate in this thesis is obtained within a single parametric
+family, and it therefore seems prudent to check the results against a
+model-free alternative. The alternative we use is the \citet{Hill1975}
+estimator. For losses $x_{(1)} \geq x_{(2)} \geq \dots$ exceeding the
+$k$-th order statistic,
+\begin{equation}
+\hat\alpha_H = \Big[ \tfrac{1}{k}\textstyle\sum_{i=1}^{k}
+\log\big(x_{(i)}/x_{(k)}\big) \Big]^{-1},
+\end{equation}
+estimates the tail exponent of a regularly varying distribution. For a
+Student-$t$ this exponent equals $\nu$. Hence $\hat\alpha_H$, computed on
+the standardised residuals, targets the same object as the GAS-$t$
+fingerprint, but it does so without assuming the $t$ family. Throughout, we
+fix $k$ at 5\% of the sample.
+
+However, at the sample sizes and thresholds used here the Hill estimator
+carries a known finite-$k$ bias for $t$-distributed data. For this reason
+we do not compare raw Hill values to $\hat\nu$ directly; a parametric
+bootstrap calibration is used instead. For each cell we simulate $B = 2000$
+samples of the same length from the fitted $t(\hat\nu)$ (scaled to unit
+variance), recompute the Hill estimate on each sample with the identical
+$k$ rule, and locate the observed value within the simulated band. When the
+observed Hill index of a cell falls inside the band, the extreme tail of
+that cell is genuinely consistent with its fitted $\nu$. A value above the
+band indicates an extreme tail that decays faster than the fitted $t$ would
+imply.
+
+A further check concerns the intraday volatility cycle, and in the event
+this check turns out to be the most informative one. Hourly returns exhibit
+a deterministic hour-of-day variance pattern that autoregressive filters
+cannot absorb \citep{AndersenBollerslev1997}. Unmodelled periodic variance
+inflates the fitted tail parameters, and it does so asymmetrically, because
+Bitcoin's around-the-clock diurnal profile is far milder than the diurnal
+profile of the equities. We therefore standardise each return by the
+standard deviation of returns in the same hour-of-day bucket, computed
+separately per asset and per calendar year --- pooling across years would
+mix regimes and destabilise the estimation --- and we repeat the full
+estimation and testing programme on the deseasonalised series. If the
+tail-class results survive this treatment, they pertain to the innovation
+process itself; if they do not, they merely reflect the deterministic
+structure of the trading day.
+
+%%-----------------------------------------------------------------------------
+\section{Tail Dependence, Co-Exceedance, and the Direction of Transmission}
+\label{sec:dependence_method}
+
+What the tail-class fingerprint characterises is the marginal distribution
+of each asset. Whether two assets \emph{crash together} is a separate
+question. To answer this separate question we require three further
+instruments, which are described in turn below.
+
+\textbf{Lower tail dependence.} We aggregate the hourly bars into daily
+log-returns per trading day, inner-join the series on common dates, and
+transform the daily returns to pseudo-uniform margins by ranks. A Clayton
+copula is then fitted by maximum likelihood. The Clayton parameter maps to
+the lower tail dependence coefficient $\lambda_L = 2^{-1/\theta}$, which
+can be interpreted as the limiting probability that one asset sits in its
+extreme lower tail given that the other does. Note that the Clayton family
+is chosen precisely because it concentrates dependence in the lower tail,
+and the lower tail is the region of interest here \citep{Patton2006}.
+
+\textbf{Co-exceedance regressions.} We follow the contagion methodology of
+\citet{BaeKarolyiStulz2003}. Tail events, defined as daily returns below
+the within-period 5th percentile, are modelled by logistic regression, with
+NVDA's tail indicator regressed on BTC's and QQQ's simultaneously. The
+market control matters here: without it, one cannot separate a
+Bitcoin-specific channel from ordinary market-wide risk-off days on which
+all assets fall together.
+
+\textbf{A natural experiment.} For a channel test NVDA is uniquely suited,
+because its fundamental link to the crypto market was switched off on a
+known date. The link in question is GPU demand from miners, and it was
+material enough that the SEC fined NVIDIA \$5.5 million in 2022 for failing
+to disclose it \citep{SEC2022}. On 15 September 2022 the Ethereum network
+transitioned to proof-of-stake (``the Merge''), and GPU mining economics
+ended essentially overnight. Hence the sample splits into three regimes:
+the crypto era, during which the mining channel was active; the pre-Merge
+portion of 2022; and the post-Merge period, in which the fundamental
+channel is no longer operative. If the observed tail dependence were driven
+by the fundamental channel, it should not persist after the Merge.
+
+\textbf{Overnight lead--lag.} Bitcoin trades continuously; the equities do
+not. The unified estimation dataset retains only bars concurrent with
+equity trading hours, so for this design we return to the raw 24/7 BTC
+series. For each equity trading day we compute a BTC ``overnight return''
+as the sum of BTC hourly returns strictly between the previous equity close
+bar and the current open bar. These windows have no temporal overlap with
+equity trading; they span a median of eight BTC-only hours on weeknights,
+and the full weekend before Mondays. Whether a bottom-5\% BTC overnight
+return predicts a tail event in the equity's opening hour is then a
+genuinely predictive question, and we test it by Fisher's exact test within
+each regime. The reverse direction --- an equity tail day preceding a BTC
+crash the following night --- is tested symmetrically. In this way we
+identify not only the existence of transmission but also its asymmetry.
+
+\textbf{Timing the tail-regime shift.} Finally, we date changes in the tail
+parameter itself. To this end $\nu$ is re-estimated on rolling one-year
+windows advanced monthly, with each fit warm-started from its predecessor,
+and the resulting path is subjected to a sup-$F$ break test in the spirit
+of \citet{Andrews1993}. Concretely, the largest two-sample $t$-statistic
+over all admissible split points in the middle 70\% of the path is compared
+against its permutation distribution. The rolling path consists of
+estimated quantities on overlapping windows. Hence we treat the permutation
+$p$-values as descriptive dating evidence rather than exact inference; the
+formal statements remain the pooled likelihood-ratio tests on fixed
+windows.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%  CHAPTER 4 — EMPIRICAL RESULTS AND DISCUSSION
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\chapter{Empirical Results and Discussion}
+\label{chap:results}
+
+%%-----------------------------------------------------------------------------
+\section{GAS-t Parameter Estimates}
+\label{sec:gas_results}
+
+\begin{table}[H]
+\centering
+\caption{GAS-$t$ model parameter estimates by asset and era. The intercept
+$\hat{\omega}$ is suppressed as a nuisance parameter. $^{*}$~denotes
+$\hat{\nu} < 2.5$: the near-boundary regime in which the conditional
+distribution approaches infinite variance.}
+\label{tab:gas_params}
+\begin{tabular}{@{}llrrrl@{}}
+\toprule
+\textbf{Asset} & \textbf{Era} & $\hat{\beta}$ & $\hat{\alpha}$ &
+$\hat{\nu}$ & \textbf{Obs.} \\
+\midrule
+BTC  & Crypto (2018--21) & 0.9925 & 0.1395 & $2.154^{*}$ & 16{,}042 \\
+BTC  & AI     (2022--25) & 0.9899 & 0.1025 & $2.266^{*}$ & 15{,}931 \\
+\midrule
+NVDA & Crypto (2018--21) & 0.9914 & 0.0926 & $2.352^{*}$ & 16{,}064 \\
+NVDA & AI     (2022--25) & 0.7210 & 0.4394 & $2.297^{*}$ & 15{,}821 \\
+\midrule
+AMD  & Crypto (2018--21) & 0.9878 & 0.1088 & $2.190^{*}$ & 16{,}067 \\
+AMD  & AI     (2022--25) & 0.5572 & 0.5335 & $2.133^{*}$ & 15{,}748 \\
+\midrule
+QQQ  & Crypto (2018--21) & 0.9937 & 0.0980 & 2.666 & 16{,}085 \\
+QQQ  & AI     (2022--25) & 0.9956 & 0.0705 & 2.572 & 15{,}800 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\noindent Table~\ref{tab:gas_params} collects the estimates for all eight
+asset-era cells,\footnote{For each equity the two era counts sum to 33 fewer
+observations than the raw totals of Table~\ref{tab:sample_coverage}
+(e.g.\ NVDA: $16{,}064 + 15{,}821 = 31{,}885$ against $31{,}918$). The
+decomposition is exact: one observation is lost to return differencing at the
+start of the sample, and the era windows, which close at midnight of their end
+dates, exclude the sixteen intraday bars of 31~December~2021 and
+31~December~2025. Estimation is per cell, so the excluded bars do not affect
+comparability.} The column of interest is $\hat{\nu}$. The lower this
+parameter sits, the heavier the conditional tails, and every value flagged with
+an asterisk lies uncomfortably close to $\nu = 2$, which is the point at
+which the conditional variance stops existing altogether. Hence these
+return processes operate in a region where a variance-based risk framework
+is close to the limit of its applicability.
+
+Consider the cryptocurrency era first. BTC and NVDA both display near-unit
+persistence ($\hat{\beta} \approx 0.99$); volatility shocks die out slowly,
+and calm stretches and turbulent stretches cluster. The
+degrees-of-freedom estimates of the two assets differ by 0.198, with 2.154
+for BTC and 2.352 for NVDA. This gap points in the direction one would
+predict for a listed equity set against the most speculative asset class
+then in existence. AMD, at $\hat{\nu} = 2.190$, sits closer to Bitcoin than
+to its own industry peer; we take up the interpretation of this placement
+in Section~\ref{sec:taxonomy}. QQQ, at 2.666, stays well clear of the
+boundary zone.
+
+The AI-era rows look quite different. Between eras, BTC's $\hat{\nu}$
+moves up from 2.154 to 2.266 while NVDA's comes down from 2.352 to 2.297;
+convergence thus operates from both ends, and what was a gap of 0.198 is
+now one of 0.031. We defer to the likelihood-ratio tests of the next
+section the question of whether this residual gap means anything. Even at
+the level of point estimates, however, the model is telling us that an
+extreme hour in NVDA and an extreme hour in Bitcoin now come from the same
+class of distribution, or at least from classes it cannot tell apart.
+
+The remaining parameters describe how the dynamics changed. In NVDA's
+case, the score sensitivity $\hat{\alpha}$ rises from 0.093 to 0.439, a
+near-fivefold increase, and at the same time the persistence $\hat{\beta}$
+falls from 0.991 to 0.721. Gone are the long, slowly decaying volatility
+clusters of the earlier era; instead, volatility jumps abruptly and the
+jumps fade fast. We read this as the signature of a price process driven
+by discrete news --- an earnings surprise, a rating change, a macro
+inflection --- with each item absorbed in one sharp move.
+
+AMD tells a similar story from a different starting point. Its
+$\hat{\nu}$ was already low and falls a little further in the AI era, from
+2.190 to 2.133, while its $\hat{\alpha}$ jumps from 0.109 to 0.534. We
+would describe this as an already speculative profile deepening, not as a
+structural transition. The index moves too --- QQQ's $\hat{\nu}$ goes from
+2.666 to 2.572 --- but it stays clear of the 2.5 threshold in both eras.
+Some market-wide increase in tail risk is therefore present, and it is
+modest. The large moves belong to NVDA and AMD, the two assets most
+directly exposed to the AI speculation narrative, which argues against
+reading the effect as a sector-wide shift diluted across the Nasdaq-100.
+
+One robustness step belongs here, because the estimates above fix the
+conditional mean at zero. We re-ran the full GAS-$t(\mu)$ specification of
+Section~\ref{sec:gas_student_t} on a substantially expanded multi-start
+grid --- 240 Nelder--Mead starts per cell, verified stable across repeated
+runs --- and the fingerprint hardly moves. In six of the eight cells
+$\hat\nu$ reproduces to within 0.015. The two exceptions both lie in the
+crypto era: AMD shifts from 2.190 to 2.101, deeper still into Bitcoin's
+neighbourhood, and QQQ moves from 2.666 to 2.616. The fitted means
+themselves are economically negligible, an hourly drift of 0.005--0.021\%,
+and a re-estimation on standardised returns confirms that $\hat\nu$ does
+not depend on scale. From this point forward, every piece of inference ---
+standard errors, likelihood-ratio tests, the taxonomy of
+Section~\ref{sec:taxonomy} --- is based on the re-estimated five-parameter
+fits.
+
+%%-----------------------------------------------------------------------------
+\section{Uncertainty Quantification and Tail-Class Testing}
+\label{sec:inference}
+
+In Table~\ref{tab:nu_ci} we report 95\% Wald confidence intervals for
+$\hat\nu$ across all eight asset-era cells. The intervals are derived from
+the numerical Hessian of the negative log-likelihood at the MLE
+(Section~\ref{sec:gas_student_t}).
+
+\begin{table}[H]
+\centering
+\caption{Re-estimated GAS-$t(\mu)$ tail parameters with standard errors and 95\%
+Wald confidence intervals (five-parameter specification, 240-start grid).
+$^{*}$ denotes $\hat\nu < 2.5$: the near-infinite-variance regime. Wald
+intervals are conservative near the $\nu = 2$ lower boundary.}
+\label{tab:nu_ci}
+\begin{tabular}{@{}llrrr@{}}
+\toprule
+\textbf{Asset} & \textbf{Era} & $\hat{\nu}$ &
+$\widehat{\mathrm{SE}}(\hat{\nu})$ & \textbf{95\% CI} \\
+\midrule
+BTC  & Crypto (2018--21) & $2.147^{*}$ & 0.037 & $[2.074,\;2.219]$ \\
+BTC  & AI\phantom{xxx}(2022--25)     & $2.264^{*}$ & 0.047 & $[2.173,\;2.356]$ \\
+\midrule
+NVDA & Crypto (2018--21) & $2.345^{*}$ & 0.056 & $[2.235,\;2.456]$ \\
+NVDA & AI\phantom{xxx}(2022--25)     & $2.299^{*}$ & 0.054 & $[2.193,\;2.404]$ \\
+\midrule
+AMD  & Crypto (2018--21) & $2.101^{*}$ & 0.044 & $[2.015,\;2.186]$ \\
+AMD  & AI\phantom{xxx}(2022--25)     & $2.135^{*}$ & 0.048 & $[2.042,\;2.228]$ \\
+\midrule
+QQQ  & Crypto (2018--21) & 2.616 & 0.068 & $[2.482,\;2.749]$ \\
+QQQ  & AI\phantom{xxx}(2022--25)     & 2.558 & 0.067 & $[2.426,\;2.689]$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Two pieces of information are added by the intervals that the point
+estimates alone cannot provide. First, the estimation noise is small. The
+SE values run from 0.037 to 0.068 on estimates in the range 2.1--2.6, so
+the tail-parameter signal is not swamped by sampling variation. Second, in
+the AI era the interval for BTC ($[2.173, 2.356]$) and the interval for
+NVDA ($[2.193, 2.404]$) overlap almost entirely, whereas QQQ's interval
+($[2.426, 2.689]$) begins beyond where both of them end.
+
+Wald intervals rest on a quadratic approximation, and we do not fully
+trust that approximation this close to the $\nu = 2$ boundary. Each
+interval was therefore checked by profile likelihood
+(Section~\ref{sec:gas_student_t}). For the two AI-era cells on which
+everything turns, the profile construction gives $[2.177, 2.359]$ for BTC
+and $[2.197, 2.408]$ for NVDA. Both intervals sit within 0.005 of their
+Wald counterparts, and both carry a mild rightward asymmetry --- the upper
+arm roughly 10\% longer than the lower --- which is what proximity to the
+boundary predicts. Hence the two constructions agree where it matters.
+Where the boundary genuinely binds is in AMD's cells: there the profile
+lower bounds are censored at the numerical floor of 2.05 in both eras, a
+reminder of how deep in the heavy-tail regime that asset trades. The
+caveat attaches to AMD's intervals specifically, not to the inference at
+large. Formal likelihood-ratio tests corroborate the geometric picture.
+
+Consider first the restriction
+$H_0\!:\nu_{\mathrm{BTC}} = \nu_{\mathrm{NVDA}}$ in the AI era. The
+restricted nine-parameter model converges to a shared $\hat\nu = 2.280$,
+and the log-likelihood loss relative to the unconstrained fits is barely
+0.12. The LR statistic comes to $\Lambda = 0.23$, hence $p = 0.628$ against
+$\chi^2(1)$. On this evidence we cannot place BTC and NVDA in different
+tail classes in the AI era; a point-estimate gap of 0.034 sits comfortably
+inside sampling variation.
+
+However, a likelihood-ratio non-rejection is not by itself evidence of
+equivalence. The same test fails to reject for any two sufficiently
+similar assets, whether or not it has power to distinguish them. This is
+addressed by the equivalence test of Section~\ref{subsec:equivalence}.
+Profiling $\Delta\nu = \hat\nu_{\mathrm{BTC}} - \hat\nu_{\mathrm{NVDA}}$
+gives a 90\% confidence interval of $[-0.150, +0.080]$, and this interval
+lies entirely inside the ES-calibrated equivalence margin
+$(-0.156, +0.156)$. We conclude that the two assets are not merely
+statistically indistinguishable but equivalent within a margin
+corresponding to a 10\% difference in Expected Shortfall. Whether the
+criterion has power can be checked on the BTC--QQQ pair in the AI era. Its
+90\% CI of $[-0.428, -0.163]$ lies entirely outside the margin, and the
+pair is declared DIFFERENT; the BTC--NVDA verdict does not, therefore,
+reflect an underpowered criterion.
+
+Behind the margin sits a choice, namely the 10\% ES-change tolerance, and
+we do not want the verdict to hinge on that choice silently. We therefore
+recomputed the verdict at every tolerance from 5\% to 25\%. At 10\% and
+above, the BTC--NVDA interval stays inside the recalibrated margin.
+Tightening the tolerance to 7.5\% or 5\% (margins of $\pm 0.121$ and
+$\pm 0.084$) pushes the interval out, and the verdict becomes
+INDETERMINATE; nowhere in this range does it reverse to DIFFERENT.
+Moreover, the result is a close call even at the 10\% margin itself. The
+profile-likelihood CI clears the equivalence bound by 0.007 in $\nu$ units
+only ($-0.150$ against a margin of $-0.156$), which fits the INDETERMINATE
+readings that appear once the tolerance drops to 7.5\% and below.
+Accepting a 10\% change in Expected Shortfall as the threshold of economic
+relevance is thus what the EQUIVALENT label rests on. Readers who hold to
+a stricter threshold should read the result as INDETERMINATE, not as a
+reversal.
+
+Matters look quite different for the benchmark pair. Imposing
+$H_0\!:\nu_{\mathrm{BTC}} = \nu_{\mathrm{QQQ}}$ in the AI era costs the
+restricted model 6.7 log-likelihood points, so $\Lambda = 13.43$ and
+$p = 0.0002$. As a cross-check we ran both tests again under a
+GARCH(1,1)-$t$ benchmark, a model with entirely different volatility
+dynamics. There, too, BTC--QQQ is rejected outright ($p < 0.001$), while
+BTC--NVDA is not rejected --- though only marginally so ($p = 0.051$). We
+take the GARCH cross-check as consistent with the GAS-based equivalence,
+without treating it as an emphatic confirmation.
+
+In the \emph{crypto era} the same restriction is rejected: testing
+$H_0\!:\nu_{\mathrm{BTC}} = \nu_{\mathrm{NVDA}}$ there gives
+$\Lambda = 8.97$ and $p = 0.003$. What the equivalence test adds is
+consistent with that rejection but stops short of a clean verdict. The
+crypto-era 90\% CI for $\Delta\nu$ runs from $-0.309$ to $-0.090$. Its
+point estimate of $-0.199$ falls outside the ES-calibrated margin, but the
+interval itself reaches into the margin, and the verdict is therefore
+INDETERMINATE rather than DIFFERENT. We find that this fits the picture of
+Section~\ref{sec:taxonomy}, in which crypto-era NVDA occupies an
+intermediate, dose--response tail regime between the fully crypto-classed
+AMD and the index. It also says something about the shape of the
+convergence. A step change between two fixed classes would look different;
+what the data show is a gap that begins significant at $p = 0.003$ and
+outside the equivalence margin, and ends inside it. NVDA did not sit near
+Bitcoin all along. It moved towards Bitcoin, and gradually enough that
+even the stricter equivalence criterion cannot draw a sharp line at the
+crypto-era baseline.
+
+%%-----------------------------------------------------------------------------
+\section{The Complete Tail-Class Taxonomy}
+\label{sec:taxonomy}
+
+So far Bitcoin has been tested against each equity in turn, which leaves
+the structure of the market as a whole implicit. In
+Table~\ref{tab:taxonomy} we therefore complete the matrix and report the
+test for every pair of assets in both eras.
+
+\begin{table}[H]
+\centering
+\caption{Pairwise tail-class tests for every asset pair and era
+(GAS-$t(\mu)$). The likelihood-ratio test of $H_0\!:\nu_A = \nu_B$ against
+$\chi^2(1)$ occupies columns 3--6, with bold $p$-values marking the pairs
+not rejected at the 5\% level. The final column carries the equivalence
+verdict of Section~\ref{subsec:equivalence}. Only the position of the 90\%
+profile confidence interval for $\Delta\nu$ relative to the ES-calibrated
+margin $(-0.156, +0.156)$ decides this verdict: an interval entirely
+inside the margin reads EQUIVALENT, one entirely outside reads DIFFERENT,
+and anything else reads INDETERMINATE.}
+\label{tab:taxonomy}
+\begin{tabular}{@{}llrrrrl@{}}
+\toprule
+\textbf{Pair} & \textbf{Era} & $\hat\nu_A$ & $\hat\nu_B$ & $\Lambda$ & $p$ & \textbf{Verdict} \\
+\midrule
+BTC--NVDA & Crypto & 2.147 & 2.345 &  8.97 & 0.003 & INDETERMINATE \\
+BTC--NVDA & AI     & 2.264 & 2.299 &  0.23 & \textbf{0.628} & EQUIVALENT \\
+\midrule
+BTC--AMD  & Crypto & 2.147 & 2.101 &  0.64 & \textbf{0.424} & EQUIVALENT \\
+BTC--AMD  & AI     & 2.264 & 2.135 &  3.76 & \textbf{0.053} & INDETERMINATE \\
+\midrule
+BTC--QQQ  & Crypto & 2.147 & 2.616 & 39.85 & $<$0.001 & DIFFERENT \\
+BTC--QQQ  & AI     & 2.264 & 2.558 & 13.43 & $<$0.001 & DIFFERENT \\
+\midrule
+NVDA--AMD & Crypto & 2.345 & 2.101 & 11.92 & 0.001 & INDETERMINATE \\
+NVDA--AMD & AI     & 2.299 & 2.135 &  5.23 & 0.022 & INDETERMINATE \\
+\midrule
+NVDA--QQQ & Crypto & 2.345 & 2.616 &  9.48 & 0.002 & INDETERMINATE \\
+NVDA--QQQ & AI     & 2.299 & 2.558 &  9.26 & 0.002 & INDETERMINATE \\
+\midrule
+AMD--QQQ  & Crypto & 2.101 & 2.616 & 42.70 & $<$0.001 & DIFFERENT \\
+AMD--QQQ  & AI     & 2.135 & 2.558 & 27.62 & $<$0.001 & DIFFERENT \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+What emerges is a fairly clean partition. One link exists in the crypto
+era, BTC$\sim$AMD, and two exist in the AI era, BTC$\sim$NVDA alongside
+BTC$\sim$AMD; no other pair survives in either era. QQQ in particular is
+rejected against every counterparty.
+
+The two test columns should be read as answers to different questions,
+with the Verdict column the stricter of the two. NVDA--AMD and NVDA--QQQ
+show why. In both eras the LR test rejects both pairs ($p \leq 0.022$);
+the verdict nevertheless comes out INDETERMINATE, since the confidence
+intervals exclude zero yet straddle the margin boundary. That the
+parameters differ is demonstrable. What the data cannot certify is a
+difference larger than a 10\% change in Expected Shortfall, and for this
+reason an INDETERMINATE verdict never reopens an LR rejection. In
+Figure~\ref{fig:equivalence_ci} we plot, for each pair, the 90\% profile
+confidence interval for $\Delta\nu$ against the ES-calibrated margin; this
+is the geometry from which every entry in the Verdict column follows.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth]{figures/equivalence_ci_all12.png}
+\caption{Equivalence tests for all twelve pairs of Table~\ref{tab:taxonomy}:
+90\% profile-likelihood confidence intervals for $\Delta\nu = \nu_A - \nu_B$
+against the ES-calibrated equivalence margin $\pm 0.156$ (shaded band),
+which corresponds to a 10\% difference in 5\% Expected Shortfall; the
+decision rule is stated in the caption of Table~\ref{tab:taxonomy}. The two
+positive equivalence findings
+--- BTC--NVDA in the AI era and BTC--AMD in the crypto era --- are visible as
+the only intervals contained in the band; BTC--QQQ and AMD--QQQ lie entirely
+outside it in both eras.}
+\label{fig:equivalence_ci}
+\end{figure}
+
+The entry that surprises most is perhaps AMD, which appears to have been in
+Bitcoin's tail class throughout the sample. At first sight this looks
+anomalous. It is, however, consistent with the direct mining exposure to
+crypto sentiment that ran through AMD's GPU order book for four years.
+Moreover, the finding rests on a positive equivalence result and not on a
+mere non-rejection; for BTC--AMD in the crypto era the 90\% CI is
+$[-0.047, +0.136]$, which lies entirely inside the margin. NVDA's
+crypto-era position is harder to place. In that era NVDA belonged to
+neither class: it was significantly lighter-tailed than BTC and AMD
+($p = 0.003$, $p = 0.001$) and at the same time significantly
+heavier-tailed than the index ($p = 0.002$). This intermediate regime
+lines up with NVDA's partial crypto exposure. Indeed, there is a
+dose--response pattern here, with AMD (higher relative mining exposure)
+fully in the class and NVDA halfway. The AI era then completes NVDA's
+crossing while leaving the index behind; NVDA--QQQ remains firmly rejected
+($p = 0.002$), so the convergence is specific to the AI flagship. One
+caution accompanies the table. These tests are run on the raw hourly grid,
+and whether the BTC--NVDA equivalence is carried by the innovation process
+or by the intraday structure of the trading day is a question answered in
+Section~\ref{sec:deseason_results}. The equivalence criterion was likewise
+evaluated on the raw grid only. Since the deseasonalised fits of
+Section~\ref{sec:deseason_results} reject
+$\nu_{\mathrm{BTC}} = \nu_{\mathrm{NVDA}}$ outright ($p = 0.0001$), with a
+parameter gap several times the raw-grid margin, the EQUIVALENT verdict
+should not be extended to the innovation process.
+
+We also split the AI era at NVDA's endogenously dated tail break (April
+2023; Section~\ref{sec:break_results}; Figure~\ref{fig:allegiance}), in
+order to check whether the equivalence is a residue of the 2022 rate-shock
+drawdown. It is not: BTC--NVDA holds in the early window
+($\Lambda = 0.52$, $p = 0.470$) and in the pure AI-boom window
+($\Lambda = 1.07$, $p = 0.300$) separately. The same split reveals a late
+development that seems worth reporting. In the post-break window QQQ's own
+tail parameter falls to 2.35 and becomes statistically indistinguishable
+from Bitcoin's ($p = 0.642$), which is consistent with the index itself
+becoming increasingly concentrated in AI names. One qualification: the
+sub-era split was chosen only after we had inspected the break test. The
+within-era results therefore carry the descriptive status noted in
+Section~\ref{sec:dependence_method}, and the formal statements remain the
+era-level tests above. In the other direction, a caveat applies to the number
+of hypotheses in Table~\ref{tab:taxonomy}. With twelve tests, a
+Bonferroni-style adjustment (threshold $0.05/12 \approx 0.0042$) leaves
+eight of the nine rejections intact, all at $p \leq 0.003$. Only the
+NVDA--AMD rejection in the AI era ($p = 0.022$) falls short, and the
+verdict for that pair under the equivalence criterion is already
+INDETERMINATE rather than DIFFERENT, so no classification in
+Table~\ref{tab:taxonomy} changes. Note also that the twelve tests are not
+independent --- the six pairs within each era are built from the same four
+fitted marginals --- and the Bonferroni correction is therefore
+conservative here.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth]{figures/nvda_allegiance.png}
+\caption{NVDA's tail-class allegiance over time: the difference
+$|\hat\nu_{\mathrm{NVDA}} - \hat\nu_{\mathrm{BTC}}| -
+|\hat\nu_{\mathrm{NVDA}} - \hat\nu_{\mathrm{QQQ}}|$ computed on rolling
+one-year windows (three-window moving average). Values below zero mean NVDA's
+tail parameter is closer to Bitcoin's than to the index's. The dashed line
+marks the era boundary; the dotted line NVDA's endogenous tail break
+(April 2023).}
+\label{fig:allegiance}
+\end{figure}
+
+%%-----------------------------------------------------------------------------
+\section{Model Diagnostics}
+\label{sec:diagnostics}
+
+\textbf{PIT diagnostics.} Under a correctly specified model the
+standardised residuals $z_t = (y_t-\hat\mu)/\hat\sigma_t$ follow
+$t(\hat\nu)$, and the PIT values $\hat u_t = F(z_t;\hat\nu)$ are i.i.d.\
+Uniform$(0,1)$. For all eight cells the Kolmogorov--Smirnov test rejects
+uniformity at $p < 0.001$. In which direction the misspecification runs
+can be read off the PIT histograms (Figure~\ref{fig:pit}). Every panel
+shows, instead of the flat histogram expected under the null, a bell-shaped
+distribution concentrated around $\hat u_t \approx 0.5$. This is the
+signature of a model whose assumed distribution assigns more probability to
+the tails than the data actually exhibit. This is unsurprising once one
+recalls where the estimates sit: at $\hat\nu \approx 2.1$--$2.3$, near the
+infinite-variance boundary, the fitted density assigns catastrophic losses
+a probability higher than anything a seven-year hourly sample records.
+
+\textbf{VaR backtests.} The Kupiec proportion-of-failures test at the 5\%
+level puts numbers on this assessment. Correct coverage would put 5\% of
+returns below the VaR; the empirical rates fall far short of that
+everywhere. In the AI era, 0.58\% of BTC returns lie below the GAS-$t$
+5\% VaR, 0.47\% of NVDA returns, and 0.94\% of QQQ returns, so the model
+over-estimates downside risk by a factor of roughly 5--10. Correct
+unconditional coverage is rejected by the Kupiec statistic in every cell
+($p < 0.001$). The Christoffersen conditional-coverage test rejects for
+BTC Crypto, for NVDA Crypto, and for QQQ in both eras; violations cluster
+in those cells, though the independence component alone does not drive the
+failure.
+
+\textbf{Interpretation.} Two conclusions should be kept apart here. The
+first is negative: nobody should use the fitted GAS-$t$ as a direct risk
+forecaster. When $\nu$ sits this close to its boundary, every extreme
+observation makes the score mechanism inflate $\hat\sigma_t$, and the VaR
+that results is one that hardly any later return manages to violate. The
+second conclusion is that the thesis does not rest on that forecast. It
+rests on the \emph{ordering} of $\hat\nu$ across assets and on how that
+ordering changed between eras, and the ordering survives a
+mis-calibration that is structural and hits all eight cells alike.
+Several observations support this reading. In the QQ plots of
+Figure~\ref{fig:qqfit} the deviation takes the same shape in every panel,
+which points to a feature of the model rather than a quirk of any one
+sample; reproducibility across the 240-start estimation grid rules out a
+numerical accident. A sharper worry remains, namely that the
+misspecification itself biases $\hat\nu$. Here the GARCH(1,1)-$t$
+cross-check of Section~\ref{sec:inference} is the relevant answer: had the
+GAS dynamics manufactured the bias, replacing those dynamics should have
+removed it, and the pattern did not change. Hence we trust the fingerprint
+while distrusting the direct forecast, and in the next section we build a
+usable forecast from the same volatility filter.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth]{figures/QQfit_GASt_mu.png}
+\caption{For each of the eight asset-era cells, standardised GAS-$t(\mu)$
+residuals $z_t = (y_t-\hat\mu)/\hat\sigma_t$ are plotted against the
+theoretical quantiles of $t(\hat\nu)$. Panels shaded red fail the
+Kolmogorov--Smirnov test of the fitted distribution at $p < 0.001$, which
+is the case for all eight.}
+\label{fig:qqfit}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth]{figures/PIT_GASt_mu.png}
+\caption{Histograms of the probability integral transform (PIT), one per
+asset-era cell. A correctly specified model would produce a flat histogram
+(Uniform$[0,1]$); what appears instead, in every cell, is a bell shape
+concentrated around $\hat u_t \approx 0.5$ --- the signature of a GAS-$t$
+model that puts more probability in the tails than the empirical data
+carry.}
+\label{fig:pit}
+\end{figure}
+
+%%-----------------------------------------------------------------------------
+\section{From Fingerprint to Risk Model: EVT and Filtered Historical Simulation}
+\label{sec:fhs_results}
+
+Two repairs are considered, and they turn out to succeed to different
+degrees. The first repair replaces the $t$ quantile with a Generalized
+Pareto tail on the standardised residuals
+(Section~\ref{sec:backtesting_method}). This moves the violation rates
+from around 1\% to between 4.3\% and 4.9\%, and it brings three of the
+eight cells through the Kupiec test; the improvement is substantial but
+still falls short. The second repair lets the data supply the quantile
+entirely, via filtered historical simulation on a rolling window of
+1{,}000 standardised residuals, and this closes the gap. Evaluated
+strictly walk-forward on the final 30\% of every era, the empirical hit
+rates land between 5.0\% and 5.4\%, and \emph{all eight cells pass} the
+Kupiec test ($p = 0.27$--$0.91$). We then run a McNeil--Frey bootstrap on
+the exceedance residuals, implemented with a centred resampling scheme
+because the naive uncentred version cannot reject by construction. The
+bootstrap finds the accompanying Expected Shortfall forecasts consistent
+with correct calibration in all eight cells (one-sided $p \geq 0.39$). We
+should be plain about the weakness that remains. Violations cluster in
+time; in seven of eight cells the Christoffersen independence test fails.
+The serial dependence of extreme hours is evidently more than a
+GARCH(1,1) filter can fully absorb, empirical tail or not. A natural
+extension would add richer dynamics, for instance leverage terms or
+longer-memory volatility, but we do not pursue this here. The progression across all eight asset-era cells is
+summarised in Figure~\ref{fig:var_progression}.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth]{figures/var_backtest_progression.png}
+\caption{Empirical 5\% VaR violation rates by asset-era cell, one bar per
+construction; hatching marks a cell in which the Kupiec test rejects
+correct coverage. Everywhere the parametric GAS-$t$ quantile violates at
+around 1\%, which is the mis-calibration diagnosed in
+Section~\ref{sec:diagnostics}. Adding the GPD tail lifts the rates to
+4.3--4.9\%, enough for three cells to pass; with rolling filtered
+historical simulation the rates land at 5.0--5.4\% and every one of the
+eight cells passes.}
+\label{fig:var_progression}
+\end{figure}
+
+Now that a validated ES forecast is in hand, the tail-class result can be
+expressed in the units used by risk managers. Over the walk-forward test
+windows, Bitcoin's average 5\% Expected Shortfall was 1.93 times NVDA's in
+the crypto era. In the AI era the ratio is 0.96, which is statistically
+indistinguishable from parity; in expected crash magnitude the two assets
+have become interchangeable. Against QQQ the same ratio stays at 2.21, so
+the equalisation is again specific to NVDA. Admittedly, part of this
+convergence simply reflects volatility levels. We therefore recomputed ES
+on standardised residuals, which strips the $\sigma$ level and isolates
+tail shape; 76\% of the convergence is retained. Hence roughly three
+quarters of the effect is distributional and not a volatility artefact.
+
+There is also a simpler version of the result, one that requires no model
+at all. It is computed from raw returns rather than through a volatility
+filter, so it should be read as a companion figure to the conditional FHS
+ratios above and not as the same quantity. Averaging the worst 5\% of raw
+hourly returns gives the following. In the crypto era a tail hour cost
+2.66\% in Bitcoin against 1.60\% in NVDA; on a million euros this is
+roughly EUR~26{,}600 against EUR~16{,}000. In the AI era the same
+calculation gives 1.7207\% for Bitcoin and 1.7216\% for NVDA: identical to
+within a tenth of a basis point, or about EUR~17{,}200 per million in
+either asset, against EUR~7{,}700 in the index. A risk officer who sets
+aside reserves for a bad hour in NVDA and a bad hour in Bitcoin is thus
+provisioning for losses of essentially the same size, and for more than
+twice what the index requires (Figure~\ref{fig:es_bridge}).
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.9\textwidth]{figures/es_bridge.png}
+\caption{Average loss in a 5\%-tail hour per EUR~1m position, era by era,
+computed model-free from raw hourly returns. Across eras Bitcoin's
+tail-hour cost fell while NVDA's rose; in the AI era the two are identical
+to within a tenth of a basis point, and the index requires less than half
+of either.}
+\label{fig:es_bridge}
+\end{figure}
+
+%%-----------------------------------------------------------------------------
+\section{Tail Coincidence and Co-Crash Dynamics}
+\label{sec:tail_coincidence}
+
+Up to this point every result describes each asset alone, that is, how bad
+its own worst hours are. For a portfolio a different question matters,
+namely whether the worst hours \emph{coincide}. In our data the two
+questions receive opposite answers, as this section and the next show.
+Note that the raw co-crash counts, if read on their own, invite the two
+questions to be conflated.
+
+\textbf{Method.} A tail event for asset $i$ is defined as a return below
+the 5th percentile of its own within-era distribution; each era is thereby
+judged against its own volatility level and not against the pooled sample.
+The conditional co-crash rate is then
+$P(\text{equity tail} \mid \text{BTC tail})$, the fraction of BTC-tail
+hours in which the equity also recorded a tail event. The relevant
+independence benchmark is the equity's own tail rate, which is 5\% by
+construction, and not the $0.25\%$ joint probability. If the two series
+were independent, conditioning on a BTC crash would leave the equity's
+marginal rate exactly where it was.
+
+\begin{table}[H]
+\centering
+\caption{Conditional tail-coincidence rates: $P(\text{equity tail} \mid
+\text{BTC tail})$, by era. Independence baseline: each equity's own within-era
+tail rate (5\% by construction). All estimates are far above the independence
+null; the AI era roughly doubles the crypto-era rates.}
+\label{tab:tail_coincidence}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+\textbf{Era} & \textbf{BTC tails} &
+$P(\text{NVDA} \mid \text{BTC})$ & $P(\text{AMD} \mid \text{BTC})$ &
+$P(\text{QQQ} \mid \text{BTC})$ \\
+\midrule
+Crypto (2018--21) & 801 & 12.36\% & 10.49\% & 14.86\% \\
+AI\phantom{xxx}(2022--25)     & 784     & 25.64\% & 22.45\% & 31.76\% \\
+\midrule
+Ratio (AI / Crypto) & --- & 2.07$\times$ & 2.14$\times$ & 2.14$\times$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Even in the crypto era the co-crash record sits well away from
+independence. Conditional rates of 10.49--14.86\% against a 5\% baseline
+mean that an equity loss in the same hour as a Bitcoin tail event occurred
+at roughly two to three times the independent rate; common macro exposure
+is the most plausible channel, since risk-off episodes and liquidity
+shocks strike both markets together. After 2022 the rates roughly double.
+Conditional on a BTC extreme-tail hour in the AI era, the probability that
+the index records its own 5th-percentile loss on the same hourly bar is
+about one in three; for NVDA and for AMD it is near one in four. That QQQ
+posts the highest conditional rate of the three, in both eras and slightly
+above the two single names, may look odd next to the marginal results of
+Sections~\ref{sec:gas_results}--\ref{sec:inference}, but there is no
+contradiction. What co-crash frequency measures is joint tail dependence,
+which common macro derisking largely drives; what the fingerprint
+characterises is each asset's marginal distribution. An asset can
+therefore carry the heavier unconditional tails --- as NVDA and AMD do ---
+while the timing of its extremes couples less tightly to BTC's.
+
+Taken at face value, the doubling of the co-crash rates would suggest that
+the marginal convergence is accompanied by growing joint-tail integration.
+However, the natural experiment described in
+Section~\ref{sec:dependence_method} shows that this reading is wrong.
+
+\subsection{The Merge experiment: dependence was transient}
+\label{sec:merge_results}
+
+Splitting the sample at the Ethereum Merge (15 September 2022) gives the
+three mining-channel regimes of Section~\ref{sec:dependence_method}, and
+the split is informative. Had the dependence shifted to a new level, the
+Clayton lower-tail-dependence coefficient for the BTC--NVDA pair would
+trace a step; what it traces is a spike. From $\lambda_L = 0.03$ in the
+crypto era it jumps to $0.56$ in the pre-Merge months of 2022 and falls
+back to $0.13$ once the Merge is past. We obtain the same picture from the
+co-exceedance logits. Controlling for market-wide tail days per
+\citet{BaeKarolyiStulz2003}, the Bitcoin-specific coefficient on NVDA tail
+days is insignificant in the crypto era, turns large in 2022, and is
+insignificant once more post-Merge; a pooled interaction test, moreover,
+finds no channel emergence after the Merge ($p = 0.61$).
+
+The rolling one-year path (Figure~\ref{fig:lambda_merge}) adds a wrinkle
+that no single post-break mean could show. In the period after NVDA's
+April 2023 tail break the coefficient first collapses --- through mid-2024
+it averages $0.04$, below even the mining-era baseline of $0.10$ --- and
+then it turns. From July 2024 onward the average is $0.20$, and the final
+full-year window reaches $0.28$; BTC--QQQ follows the same shape and ends
+near $0.43$. Nothing in this rebound disturbs the natural-experiment
+reading, which is that the mining channel died in September 2022 and
+nothing happened. It does, however, warn us against declaring the
+reversion complete. We note that the overnight lead--lag channel
+strengthens in the same late window (odds ratio 8.3;
+Section~\ref{sec:overnight_results}), so a migration still deepening is a
+reasonable reading, as opposed to a one-time 2022 adjustment that fully
+unwound. Admittedly, this is an observation drawn from heavily overlapping
+annual windows and not a formal test.
+
+At one stroke this disposes of two competing explanations for BTC--NVDA
+tail integration. Consider the fundamental channel first: during the years
+in which miners genuinely bought GPUs there is no Bitcoin-specific
+co-crash channel to be found, and when that channel was switched off, on a
+known date, nothing registered. The market-linkage story fares no better,
+since the dependence that did appear belongs to the 2022 rate shock and
+faded away as the AI era matured. What is left standing after both
+objections is the marginal result of Section~\ref{sec:taxonomy}: a crash
+\emph{distribution} for NVDA that converged to Bitcoin's and stayed
+converged, alongside daily-horizon crashes that progressively decoupled
+from Bitcoin's. In distribution NVDA's crashes have come to resemble
+Bitcoin's; in timing they have not.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth]{figures/rolling_lambdaL_merge.png}
+\caption{Clayton lower tail dependence $\lambda_L$ between Bitcoin and
+NVDA/QQQ on rolling one-year windows of daily returns, advanced monthly.
+The vertical lines mark three events: the Ethereum Merge, which ended GPU
+mining, the ChatGPT launch, and NVDA's endogenous tail break. With the
+2022 macro shock the dependence spikes; it then decays back toward
+baseline before climbing again in the final full-year windows, and through
+all of this the marginal tail-class equivalence of
+Section~\ref{sec:taxonomy} persists. Across the Merge itself the co-crash
+dependence does not move, which rules out a fundamental mining channel.}
+\label{fig:lambda_merge}
+\end{figure}
+
+%%-----------------------------------------------------------------------------
+\section{The Direction of Transmission: Overnight Lead--Lag}
+\label{sec:overnight_results}
+
+One dependence channel does persist, namely the channel with a temporal
+ordering. Bitcoin trades through the hours in which the equity market is
+closed. Its overnight return is therefore a genuine forecast variable for
+the equity open: it is observable before the opening auction, and in the
+construction of Section~\ref{sec:dependence_method} there are strictly no
+overlapping trading hours.
+
+In the crypto era, a bottom-5\% BTC overnight return raises the probability
+of a bottom-5\% NVDA opening hour from the 5\% baseline to 16\% (odds ratio
+4.1, $p = 0.002$). In the post-break AI-boom window the same conditioning
+raises it to 26\% (odds ratio 8.3, $p < 0.001$). For QQQ the corresponding
+odds ratios are 2.8 and 10.0 (Figure~\ref{fig:overnight_or}). Note that
+this transmission, unlike the daily co-crash dependence, does not decay
+after 2022. Moreover, its asymmetry reverses between eras. In the crypto
+era the strongest directional link ran from the equity market to Bitcoin's
+following night; in the AI era Bitcoin's overnight leads the equity open.
+A natural reading is the following: a common speculative risk factor now
+moves continuously, and Bitcoin --- the only asset in the class that trades
+without interruption --- registers this factor around the clock, so that
+the factor is priced into AI equities each morning at the open. Bitcoin
+need not cause the equity crashes for such a channel to operate.
+
+We should state explicitly the confound that this design cannot exclude.
+Through most of the hours in which Bitcoin's overnight return forms, U.S.\
+equity-index futures are trading as well. Suppose macro news breaks
+overnight: Bitcoin and Nasdaq-100 futures fall together, NVDA's open
+reprices the shared shock, and Bitcoin has merely marked the news without
+transmitting anything. No control for overnight index-futures returns
+enters the odds ratios above, so, taken on their own, they measure
+predictive content and not a crypto-specific channel. Against a purely
+confounded reading there is one observation to weigh. Were shared macro
+exposure the whole story, the daily co-crash dependence of
+Section~\ref{sec:merge_results} and the overnight effect should move in
+the same direction across regimes; in fact the former decayed toward its
+pre-2022 baseline while the latter strengthened into the pure AI-boom
+window. We find the divergence suggestive, though not conclusive. A more
+rigorous design would condition the equity open jointly on the Bitcoin
+overnight return and the contemporaneous index-futures return, and we do
+not carry that out here.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.9\textwidth]{figures/overnight_OR.png}
+\caption{Fisher's-exact-test odds ratios for the overnight design: how
+much a bottom-5\% Bitcoin return over the preceding market-closure window
+(hours that strictly do not overlap equity trading) raises the probability
+of a bottom-5\% opening hour. Stars denote one-sided significance
+($^{***}p<0.01$, $^{**}p<0.05$). The 2022 shock is where the transmission
+peaks; unlike the co-crash dependence of Figure~\ref{fig:lambda_merge},
+however, it stays elevated through the pure AI-boom period.}
+\label{fig:overnight_or}
+\end{figure}
+
+%%-----------------------------------------------------------------------------
+\section{How Far Does the Equivalence Reach? A Nonparametric Cross-Examination}
+\label{sec:hill_results}
+
+So far, every equivalence result rests on a single parametric family. How
+far the $t(\hat\nu)$ description extends into the extreme tail is the
+question posed by the Hill calibration exercise of
+Section~\ref{sec:hill_method}. The answer indicates fairly precisely where
+the central claim of the thesis ends.
+
+Consider Bitcoin in the AI era first. The observed Hill index of the
+standardised residuals (2.21) falls inside the simulated $t(\hat\nu)$ band
+$[2.10, 2.53]$; Bitcoin's extreme tail is exactly as heavy as its fitted
+$\nu$ implies. In the crypto era the extreme tail was \emph{heavier} than
+Bitcoin's own model ($2.0$ against a band starting at $2.12$), so Bitcoin's
+extremes have, if anything, moderated. The equities sit on the other side.
+NVDA's observed Hill index (2.82 in the AI era, against a band ending at
+2.56) exceeds its fitted band in both eras; so does QQQ's, and so does
+AMD's in the AI era. Hence the extreme tails of the equities decay
+\emph{faster} than their fitted $t(\hat\nu)$ would imply. The mechanism can
+be seen in the fitted dynamics of Table~\ref{tab:gas_params}. With score
+sensitivities around 0.5, the equity volatility filters react violently to
+shocks; much of the extreme action is absorbed into $\hat\sigma_t$, and the
+innovation tails that remain have a deepest region thinner than the $t$
+family forces the full-density fit to report.
+
+The claim must therefore be stated with its correct scope
+(Figure~\ref{fig:hill_cal}). BTC and NVDA share a conditional tail class,
+that is, the same fitted density shape, statistically indistinguishable
+$\nu$, and equivalent validated Expected Shortfall. In the asymptotic
+extreme --- the deepest fraction of the tail --- Bitcoin remains the
+heavier asset, by a nonparametric margin that the era change did not
+close. What the convergence describes is the risk profile an investor
+actually experiences at conventional risk levels. To the mathematical
+limit of the tail it does not extend.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.9\textwidth]{figures/hill_calibration.png}
+\caption{Hill calibration: the observed Hill tail index of the standardised
+residuals (dots) against the 95\% band obtained by simulating from each cell's
+fitted $t(\hat\nu)$ at the same sample size and threshold (grey bars). Bitcoin
+in the AI era is the one asset whose extreme tail is exactly as heavy as its
+fitted model claims; the equities' extreme tails decay faster than theirs in
+the AI era --- the boundary of the tail-class equivalence. One crypto-era
+exception qualifies the wider picture: AMD's crypto-era Hill index also falls
+inside its consistency band, so the equities do not uniformly sit outside
+their bands once the crypto era is included.}
+\label{fig:hill_cal}
+\end{figure}
+
+%%-----------------------------------------------------------------------------
+\section{The Decisive Decomposition: Removing the Intraday Cycle}
+\label{sec:deseason_results}
+
+One final alternative explanation faces the tail-class comparisons of
+Section~\ref{sec:taxonomy}. Unmodelled hour-of-day variance inflates the
+fitted tail parameters, and it does so asymmetrically across these assets
+(Section~\ref{sec:hill_method}). Perhaps, then, the equivalence reflects
+the intraday risk \emph{architecture} of the equities rather than their
+innovation \emph{process}. To check this, we standardise each return by
+its per-year, per-hour-of-day standard deviation and repeat the entire
+estimation.
+
+The answer changes the picture considerably
+(Figure~\ref{fig:deseason_shift}, Table~\ref{tab:deseason_nu}). On the
+deseasonalised series Bitcoin stands alone. Its tail parameter (3.53 in
+the AI era) remains far below NVDA's (4.23); the equivalence is rejected in
+both eras ($p = 0.0001$ in the AI era); only AMD comes close ($p = 0.048$;
+Table~\ref{tab:deseason_lr}). Hence the raw-grid equivalence of
+Section~\ref{sec:taxonomy} is carried by the diurnal architecture. NVDA's
+Bitcoin-grade hourly tails are concentrated in the discontinuities of its
+trading day. Note that this is not in tension with the 76\% retained when
+Expected Shortfall is recomputed on GAS-standardised residuals
+(Section~\ref{sec:fhs_results}). The GAS filter tracks persistent
+volatility but does not absorb the deterministic intraday periodicity;
+GAS-standardised residuals therefore still contain the diurnal cycle, and
+only the explicit per-year, per-hour deseasonalisation applied here removes
+it. This is why the equivalence survives standardisation but fails
+deseasonalisation. None of this retracts the headline result. What it
+does is specify where the headline result comes from. The discontinuity
+concentration is real risk, and every holder bears it in full; the tail
+anatomy shows NVDA's extreme hours clustering in the premarket, the open,
+and the overnight gap, on five to nine times median volume, which marks
+them as genuine repricings rather than measurement artefacts. We add that
+the innovation processes did draw closer across eras --- the deseasonalised
+LR statistic against BTC--NVDA equality falls from 59 to 15, a fourfold
+reduction (Table~\ref{tab:deseason_lr}) --- but they did not meet.
+Moreover, the decomposition explains every earlier boundary result at
+once. Daily aggregation, the mid-session refits
+(Table~\ref{tab:daily_rth_robustness}), and the Hill index of the
+innovations (Figure~\ref{fig:hill_cal}) all remove or dilute the diurnal
+cycle, and for exactly that reason all three kept Bitcoin heavier.
+
+\begin{table}[H]
+\centering
+\caption{Robustness of the AI-era tail-class comparisons to two alternative
+return constructions, referenced in Section~\ref{sec:deseason_results} and
+Section~\ref{sec:conclusion_limitations}: daily-frequency GAS-$t(\mu)$ refits
+(close-to-close daily log-returns, 2022--2025 window) and refits restricted
+to regular-trading-hours (RTH, 10:00--15:00~EST) hourly bars only, which
+removes the overnight gap and the premarket and close discontinuities. Both
+constructions reject every AI-era Bitcoin pairing they test, in contrast to
+the EQUIVALENT verdict obtained for BTC--NVDA on the raw hourly grid
+(Table~\ref{tab:taxonomy}).}
+\label{tab:daily_rth_robustness}
+\begin{tabular}{@{}llrrl@{}}
+\toprule
+\textbf{Construction} & \textbf{Pair (AI era)} & $\Lambda$ & $p$ & \textbf{Verdict} \\
+\midrule
+Daily aggregation & BTC--NVDA & 18.85 & $<0.001$ & DIFFERENT \\
+Daily aggregation & BTC--QQQ  & 20.46 & $<0.001$ & DIFFERENT \\
+\midrule
+Mid-session (RTH) & BTC--NVDA & 19.15 & $<0.001$ & DIFFERENT \\
+Mid-session (RTH) & BTC--AMD  & 34.43 & $<0.001$ & DIFFERENT \\
+Mid-session (RTH) & BTC--QQQ  & 24.68 & $<0.001$ & DIFFERENT \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth]{figures/deseason_nu_shift.png}
+\caption{The effect of removing the intraday cycle on the fitted tail
+parameter. Filled markers show $\hat\nu$ on the raw hourly grid; open markers
+show $\hat\nu$ after per-year, per-hour-of-day standardisation. Bitcoin, with
+its mild around-the-clock diurnal profile, moves least (+0.82 and +1.27 units
+of $\nu$); the equities, whose extreme hours concentrate in the overnight gap,
+the premarket, and the open, lighten by roughly two units. Deseasonalised,
+Bitcoin stands alone below every equity in both eras --- the raw-grid
+BTC--NVDA equivalence is carried by the diurnal architecture, not by the
+innovation process.}
+\label{fig:deseason_shift}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\caption{Deseasonalised GAS-$t(\mu)$ fits (each return standardised by its
+per-year, per-hour-of-day standard deviation) underlying
+Figure~\ref{fig:deseason_shift}, alongside the raw-grid estimates of
+Table~\ref{tab:gas_params} for comparison.}
+\label{tab:deseason_nu}
+\begin{tabular}{@{}llrrr@{}}
+\toprule
+\textbf{Asset} & \textbf{Era} & $\hat\nu_{\mathrm{deseas}}$ & $\hat\nu_{\mathrm{raw}}$ & \textbf{shift} \\
+\midrule
+BTC  & Crypto & 2.962 & 2.147 & +0.815 \\
+BTC  & AI     & 3.531 & 2.264 & +1.266 \\
+\midrule
+NVDA & Crypto & 4.080 & 2.345 & +1.735 \\
+NVDA & AI     & 4.228 & 2.299 & +1.930 \\
+\midrule
+AMD  & Crypto & 3.962 & 2.101 & +1.862 \\
+AMD  & AI     & 3.856 & 2.135 & +1.721 \\
+\midrule
+QQQ  & Crypto & 4.673 & 2.616 & +2.057 \\
+QQQ  & AI     & 4.564 & 2.558 & +2.006 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{Likelihood-ratio tests of $H_0\!:\nu_{\mathrm{BTC}} = \nu_B$ on the
+deseasonalised series of Table~\ref{tab:deseason_nu}. Compare against the
+raw-grid tests of Table~\ref{tab:taxonomy}: the BTC--NVDA equivalence found
+there does not survive deseasonalisation, and BTC--AMD, EQUIVALENT on the raw
+grid in the crypto era, is rejected here in both eras.}
+\label{tab:deseason_lr}
+\begin{tabular}{@{}llrrl@{}}
+\toprule
+\textbf{Pair} & \textbf{Era} & $\Lambda$ & $p$ & \textbf{Verdict} \\
+\midrule
+BTC--NVDA & Crypto & 58.88 & $<0.001$ & DIFFERENT \\
+BTC--NVDA & AI     & 15.46 & 0.0001   & DIFFERENT \\
+\midrule
+BTC--AMD  & Crypto & 48.47 & $<0.001$ & DIFFERENT \\
+BTC--AMD  & AI     &  3.91 & 0.048    & DIFFERENT \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The claim that this thesis can defend is therefore narrower than the claim
+it set out to test. NVDA's hourly loss distribution --- the euros a holder
+loses in a bad hour, diurnal structure included --- became indistinguishable
+from Bitcoin's, and this fact is model-free and economically complete. The
+trading process behind that distribution, however, does not seem to have
+become Bitcoin's.
+
+%%-----------------------------------------------------------------------------
+\section{Structural Break Results}
+\label{sec:break_results}
+
+Table~\ref{tab:breaks} collects the break dates that the procedures of
+Section~\ref{sec:structural_break} identify. We read them as validation:
+the 2022 era partition is an empirically grounded choice and not an
+arbitrary calendar cutoff.
+
+\begin{table}[H]
+\centering
+\caption{Structural break dates in absolute hourly log-returns, identified by
+PELT ($\ell_2$ cost, penalty $= 50$, minimum segment 500 observations) and
+BinSeg constrained to $n = 2$ breaks. Dates in \textbf{bold} fall within or
+immediately precede the hypothesised AI era (post-2022).}
+\label{tab:breaks}
+\begin{tabular}{@{}lp{6.5cm}cc@{}}
+\toprule
+\textbf{Asset} & \textbf{PELT breaks (all)} & \textbf{BinSeg 1} &
+\textbf{BinSeg 2} \\
+\midrule
+BTC  & 2018-02-20, 2018-04-16, 2019-05-10, 2019-07-19, 2020-03-06,
+       2020-05-12, 2020-11-25, 2021-06-28, \textbf{2022-08-02} (9 total)
+     & 2018-02-26 & \textbf{2022-08-02} \\[4pt]
+NVDA & 2020-02-21, 2020-04-07, 2021-11-04, \textbf{2022-11-10}
+     & 2020-02-13 & 2020-04-06 \\[4pt]
+AMD  & 2018-08-23, 2019-01-31, 2020-02-21, 2020-04-07
+       \newline \textit{(no break detected after April 2020)}
+     & 2018-08-23 & 2019-01-31 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Two entries in Table~\ref{tab:breaks} deserve particular attention. For
+NVDA, PELT places a break in November
+2022 --- almost exactly the public release of ChatGPT, arrived at with no
+calendar information imposed. (BinSeg, constrained to two breaks, selects
+the COVID dates instead; the COVID spike was the largest change in raw
+volatility magnitude, while the 2022 break is a shift PELT detects alongside
+it by choosing the number of breaks optimally.) For AMD, no break at all is
+detected after April 2020, and the null is informative: with
+$\hat{\nu} = 2.190$ already in the crypto era, there was little room for a
+further shift. AMD did not need the 2022 transition to become a speculative
+asset, since by that point it already was one. BTC's own sequence traces the familiar phases of the
+cryptocurrency cycle and ends with an August 2022 break --- the close of the
+crypto era --- which BinSeg reproduces exactly.
+
+The PELT and BinSeg procedures date breaks in the volatility \emph{level}. The
+sup-$F$ test on the rolling $\hat\nu$ path
+(Figure~\ref{fig:rolling_nu}; Section~\ref{sec:dependence_method}) dates
+breaks in the tail \emph{shape},
+and its answers are complementary rather than identical. For NVDA the largest
+mean shift in the rolling tail parameter falls in April 2023 (sup-$F = 8.5$,
+permutation $p < 0.001$) --- four months after the ChatGPT release, in the
+quarter in which the market began repricing NVIDIA as the monopoly supplier of
+AI compute. For BTC the corresponding break falls in August 2020 (sup-$F =
+7.7$, $p < 0.001$), at the onset of the 2020--21 crypto bull market. The two
+assets' tail regimes thus shifted at different times and for different
+reasons, which is what one would expect if the common element is a migrating
+style of speculative trading rather than a shared shock. Neither date was
+supplied to the algorithm; the descriptive status of these permutation
+$p$-values was set out in Section~\ref{sec:dependence_method}.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth]{figures/rolling_nu_breaks.png}
+\caption{Rolling one-year GAS-$t(\mu)$ tail parameter $\hat\nu$ for all four
+assets, monthly steps, warm-started estimation. The axis is inverted so that
+heavier tails plot higher. The grey dashed line marks the era boundary; the
+dotted verticals mark the two endogenously dated tail breaks from the
+sup-$F$ test --- BTC in August 2020 (sup-$F = 7.7$) and NVDA in April 2023
+(sup-$F = 8.5$), both $p < 0.001$. Neither break coincides with the era
+boundary: the two assets' tail regimes shifted on their own schedules.}
+\label{fig:rolling_nu}
+\end{figure}
+
+%%-----------------------------------------------------------------------------
+\section{Synthesis: Four Layers of Tail Risk, Four Different Fates}
+\label{sec:synthesis}
+
+In this section we bring the results of the chapter together. The results
+resolve into a fairly consistent pattern once ``tail risk'' is separated
+into the four distinct objects that the tests actually measure.
+
+\begin{table}[H]
+\centering
+\caption{Summary of the four layers of tail risk between Bitcoin and NVDA.}
+\label{tab:synthesis}
+\begin{tabular}{@{}p{3.6cm}p{6.2cm}p{3.2cm}@{}}
+\toprule
+\textbf{Layer} & \textbf{Key evidence} & \textbf{Fate across eras} \\
+\midrule
+Hourly loss distribution (raw grid, diurnal structure included) &
+LR tests: different in crypto era ($p=0.003$), same in AI era ($p=0.628$);
+validated ES ratio $1.93 \to 0.96$; identical tail-hour cost per euro &
+Converged; persists \\[6pt]
+Innovation process (diurnal cycle removed) &
+Deseasonalised LR: rejected in both eras ($p=0.0001$ AI); gap narrows
+fourfold (LR $59 \to 15$) but does not close; Hill index concurs &
+Partial convergence only \\[6pt]
+Daily co-crash dependence ($\lambda_L$, co-exceedance) &
+$\lambda_L$: $0.03 \to 0.56$ (2022 shock) $\to 0.13$ (post-Merge); no channel
+emergence when mining died; late 2024--25 rebound in the rolling path &
+Transient spike; reverted, then partial rebound \\[6pt]
+Overnight transmission (BTC night $\to$ equity open) &
+Odds ratio $4.1 \to 8.3$ (NVDA), significant in every period; direction of
+lead reversed relative to crypto era &
+Strengthened; persists \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+One alternative reading --- that NVDA holds Bitcoin's risk level as a
+residue of the 2022 shock rather than through anything to do with AI --- was
+already closed off by the sub-era split of Section~\ref{sec:taxonomy}: the
+equivalence holds in the crisis-free post-April-2023 window on its own
+($p = 0.30$), and QQQ, which was exposed to the same 2022 shock, stayed
+outside Bitcoin's class throughout ($p = 0.003$ in the early window). The
+five-fold jump in NVDA's score sensitivity, which remains undiminished
+through 2025, points in the same direction.
+
+The configuration in Table~\ref{tab:synthesis} then admits essentially one
+coherent interpretation. A story in which capital flight merely tied the two
+markets together fails at the dependence layer, which reverted after 2022. A
+fundamental-link story fares no better: GPU mining ended in September 2022
+and the co-crash record did not react. Moreover, deseasonalisation rules out
+the idea that NVDA acquired a Bitcoin-like trading process. What converged
+is the hourly loss distribution, and it converged because NVDA's tail risk
+became concentrated in the discontinuities of its trading day --- that is,
+in the hours in which information accumulates while the equity order book is
+closed and cannot absorb it gradually. The innovation processes drew closer
+without meeting: the deseasonalised parameter gap $\Delta\nu$ narrows by
+38\% across eras, while the likelihood-ratio statistic against equality ---
+a measure of evidence rather than of parameter distance --- falls fourfold.
+The one durable connection is informational: the participants who price AI
+equities at the open can observe, in Bitcoin, the one asset in the risk
+class that trades through the night, and the overnight results suggest that
+they make use of this information.
+
+Chapter~\ref{chap:conclusion} draws out the implications and the limits.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%  CHAPTER 5 — CONCLUSION
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\chapter{Conclusion}
+\label{chap:conclusion}
+
+\section{Summary of Findings}
+\label{sec:conclusion_summary}
+
+In this thesis we asked two related questions: whether NVDA's crashes have
+come to resemble Bitcoin's in distribution, and whether NVDA's crashes
+arrive together with Bitcoin's. The two questions received different
+answers. On the first question the answer is affirmative. NVDA left the
+intermediate tail regime it occupied in the crypto era and became
+statistically indistinguishable from Bitcoin in its hourly loss
+distribution --- in fitted tail parameters, in backtest-validated Expected
+Shortfall, and, model-free, in the cost of an average tail hour per euro
+invested (Sections~\ref{sec:inference}--\ref{sec:fhs_results}). The
+decomposition of Section~\ref{sec:deseason_results} locates this
+equivalence in the structure of NVDA's trading day, with the risk arriving
+in gaps rather than in continuous cascades. To the second question the
+answer is no. The only spike in tail dependence came with the 2022 macro
+shock, and it decayed as the AI era matured; the Ethereum Merge, on whose
+known date the fundamental link disappeared, left no trace at all in the
+co-crash record (Section~\ref{sec:merge_results}). What persisted is the
+directional overnight channel of Section~\ref{sec:overnight_results},
+which strengthened across eras and reversed its direction of lead. Table~\ref{tab:synthesis} collects
+the four layers of this configuration.
+
+\section{Limitations}
+\label{sec:conclusion_limitations}
+
+The claims above are subject to four limitations, which we state in turn.
+
+First, the equivalence concerns the hourly loss distribution rather than
+the trading process --- a distinction established by the thesis's own
+robustness programme. Four independent constructions --- daily aggregation,
+mid-session returns (both in Table~\ref{tab:daily_rth_robustness}), the
+Hill index of the innovations, and full deseasonalisation
+(Tables~\ref{tab:deseason_nu}--\ref{tab:deseason_lr}) --- agree that once
+the intraday cycle is removed or diluted, Bitcoin's tails remain heavier
+than NVDA's. The headline equivalence holds for the raw trading day with
+its gaps included, that is, for the returns a holder actually experiences,
+and it should not be quoted without this qualification.
+
+Second, the parametric $t$-quantile itself is not a usable risk forecaster:
+with near-boundary $\nu$, it over-covers by a factor of five to ten, which
+is why all monetary risk statements in this thesis run through the
+backtest-validated filtered simulation instead. Even that model leaves
+violation clustering unresolved --- the Christoffersen independence test fails
+in seven of eight cells --- so the volatility dynamics are demonstrably
+incomplete.
+
+Third, the mechanism is identified by elimination only. What the Merge
+experiment rules out is the fundamental channel; what the dependence
+results rule out is simple market coupling; a migration of speculative
+trading behaviour is then the interpretation most consistent with what
+remains. However, no flow data, no positioning data, and no
+investor-level information enters this thesis. When we write ``migration''
+we mean a pattern in distributions, not a documented movement of accounts.
+
+Finally, four assets make a small cross-section. A migration story would
+predict exactly the dose--response pattern we observe --- AMD, fully
+exposed, fully in the class; NVDA, partially exposed, intermediate; the
+index, diluted, excluded --- but three exposure levels can only illustrate
+such a relationship, not test it.
+
+\section{Implications}
+\label{sec:conclusion_implications}
+
+The findings are awkward for risk practice, because the standard
+asset-class taxonomy does not accommodate them. A risk system that classifies NVDA as a large-cap equity and
+calibrates its tail to index-like parameters is mis-specified by a factor
+of more than two (Section~\ref{sec:fhs_results}), and the mis-specification
+is concentrated in the tail, where it is most costly.
+
+The combination of the two headline results leads to a less obvious
+problem. Because the two assets have similar crash distributions but rarely
+crash at the same time, a correlation-based risk system sees
+diversification in a portfolio holding both --- crash timings are largely
+independent, so the pair looks safer than either position alone --- while
+the marginal analysis says that each position individually carries
+Bitcoin-grade tail risk, severe enough to dominate the portfolio's risk.
+The dependence results also caution against the opposite error: treating
+NVDA as a crypto proxy for hedging purposes would be likely to fail in
+precisely the episodes that matter, since the co-crash link that briefly
+existed in 2022 has since dissolved.
+
+A practical corollary follows from the overnight result as well. Bitcoin's
+overnight tape carries measurable information about AI equities; the
+effect strengthened across eras; and it concentrates in the opening
+auction, which is where a manager of gap risk would have use for it.
+
+\section{Directions for Future Research}
+\label{sec:conclusion_future}
+
+The natural next step is to observe directly the mechanism that this thesis
+could identify only by elimination. Retail order-flow data, options
+positioning, and fund-flow series would turn ``migration of speculative
+behaviour'' from an inference by elimination into a measured process, and
+would identify whose trading generates the $\nu \approx 2.3$ signature
+documented here. A broader cross-section --- semiconductor suppliers, AI
+software, and meme stocks as a placebo class --- would convert the
+three-point dose--response pattern into a testable relationship between
+speculative exposure and tail class. On the modelling side, the persistent
+failure of the independence backtest suggests volatility dynamics with
+leverage or longer memory, and the bulk-versus-extreme split revealed by
+the Hill calibration suggests two-parameter tail specifications in which
+the conditional density and the tail exponent are freed from one another.
+Finally, the rolling tail-class machinery developed here runs in near real
+time, and applied to a live data feed it could in principle be used to
+monitor other assets for the emergence of Bitcoin-like tail behaviour. We
+do not pursue this here.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%  BIBLIOGRAPHY
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\bibliographystyle{plainnat}
+\bibliography{references}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%  APPENDIX
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\appendix
+
+\chapter{Data Processing Code}
+\label{app:code}
+
+\section{TAQ Data Extraction and Bar Construction}
+\label{app:taq_code}
+
+The following Python script was used to query the NYSE TAQ Millisecond database
+via the WRDS API, apply trade-quality filters, and construct hourly OHLCV bars
+for NVDA, AMD, and QQQ over the 2018--2025 sample period. Data are retrieved in
+monthly batches to manage query size, and partial aggregates are merged using a
+boundary-safe dictionary accumulation pattern to prevent data loss across batch
+boundaries.
+
+\begin{lstlisting}[language=Python, caption={TAQ WRDS Query and Hourly Bar Construction}, label={lst:taq}]
+import wrds
+import pandas as pd
+import os
+from datetime import datetime
+import calendar
+
+def process_taq_year_wrds(db, output_folder, year, chunk_size=5_000_000):
+
+    symbols = ('NVDA', 'AMD', 'QQQ')
+
+    if not os.path.exists(output_folder):
+        os.makedirs(output_folder)
+
+    master_agg = {}
+    total_rows = 0
+
+    for month in range(1, 13):
+        first_day = f"{year}-{month:02d}-01"
+        last_day  = f"{year}-{month:02d}-{calendar.monthrange(year, month)[1]:02d}"
+
+        offset    = 0
+        chunk_num = 0
+
+        while True:
+            query = f"""
+                SELECT
+                    sym_root, sym_suffix, date, time_m,
+                    price, size, tr_scond, tr_corr
+                FROM taqmsec.ctm_{year}
+                WHERE sym_root IN {symbols}
+                  AND date BETWEEN '{first_day}' AND '{last_day}'
+                  AND tr_corr = '00'
+                  AND tr_scond NOT SIMILAR TO '%%[ZLWCNRUPV]%%'
+                LIMIT {chunk_size} OFFSET {offset}
+            """
+
+            chunk = db.raw_sql(query, date_cols=['date'])
+
+            if chunk.empty:
+                break
+
+            total_rows += len(chunk)
+
+            chunk['TS_HOUR'] = pd.to_datetime(
+                chunk['date'].astype(str) + ' '
+                + chunk['time_m'].astype(str),
+                format='mixed'
+            ).dt.floor('h')
+
+            chunk['PS'] = chunk['price'] * chunk['size']
+
+            grouped = chunk.groupby(['sym_root', 'TS_HOUR']).agg(
+                sum_ps  = ('PS',    'sum'),
+                sum_sz  = ('size',  'sum'),
+                open_p  = ('price', 'first'),
+                high_p  = ('price', 'max'),
+                low_p   = ('price', 'min'),
+                close_p = ('price', 'last')
+            ).reset_index()
+
+            for _, row in grouped.iterrows():
+                key = (row['sym_root'], row['TS_HOUR'])
+                if key not in master_agg:
+                    master_agg[key] = {
+                        'sum_ps' : row['sum_ps'],
+                        'sum_sz' : row['sum_sz'],
+                        'open_p' : row['open_p'],
+                        'high_p' : row['high_p'],
+                        'low_p'  : row['low_p'],
+                        'close_p': row['close_p']
+                    }
+                else:
+                    curr = master_agg[key]
+                    curr['sum_ps']  += row['sum_ps']
+                    curr['sum_sz']  += row['sum_sz']
+                    curr['high_p']   = max(curr['high_p'], row['high_p'])
+                    curr['low_p']    = min(curr['low_p'],  row['low_p'])
+                    curr['close_p']  = row['close_p']
+
+            offset    += chunk_size
+            chunk_num += 1
+
+    final_df = pd.DataFrame.from_dict(master_agg, orient='index')
+    final_df.index = pd.MultiIndex.from_tuples(
+        final_df.index, names=['Symbol', 'DateTime']
+    )
+    final_df['VWAP'] = final_df['sum_ps'] / final_df['sum_sz']
+    final_df = final_df.rename(columns={
+        'open_p' : 'Open',  'high_p' : 'High',
+        'low_p'  : 'Low',   'close_p': 'Close',
+        'sum_sz' : 'Volume'
+    })[['Open', 'High', 'Low', 'Close', 'Volume', 'VWAP']]
+
+    out_path = os.path.join(output_folder, f'{year}_NVDA_AMD_QQQ.csv')
+    final_df.sort_index().to_csv(out_path)
+    print(f"Saved -> {out_path}")
+    print(f"Total hourly bars: {len(final_df):,}")
+    return final_df
+
+
+# --- RUN ---
+output_dir = r'C:\Users\andre\Documents\Bachelor_Thesis\Data'
+db = wrds.Connection(wrds_username='your_username')
+
+YEAR = 2018
+process_taq_year_wrds(db, output_dir, year=YEAR)
+db.close()
+\end{lstlisting}
+
+%%-----------------------------------------------------------------------------
+\section{Bitcoin Data Acquisition from Binance}
+\label{app:btc_code}
+
+The following script fetches BTCUSDT hourly OHLCV data from the Binance public
+REST API for the period January 2018 -- December 2025. No API key is required.
+Data are retrieved in batches of 1{,}000 bars; the volume-weighted average price
+is computed as the ratio of quote-asset volume to base-asset volume, both
+of which are returned directly by the API. Timestamps are converted from UTC
+milliseconds to US/Eastern naive datetimes to match the equity hourly grid.
+
+\begin{lstlisting}[language=Python, caption={BTCUSDT Hourly Data Acquisition from Binance}, label={lst:btc}]
+import requests, time
+import pandas as pd
+
+def fetch_btc_binance(start='2018-01-01', end='2026-01-01'):
+    url      = 'https://api.binance.com/api/v3/klines'
+    start_ms = int(pd.Timestamp(start).timestamp() * 1000)
+    end_ms   = int(pd.Timestamp(end).timestamp()   * 1000)
+
+    rows, current = [], start_ms
+    while current < end_ms:
+        resp = requests.get(url, params={
+            'symbol': 'BTCUSDT', 'interval': '1h',
+            'startTime': current, 'limit': 1000
+        }, timeout=30)
+        data = resp.json()
+        if not data:
+            break
+        rows.extend(data)
+        current = data[-1][0] + 3_600_000  # advance one hour in ms
+        time.sleep(0.08)
+
+    cols = ['open_time','Open','High','Low','Close','Volume',
+            'close_time','QuoteVolume','n_trades',
+            'taker_buy_base','taker_buy_quote','_']
+    raw = pd.DataFrame(rows, columns=cols)
+    for c in ['Open','High','Low','Close','Volume','QuoteVolume']:
+        raw[c] = raw[c].astype(float)
+
+    # UTC open_time -> US/Eastern naive (matches equity DateTime column)
+    raw['DateTime'] = (
+        pd.to_datetime(raw['open_time'], unit='ms', utc=True)
+        .dt.tz_convert('US/Eastern').dt.tz_localize(None)
+    )
+    raw['VWAP']   = raw['QuoteVolume'] / raw['Volume']
+    raw['Symbol'] = 'BTC'
+    return raw[['Symbol','DateTime','Open','High',
+                'Low','Close','Volume','VWAP']]
+\end{lstlisting}
+
+%%-----------------------------------------------------------------------------
+\section{Unified Dataset Construction}
+\label{app:unified}
+
+The following script consolidates the four assets into a single analysis-ready
+file. It loads the raw equity data, applies both NVDA back-adjustments
+sequentially (Section~\ref{subsec:split_adj}), corrects the QQQ outlier
+(Section~\ref{subsec:outlier}), fetches and aligns Bitcoin data using the
+function in Appendix~\ref{app:btc_code}, and writes the unified file
+\texttt{Unified\_Market\_Data\_BTC\_2018\_2025.csv}. No existing file is
+modified.
+
+\begin{lstlisting}[language=Python, caption={Unified Dataset Construction (Equity + BTC)}, label={lst:unified}]
+import os
+import pandas as pd
+import numpy as np
+
+DATA_DIR    = r'C:\Users\andre\Documents\Bachelor_Thesis\Data'
+EQUITY_RAW  = os.path.join(DATA_DIR, 'NVDA_AMD_QQQ_2018_2025.csv')
+OUTPUT_PATH = os.path.join(DATA_DIR, 'Unified_Market_Data_BTC_2018_2025.csv')
+
+# -- 1. Load and adjust equity data ----------------------------------------
+df = pd.read_csv(EQUITY_RAW)
+df['DateTime'] = pd.to_datetime(df['DateTime'])
+price_cols = ['Open', 'High', 'Low', 'Close', 'VWAP']
+
+# NVDA 10-for-1 split (2024-06-10)
+split_2024 = pd.Timestamp('2024-06-10')
+mask_10 = (df['Symbol'] == 'NVDA') & (df['DateTime'] < split_2024)
+df.loc[mask_10, price_cols] /= 10
+df.loc[mask_10, 'Volume']   *= 10
+
+# NVDA 4-for-1 split (2021-07-20), applied on top of the 10-for-1
+split_2021 = pd.Timestamp('2021-07-20')
+mask_4 = (df['Symbol'] == 'NVDA') & (df['DateTime'] < split_2021)
+df.loc[mask_4, price_cols] /= 4
+df.loc[mask_4, 'Volume']   *= 4
+# Pre-2021 data now reflects a cumulative 40x divisor
+
+# QQQ outlier: 2025-06-16 16:00
+outlier_mask = (df['Symbol'] == 'QQQ') & \
+               (df['DateTime'] == pd.Timestamp('2025-06-16 16:00:00'))
+df.loc[outlier_mask, ['Close', 'VWAP']] = np.nan
+for col in ['Close', 'VWAP']:
+    df[col] = df.groupby('Symbol')[col].transform(
+        lambda x: x.interpolate(method='linear'))
+
+# -- 2. Fetch and align BTC -------------------------------------------------
+btc_raw    = fetch_btc_binance()           # see Appendix A.2
+equity_ts  = set(df['DateTime'])
+btc        = btc_raw[btc_raw['DateTime'].isin(equity_ts)].copy()
+
+# -- 3. Combine and save ----------------------------------------------------
+unified = pd.concat([df, btc], ignore_index=True)
+unified = unified.sort_values(['DateTime', 'Symbol']).reset_index(drop=True)
+unified.to_csv(OUTPUT_PATH, index=False)
+\end{lstlisting}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%  APPENDIX B — TRADE-CONDITION CODE DISTRIBUTION
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\chapter{Trade-Condition Code Distribution}
+\label{app:scond}
+
+Table~\ref{tab:scond_2018} reports the distribution of \texttt{tr\_scond}
+codes observed in the 2018 TAQ sample for NVDA, AMD, and QQQ, together with
+their economic interpretation and the retention decision applied by the
+condition filter of Section~\ref{subsec:filtering}. The four dominant
+retained codes are listed individually; every excluded code is listed in
+full.
+
+\begin{longtable}{@{}llrp{4.2cm}c@{}}
+\caption{Distribution of \texttt{tr\_scond} codes, 2018 TAQ sample (NVDA, AMD, QQQ)}
+\label{tab:scond_2018}\\
+\toprule
+\textbf{Code} & \textbf{Meaning} & \textbf{Count} & \textbf{Notes} & \textbf{Action} \\
+\midrule
+\endfirsthead
+\multicolumn{5}{l}{\small\textit{Table~\ref{tab:scond_2018} continued}}\\
+\toprule
+\textbf{Code} & \textbf{Meaning} & \textbf{Count} & \textbf{Notes} & \textbf{Action} \\
+\midrule
+\endhead
+\midrule
+\multicolumn{5}{r}{\small\textit{Continued on next page}}\\
+\endfoot
+\bottomrule
+\endlastfoot
+\texttt{@}     & Regular Way              & 60,092,019 & Standard on-exchange print          & Keep \\
+\texttt{@F}    & Intermarket Sweep        & 35,680,972 & Aggressive cross-venue order         & Keep \\
+\texttt{@\ \ I}  & Odd Lot                & 21,837,561 & $<$100 shares; aggregates cleanly at 1h & Keep \\
+\texttt{@F I}  & Intermarket Sweep Odd Lot & 15,364,650 & Combination of above                & Keep \\
+\multicolumn{5}{@{}p{0.95\linewidth}@{}}{\small\textit{Remaining retained codes
+(\texttt{@FT}, \texttt{@ T}, \texttt{@ TI}, \texttt{@FTI}, \texttt{@4 I},
+\texttt{@4}, \texttt{@ M}, \texttt{@ Q}): extended-hours prints and their
+odd-lot variants, derivatively priced executions, and official market-centre
+open/close prices --- all genuine, price-forming records and all retained.}} \\
+\midrule
+\texttt{@4 W}  & Deriv.-Priced Avg Price  &    240,535 & Average price; not a real execution  & \textbf{Exclude} \\
+\texttt{@7 V}  & Contingent Trade         &     47,729 & Institutional hedge; not price discovery & \textbf{Exclude} \\
+\texttt{@ UI}  & Out-of-Turn Ext.\ Hours  &     40,107 & Out-of-turn; stale price             & \textbf{Exclude} \\
+\texttt{C\ \ I}  & Cash Settlement OL     &     11,044 & Same-day settlement; non-standard    & \textbf{Exclude} \\
+\texttt{@ ZI}  & Out-of-Seq.\ Odd Lot     &      9,635 & Stale, late report                   & \textbf{Exclude} \\
+\texttt{@ Z}   & Out of Sequence          &      9,227 & Stale, late report                   & \textbf{Exclude} \\
+\texttt{R}     & Seller's Option          &      7,224 & Non-standard settlement              & \textbf{Exclude} \\
+\texttt{@ TW}  & Ext.\ Hours Avg Price    &      4,553 & Average price; not a real execution  & \textbf{Exclude} \\
+\texttt{@7 I}  & Contingent OL            &      4,539 & Contingent trade                     & \textbf{Exclude} \\
+\texttt{C}     & Cash Settlement          &      3,797 & Same-day settlement; non-standard    & \textbf{Exclude} \\
+\texttt{@ U}   & Out-of-Turn              &      2,826 & Out-of-turn; stale price             & \textbf{Exclude} \\
+\texttt{N\ \ I}  & Next-Day Settlement OL &      2,682 & Non-standard settlement              & \textbf{Exclude} \\
+\texttt{@7 W}  & Contingent Avg Price     &      2,510 & Average price contingent             & \textbf{Exclude} \\
+\texttt{@4ZI}  & Deriv.-Priced OOS OL     &      2,286 & Out-of-sequence; stale               & \textbf{Exclude} \\
+\texttt{N T}   & Next-Day Ext.\ Hours     &      2,167 & Non-standard settlement              & \textbf{Exclude} \\
+\texttt{N}     & Next-Day Settlement      &      1,990 & Non-standard settlement              & \textbf{Exclude} \\
+\texttt{R\ \ I}  & Seller's Option OL     &      1,914 & Non-standard settlement              & \textbf{Exclude} \\
+\texttt{@ TP}  & Ext.\ Hours Prior Ref.\  &      1,842 & Prior reference price; stale         & \textbf{Exclude} \\
+\end{longtable}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%  APPENDIX C — EMPIRICAL ESTIMATION CODE
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\chapter{Empirical Estimation Code}
+\label{app:estimation_code}
+
+The following listings document the core estimation and testing machinery
+underlying Chapter~\ref{chap:results}: the GAS-$t(\mu)$ filter and
+log-likelihood, the multi-start fitting routine used to produce every
+$\hat\nu$ reported in the thesis, the equivalence-test construction of
+Section~\ref{subsec:equivalence}, and the structural break detection of
+Section~\ref{sec:structural_break}. Each listing is an excerpt from one of
+the underlying analysis scripts (\texttt{equivalence\_test.py},
+\texttt{run\_horse\_race.py}, \texttt{run\_breaks.py}). We have trimmed
+imports, logging setup, and print statements wherever the trimming leaves
+the mathematical content untouched.
+
+%%-----------------------------------------------------------------------------
+\section{GAS-\emph{t}($\mu$) Filter and Log-Likelihood}
+\label{app:gas_filter_code}
+
+The function below is the numba-jitted volatility recursion shared verbatim
+across every estimation script in the thesis (\texttt{run\_horse\_race.py},
+\texttt{tail\_class\_taxonomy.py}, \texttt{equivalence\_test.py}). It
+implements the GAS-$t(\mu)$ score-driven update for the log-variance $f_t$
+using the standardised Student-$t$ score, together with the corresponding
+negative log-likelihood. Every $\hat\nu$ estimate reported in
+Table~\ref{tab:gas_params} and elsewhere is produced by numerically
+maximising this likelihood.
+
+\begin{lstlisting}[language=Python, caption={GAS-$t(\mu)$ Filter and Negative Log-Likelihood (numba-jitted core)}, label={lst:gas_filter}]
+@njit(cache=True)
+def _gas_filter_jit(mu, omega, beta, alpha, nu, y):
+    T = len(y); f = np.empty(T); s2 = np.empty(T)
+    var0 = 0.0
+    for i in range(T): var0 += (y[i] - mu)**2
+    var0 = max(var0 / T, 1e-8)
+    f[0] = np.log(var0); s2[0] = var0
+    for t in range(1, T):
+        e = y[t-1] - mu
+        u = (nu+1)*e*e/((nu-2)*s2[t-1]+e*e) - 1
+        f[t] = omega + beta*f[t-1] + alpha*u
+        v = np.exp(f[t])
+        s2[t] = min(max(v, 1e-12), 1e6)
+    return f, s2
+
+def neg_loglik_mu(params, y):
+    mu, omega, beta, alpha, nu = params
+    if nu <= 2.05 or abs(beta) >= 0.9999 or alpha <= 0: return 1e10
+    eps = y - mu; f, s2 = _gas_filter_jit(mu, omega, beta, alpha, nu, y)
+    ll = (gammaln((nu+1)/2) - gammaln(nu/2) - 0.5*np.log(np.pi*(nu-2))
+          - 0.5*f - 0.5*(nu+1)*np.log(1+eps**2/((nu-2)*s2)))
+    return -np.sum(ll) if np.isfinite(ll.sum()) else 1e10
+\end{lstlisting}
+
+%%-----------------------------------------------------------------------------
+\section{Multi-Start Fitting Routine}
+\label{app:fit_code}
+
+The GAS-$t(\mu)$ likelihood is non-concave in $\nu$ near the boundary
+$\nu \to 2$, so a single Nelder--Mead run from an arbitrary start is
+unreliable. The routine below performs the multi-start search referred to
+throughout Chapter~\ref{chap:results}: it grids over starting values for
+$(\mu_0, \beta_0, \alpha_0, \nu_0)$, discards infeasible combinations
+($\alpha_0+\beta_0\geq1$), and retains the optimum with the lowest negative
+log-likelihood across all starts. When a warm-start hint is available (e.g.
+from a neighbouring rolling window), it is prepended to the $\nu$ grid.
+
+\begin{lstlisting}[language=Python, caption={Multi-Start GAS-$t(\mu)$ Maximum-Likelihood Fit}, label={lst:fit_gas}]
+def fit_gas_mu(y, nu_hint=None):
+    """Full multi-start fit. If nu_hint provided, add it to the nu start grid."""
+    v0 = max(np.var(y), 1e-8); lv0 = np.log(v0)
+    y_mean = float(np.mean(y))
+    nu_starts = [2.1, 2.5, 3.5, 5.0, 8.0, 15.0]
+    if nu_hint is not None:
+        nu_starts = [nu_hint] + nu_starts
+    best_val = np.inf; best_res = None
+    for mu0 in [0.0, y_mean]:
+        for b0 in [0.70, 0.85, 0.92, 0.96, 0.99]:
+            for a0 in [0.02, 0.05, 0.10, 0.20]:
+                if a0 + b0 >= 0.9999: continue
+                om0 = (1 - b0) * lv0
+                for n0 in nu_starts:
+                    try:
+                        res = minimize(neg_loglik_mu, [mu0, om0, b0, a0, n0],
+                                       args=(y,), method='Nelder-Mead',
+                                       options={'maxiter': 50000, 'xatol': 1e-8, 'fatol': 1e-8})
+                        if res.fun < best_val:
+                            best_val, best_res = res.fun, res
+                    except Exception:
+                        pass
+    return best_res
+\end{lstlisting}
+
+%%-----------------------------------------------------------------------------
+\section{Equivalence Test: Margin Calibration and Profile Confidence Interval}
+\label{app:equivalence_code}
+
+This listing implements the equivalence criterion of
+Section~\ref{subsec:equivalence}. \texttt{es5\_t} computes the 5\% Expected
+Shortfall of a standardised $t(\nu)$ distribution by numerical integration;
+\texttt{brentq} then locates the $|\Delta\nu|$ that changes this ES by 10\%
+in either direction around the reference point $\nu=2.28$, giving the
+symmetric margin $\delta$ used in Table~\ref{tab:gas_params}'s companion
+discussion. \texttt{neg\_ll\_fixed\_delta} and \texttt{profile\_at\_delta}
+implement the profile likelihood: for a fixed value of
+$\Delta\nu=\nu_A-\nu_B$, the joint negative log-likelihood is re-maximised
+over all remaining parameters, tracing out the profile used to invert the
+$90\%$ likelihood-ratio confidence interval for $\Delta\nu$. This excerpt
+requires the surrounding script's imports (\texttt{numpy}, \texttt{scipy.stats},
+\texttt{scipy.integrate}, \texttt{scipy.optimize.brentq/minimize}) and the
+\texttt{neg\_loglik\_mu} function of Section~\ref{app:gas_filter_code}.
+
+\begin{lstlisting}[language=Python, caption={Expected-Shortfall Margin Calibration and Profile Likelihood for $\Delta\nu$}, label={lst:equivalence}]
+def es5_t(nu):
+    """5% Expected Shortfall of standardised t(nu). Returns a positive number."""
+    q05 = stats.t.ppf(0.05, df=nu)
+    num, _ = integrate.quad(lambda x: x * stats.t.pdf(x, df=nu), -np.inf, q05)
+    return -num / 0.05
+
+nu_ref = 2.28   # midpoint of BTC(2.2644) and NVDA(2.2988) in AI era
+es_ref = es5_t(nu_ref)
+
+# Find delta such that |ES5(nu_ref + delta) - ES5(nu_ref)| / ES5(nu_ref) = 0.10
+def es_rel_change(d):
+    return abs(es5_t(nu_ref + d) - es_ref) / es_ref - 0.10
+
+delta_upper = brentq(es_rel_change, 0.001, 2.0)
+delta_lower = brentq(es_rel_change, -1.5, -0.001)
+DELTA = min(abs(delta_upper), abs(delta_lower))   # conservative, symmetric margin
+
+CRIT_90 = stats.chi2.ppf(0.90, 1)   # 2.706 for 90% CI
+
+def neg_ll_fixed_delta(params, delta, yA, yB):
+    """
+    Joint NLL with nu_B = nu_A - delta (delta = nu_A - nu_B is fixed).
+    Free params: (muA, omA, bA, aA, nuA, muB, omB, bB, aB)
+    """
+    muA, omA, bA, aA, nuA, muB, omB, bB, aB = params
+    nuB = nuA - delta
+    if nuA <= 2.05 or nuB <= 2.05: return 1e10
+    if abs(bA) >= 0.9999 or aA <= 0 or abs(bB) >= 0.9999 or aB <= 0: return 1e10
+    return neg_loglik_mu([muA, omA, bA, aA, nuA], yA) + neg_loglik_mu([muB, omB, bB, aB, nuB], yB)
+
+def profile_at_delta(delta, resA, resB, yA, yB):
+    """Maximize joint LL with Delta fixed. Returns profile LL (positive)."""
+    pA = resA.x; pB = resB.x
+    nuA_init = pA[4]
+    init = [pA[0], pA[1], pA[2], pA[3], nuA_init, pB[0], pB[1], pB[2], pB[3]]
+    best_val = np.inf; best_res = None
+    # Try a few warm starts for nuA in case the surface is bumpy
+    for nuA_try in [nuA_init, nuA_init + delta/2, pB[4] + delta]:
+        if nuA_try <= 2.05 or nuA_try - delta <= 2.05: continue
+        x0 = [pA[0], pA[1], pA[2], pA[3], nuA_try, pB[0], pB[1], pB[2], pB[3]]
+        try:
+            r = minimize(neg_ll_fixed_delta, x0, args=(delta, yA, yB),
+                         method='Nelder-Mead',
+                         options={'maxiter': 50000, 'xatol': 1e-8, 'fatol': 1e-8})
+            if r.fun < best_val:
+                best_val, best_res = r.fun, r
+        except Exception:
+            pass
+    return -best_val if best_val < 1e9 else np.nan   # return LL (positive)
+\end{lstlisting}
+
+The 90\% profile confidence interval for $\Delta\nu$ is then the set of grid
+values for which the likelihood-ratio statistic
+$2[\ell(\hat\theta_{\mathrm{free}})-\ell_{\mathrm{profile}}(\Delta\nu)]$ does
+not exceed \texttt{CRIT\_90}; equivalence is declared when this interval lies
+entirely inside $(-\delta,\delta)$.
+
+%%-----------------------------------------------------------------------------
+\section{Structural Break Detection}
+\label{app:breaks_code}
+
+Two break-detection procedures reproduce Table~\ref{tab:breaks} and
+Figure~\ref{fig:rolling_nu}. The first applies PELT and BinSeg (via the
+\texttt{ruptures} package) directly to the absolute log-return series,
+producing the volatility-level break dates of Table~\ref{tab:breaks}.
+
+\begin{lstlisting}[language=Python, caption={Structural Break Detection on Absolute Log-Returns (PELT and BinSeg)}, label={lst:breaks}]
+import ruptures as rpt
+
+for sym in ['BTC', 'NVDA', 'AMD']:
+    sub = df[df['Symbol'] == sym].sort_values('DateTime').reset_index(drop=True)
+    signal = np.abs(sub['Log_Return'].values * 100).reshape(-1, 1)
+
+    algo_pelt = rpt.Pelt(model='l2', min_size=500).fit(signal)
+    idx_pelt = algo_pelt.predict(pen=50)
+    dates_pelt = [str(sub['DateTime'].iloc[min(i, len(sub)-1)].date())
+                  for i in idx_pelt[:-1]]
+
+    algo_binseg = rpt.Binseg(model='l2', min_size=500).fit(signal)
+    idx_binseg = algo_binseg.predict(n_bkps=2)
+    dates_binseg = [str(sub['DateTime'].iloc[min(i, len(sub)-1)].date())
+                    for i in idx_binseg[:-1]]
+\end{lstlisting}
+
+The second procedure detects breaks in tail \emph{shape} rather than
+volatility level: a Quandt--Andrews sup-$F$ test for a single unknown break
+in the mean of the rolling-window $\hat\nu$ path, with the null distribution
+obtained by permutation. This produces the sup-$F$ statistics, break dates,
+and permutation $p$-values reported in Figure~\ref{fig:rolling_nu} and
+discussed in Section~\ref{sec:structural_break}.
+
+\begin{lstlisting}[language=Python, caption={Sup-$F$ Break Test on the Rolling GAS-$t(\mu)$ Tail Parameter}, label={lst:supf}]
+for sym in ['NVDA', 'BTC']:
+    dates_r = [d for d, _ in rolling_nu[sym]]
+    nus_r   = np.array([nu for _, nu in rolling_nu[sym]])
+    N = len(nus_r)
+
+    # Search over middle 70% of sample
+    lo = int(0.15 * N); hi = int(0.85 * N)
+    best_F = -np.inf; best_tau = None
+
+    for tau in range(lo, hi):
+        y1 = nus_r[:tau]; y2 = nus_r[tau:]
+        if len(y1) < 5 or len(y2) < 5: continue
+        # F-statistic for mean break (Chow-style, equal variance)
+        sp = np.sqrt(((y1.var(ddof=1)*(len(y1)-1) + y2.var(ddof=1)*(len(y2)-1))
+                      / (N - 2)) * (1/len(y1) + 1/len(y2)))
+        if sp < 1e-10: continue
+        F = abs(y1.mean() - y2.mean()) / sp
+        if F > best_F:
+            best_F = F; best_tau = tau
+
+    break_date = dates_r[best_tau]
+    nu_before  = np.mean(nus_r[:best_tau]); nu_after = np.mean(nus_r[best_tau:])
+
+    # p-value via permutation (resample under H0: constant mean)
+    rng = np.random.default_rng(42)
+    null_dist = []
+    for _ in range(4999):
+        perm = rng.permutation(nus_r)
+        f_max = -np.inf
+        for t in range(lo, hi):
+            p1 = perm[:t]; p2 = perm[t:]
+            sp2 = np.sqrt(((p1.var(ddof=1)*(len(p1)-1)+p2.var(ddof=1)*(len(p2)-1))
+                           / (N-2)) * (1/len(p1)+1/len(p2)))
+            if sp2 < 1e-10: continue
+            f2 = abs(p1.mean()-p2.mean())/sp2
+            if f2 > f_max: f_max = f2
+        null_dist.append(f_max)
+    p_val = np.mean(np.array(null_dist) >= best_F)
+\end{lstlisting}
+
+\end{document}

@@ -1,0 +1,318 @@
+Loading data...
+Loaded 127,686 rows.
+
+Warming up numba GAS JIT...
+GAS JIT ready.
+
+===========================================================================
+§11 — GAS-t(mu): full grid search, 240 starts/cell (numba JIT)
+===========================================================================
+Cell             nu_old   nu_new   nu_std        mu    delta  flag
+------------------------------------------------------------------------
+  [fitting BTC Crypto...]
+BTC  Crypto   2.1542   2.1465   2.2199   0.01835  -0.0077    (79.9s)
+  [fitting BTC AI...]
+BTC  AI       2.2655   2.2644   2.2644   0.00543  -0.0011    (84.8s)
+  [fitting NVDA Crypto...]
+NVDA Crypto   2.3517   2.3450   2.3450   0.01980  -0.0067    (87.2s)
+  [fitting NVDA AI...]
+NVDA AI       2.2973   2.2988   2.5553   0.01769  +0.0015    (70.3s)
+  [fitting AMD Crypto...]
+AMD  Crypto   2.1900   2.1007   2.1007   0.01973  -0.0893  *** SHIFTED  (88.3s)
+  [fitting AMD AI...]
+AMD  AI       2.1330   2.1347   2.6355   0.00664  +0.0017    (75.7s)
+  [fitting QQQ Crypto...]
+QQQ  Crypto   2.6660   2.6157   2.5941   0.01659  -0.0503  *** SHIFTED  (72.0s)
+  [fitting QQQ AI...]
+QQQ  AI       2.5720   2.5577   2.5899   0.01105  -0.0143    (75.4s)
+
+GAS-t(mu) fit complete.
+
+Generating GAS-t(mu) QQ/PIT plots...
+  Saved figures/QQfit_GASt_mu.png
+  Saved figures/PIT_GASt_mu.png
+
+Cell                 nu    SE_nu                95% CI   hit5%    Kup_p     CC_p  verdict
+-------------------------------------------------------------------------------------
+BTC  Crypto   2.1465   0.0368  [2.074,2.219]   0.511   0.0000   0.0090  FAIL(Kup)+CC
+BTC  AI       2.2644   0.0467  [2.173,2.356]   0.577   0.0000   0.5576  FAIL(Kup)
+NVDA Crypto   2.3450   0.0564  [2.235,2.456]   0.454   0.0000   0.0045  FAIL(Kup)+CC
+NVDA AI       2.2988   0.0538  [2.193,2.404]   0.461   0.0000   0.3506  FAIL(Kup)
+AMD  Crypto   2.1007   0.0435  [2.015,2.186]   0.143   0.0000   0.7931  FAIL(Kup)
+AMD  AI       2.1347   0.0475  [2.042,2.228]   0.159   0.0000   0.7737  FAIL(Kup)
+QQQ  Crypto   2.6157   0.0681  [2.482,2.749]   1.119   0.0000   0.0000  FAIL(Kup)+CC
+QQQ  AI       2.5577   0.0672  [2.426,2.689]   0.949   0.0000   0.0000  FAIL(Kup)+CC
+Warming up numba GARCH JIT...
+GARCH JIT ready.
+
+
+===========================================================================
+§12 — GARCH(1,1)-t: full grid search, ~720 starts/cell (numba JIT)
+===========================================================================
+Cell                  mu      omega     beta    alpha       nu            LL           AIC
+------------------------------------------------------------------------------------------
+  [fitting GARCH BTC Crypto...]
+BTC  Crypto   0.02033   0.001216   0.9716   0.0284   2.5249     -15631.02      31272.04  (0.1s)
+  [fitting GARCH BTC AI...]
+BTC  AI       0.00628   0.002934   0.9744   0.0255   2.4736     -11836.23      23682.45  (0.1s)
+  [fitting GARCH NVDA Crypto...]
+NVDA Crypto   0.02115   0.092301   0.5556   0.4444   2.5224     -10861.32      21732.64  (0.1s)
+  [fitting GARCH NVDA AI...]
+NVDA AI       0.02023   0.148165   0.5374   0.4626   2.5149     -13267.25      26544.50  (0.1s)
+  [fitting GARCH AMD Crypto...]
+AMD  Crypto   0.01996   0.159020   0.4513   0.5486   2.5140     -13374.49      26758.98  (0.1s)
+  [fitting GARCH AMD AI...]
+AMD  AI       0.00815   0.278969   0.2995   0.7004   2.4412     -13222.72      26455.44  (0.1s)
+  [fitting GARCH QQQ Crypto...]
+QQQ  Crypto   0.01638   0.000583   0.9453   0.0546   2.9427       1275.71      -2541.43  (0.1s)
+  [fitting GARCH QQQ AI...]
+QQQ  AI       0.01106   0.000606   0.9533   0.0466   2.9261        318.18       -626.36  (0.1s)
+
+GARCH fit complete.
+
+Generating GARCH QQ/PIT plots...
+  Saved figures/QQfit_GARCH_all.png
+  Saved figures/PIT_GARCH_all.png
+
+Cell                 nu    SE_nu                95% CI   hit5%    Kup_p     CC_p    MF_p  verdict
+-----------------------------------------------------------------------------------------------
+BTC  Crypto   2.5249   0.0170  [2.491,2.558]   1.434   0.0000   0.0082  0.5065  FAIL(Kup)+CC
+BTC  AI       2.4736   0.0228  [2.429,2.518]   1.036   0.0000   0.0379  0.4765  FAIL(Kup)+CC
+NVDA Crypto   2.5224   0.0259  [2.472,2.573]   1.096   0.0000   0.0477  0.4284  FAIL(Kup)+CC
+NVDA AI       2.5149   0.0277  [2.461,2.569]   0.999   0.0000   0.0733  0.4374  FAIL(Kup)
+AMD  Crypto   2.5140   0.0248  [2.465,2.563]   1.239   0.0000   0.0251  0.4484  FAIL(Kup)+CC
+AMD  AI       2.4412   0.0240  [2.394,2.488]   0.902   0.0000   0.7697  0.4735  FAIL(Kup)
+QQQ  Crypto   2.9427   0.0422  [2.860,3.026]   1.921   0.0000   0.0000  0.4895  FAIL(Kup)+CC
+QQQ  AI       2.9261   0.0447  [2.838,3.014]   1.816   0.0000   0.0000  0.4324  FAIL(Kup)+CC
+
+GPD tail comparison (10% threshold on GARCH z_t):
+Cell              GPD_xi    GPD_beta       t_q1%     GPD_q1%  diff
+----------------------------------------------------------------------
+BTC  Crypto  -16.9313    451.5661      5.2999     27.4919  GPD heavier
+BTC  AI      -16.3330    320.6580      5.4114     20.4199  GPD heavier
+NVDA Crypto   -8.4008    225.0822      5.3051     27.6350  GPD heavier
+NVDA AI       -9.0146    120.2486      5.3210     14.1808  GPD heavier
+AMD  Crypto  -75.6289    891.6111      5.3230     12.6352  GPD heavier
+AMD  AI      -92.5598    768.4496      5.4862      9.1067  GPD heavier
+QQQ  Crypto  -43.6712    437.5160      4.6121     11.0669  GPD heavier
+QQQ  AI      -38.4837    642.8511      4.6337     17.7370  GPD heavier
+
+=== GARCH LR test: H0: nu_BTC = nu_equity (AI era) ===
+
+  BTC vs NVDA (key test)
+    LL(free)=-25103.48  LL(restricted, nu=2.4943)=-25105.38
+    LR=3.8119  chi2(1) p=0.0509  -> H0 NOT rejected (same tail class)
+
+  BTC vs QQQ  (benchmark, expect reject)
+    LL(free)=-11518.05  LL(restricted, nu=2.6999)=-11683.51
+    LR=330.9171  chi2(1) p=0.0000  -> H0 REJECTED (different)
+
+=== GAS-t(mu) LR test: H0: nu_BTC = nu_equity (AI era) ===
+
+  BTC vs NVDA (key test)
+    LL(free)=-24984.29  LL(restricted, nu=2.2795)=-24984.40
+    LR=0.2343  chi2(1) p=0.6283  -> H0 NOT rejected (same tail class)
+
+  BTC vs QQQ  (benchmark, expect reject)
+    LL(free)=-11379.71  LL(restricted, nu=2.3804)=-11386.43
+    LR=13.4281  chi2(1) p=0.0002  -> H0 REJECTED (different)
+
+
+===================================================================================================================
+§13 — MASTER COMPARISON TABLE
+===================================================================================================================
+Cell             nu_old   nu_GASmu   nu_GARCH   SE_GAS   SE_GAR   Kup_GAS   Kup_GAR     AIC_GAS     AIC_GAR  note
+-------------------------------------------------------------------------------------------------------------------
+BTC  Crypto   2.1542     2.1465     2.5249   0.0368   0.0170    0.0000    0.0000     30814.0     31272.0  GAR_disagrees 
+BTC  AI       2.2655     2.2644     2.4736   0.0467   0.0228    0.0000    0.0000     23436.6     23682.5  GAR_disagrees 
+NVDA Crypto   2.3517     2.3450     2.5224   0.0564   0.0259    0.0000    0.0000     21819.8     21732.6  GAR_disagrees 
+NVDA AI       2.2973     2.2988     2.5149   0.0538   0.0277    0.0000    0.0000     26552.0     26544.5  GAR_disagrees 
+AMD  Crypto   2.1900     2.1007     2.5140   0.0435   0.0248    0.0000    0.0000     26804.0     26759.0  GAS_shifted GAR_disagrees 
+AMD  AI       2.1330     2.1347     2.4412   0.0475   0.0240    0.0000    0.0000     26528.1     26455.4  GAR_disagrees 
+QQQ  Crypto   2.6660     2.6157     2.9427   0.0681   0.0422    0.0000    0.0000     -2535.6     -2541.4  GAS_shifted GAR_disagrees 
+QQQ  AI       2.5720     2.5577     2.9261   0.0672   0.0447    0.0000    0.0000      -657.2      -626.4  GAR_disagrees 
+===================================================================================================================
+
+LR TEST SUMMARY — AI era:
+  GAS-t (old, no mu):  BTC=NVDA LR=0.20 p=0.655  |  BTC=QQQ LR=14.50 p<0.001
+  GAS-t(mu):           BTC vs NVDA (key tes  LR=0.23  p=0.6283  nu_sh=2.2795
+  GAS-t(mu):           BTC vs QQQ  (benchma  LR=13.43  p=0.0002  nu_sh=2.3804
+  GARCH:               BTC vs NVDA (key tes  LR=3.81  p=0.0509  nu_sh=2.4943
+  GARCH:               BTC vs QQQ  (benchma  LR=330.92  p=0.0000  nu_sh=2.6999
+
+NU GAP (AI era, key convergence test):
+  GAS-t(mu): BTC=2.2644  NVDA=2.2988  gap=0.0344
+  GARCH:     BTC=2.4736  NVDA=2.5149  gap=0.0413
+  Old GAS-t: BTC=2.2655  NVDA=2.2973  gap=0.0318
+
+===============================================================================================
+§14 — GARCH-EVT: GPD tail on standardised GARCH residuals
+Replaces parametric t-VaR with empirical GPD quantile -> should pass Kupiec
+===============================================================================================
+
+Cell              u_thr    xi_GPD     q_EVT   hit5%    Kup_p     CC_p  verdict
+--------------------------------------------------------------------------------
+BTC  Crypto   0.8214    0.4100    1.3102   4.738   0.1240   0.0000  PASS+CC
+BTC  AI       0.7873    0.3372    1.2008   4.890   0.5220   0.0000  PASS+CC
+NVDA Crypto   0.8420    0.2036    1.3040   4.488   0.0025   0.0000  FAIL(Kup)+CC
+NVDA AI       0.8415    0.1709    1.2875   4.646   0.0386   0.0015  FAIL(Kup)+CC
+AMD  Crypto   0.8459    0.2153    1.3145   4.618   0.0245   0.0002  FAIL(Kup)+CC
+AMD  AI       0.8045    0.1462    1.2459   4.807   0.2634   0.0499  PASS+CC
+QQQ  Crypto   1.0485    0.1284    1.5840   4.277   0.0000   0.0000  FAIL(Kup)+CC
+QQQ  AI       1.0325    0.1059    1.5504   4.525   0.0054   0.0000  FAIL(Kup)+CC
+
+=== GPD shape parameter xi by era (EVT tail fingerprint) ===
+Cell                  xi   q_evt(5%)
+----------------------------------------
+BTC  Crypto    0.4100      1.3102
+BTC  AI        0.3372      1.2008
+NVDA Crypto    0.2036      1.3040
+NVDA AI        0.1709      1.2875
+AMD  Crypto    0.2153      1.3145
+AMD  AI        0.1462      1.2459
+QQQ  Crypto    0.1284      1.5840
+QQQ  AI        0.1059      1.5504
+
+XI GAP (AI era — EVT analog of nu convergence):
+  Crypto era: BTC=0.4100  NVDA=0.2036  gap=0.2064
+  AI era:     BTC=0.3372  NVDA=0.1709  gap=0.1663
+  AI benchmark: BTC=0.3372  QQQ=0.1059  gap=0.2313
+  EVT gap closure (Crypto->AI): 19.5%
+
+=== KUPIEC COMPARISON: parametric t-VaR vs GARCH-EVT VaR ===
+Cell             hit_t%    Kup_t   hit_EVT%   Kup_EVT  improvement
+---------------------------------------------------------------------------
+BTC  Crypto    1.434   0.0000      4.738    0.1240  PASS
+BTC  AI        1.036   0.0000      4.890    0.5220  PASS
+NVDA Crypto    1.096   0.0000      4.488    0.0025  closer (0.002)
+NVDA AI        0.999   0.0000      4.646    0.0386  closer (0.039)
+AMD  Crypto    1.239   0.0000      4.618    0.0245  closer (0.025)
+AMD  AI        0.902   0.0000      4.807    0.2634  PASS
+QQQ  Crypto    1.921   0.0000      4.277    0.0000  closer (0.000)
+QQQ  AI        1.816   0.0000      4.525    0.0054  closer (0.005)
+
+==========================================================================================
+§15 — Rolling FHS walk-forward backtest  (N=1000, 70/30% train/test)
+  VaR_t = mu + sigma_t(GARCH) × quantile(z_{{t-N:t}}, 5%)  [no parametric assumption]
+==========================================================================================
+
+Cell             T_test    hit%    Kup_p     CC_p     MF_p   avg_ES%  verdict
+-------------------------------------------------------------------------------------
+BTC  Crypto     4813   5.153   0.6285   0.0000   0.4535  264.7091%  PASS+CC
+BTC  AI         4780   5.335   0.2933   0.0000   0.4444  154.1380%  PASS+CC
+NVDA Crypto     4820   5.249   0.4313   0.0045   0.4955  137.0167%  PASS+CC
+NVDA AI         4747   5.056   0.8602   0.0005   0.4765  162.4738%  PASS+CC
+AMD  Crypto     4821   5.123   0.6953   0.0213   0.4875  141.1813%  PASS+CC
+AMD  AI         4725   5.270   0.3987   0.5297   0.4955  170.9456%  PASS
+QQQ  Crypto     4826   5.035   0.9107   0.0000   0.4925  63.9995%  PASS+CC
+QQQ  AI         4740   5.253   0.4275   0.0000   0.4995  70.3168%  PASS+CC
+
+SUMMARY: 8/8 pass Kupiec  |  1/8 pass CC  |  8/8 pass McNeil-Frey ES
+
+=== EXPECTED SHORTFALL CONVERGENCE (Rolling FHS, avg over test period) ===
+ES = expected loss given breach of 5% VaR  (higher = heavier tail losses)
+
+Cell             avg_ES%
+----------------------------
+BTC  Crypto  264.7091%
+BTC  AI      154.1380%
+NVDA Crypto  137.0167%
+NVDA AI      162.4738%
+AMD  Crypto  141.1813%
+AMD  AI      170.9456%
+QQQ  Crypto   63.9995%
+QQQ  AI       70.3168%
+
+ES ratio BTC/NVDA:
+  Crypto era: 1.9319  (BTC ES is 1.93x NVDA ES)
+  AI era:     0.9487  (BTC ES is 0.95x NVDA ES)
+  AI benchmark BTC/QQQ: 2.1921
+  ES ratio convergence toward 1.0 (Crypto->AI): 105.5%
+
+=== Kupiec comparison: static GARCH-t  vs  GARCH-EVT  vs  Rolling FHS ===
+Cell             hit_t%    Kup_t   hit_EVT%   Kup_EVT   hit_FHS%   Kup_FHS
+--------------------------------------------------------------------------------
+BTC  Crypto    1.434   0.0000      4.738    0.1240      5.153    0.6285
+BTC  AI        1.036   0.0000      4.890    0.5220      5.335    0.2933
+NVDA Crypto    1.096   0.0000      4.488    0.0025      5.249    0.4313
+NVDA AI        0.999   0.0000      4.646    0.0386      5.056    0.8602
+AMD  Crypto    1.239   0.0000      4.618    0.0245      5.123    0.6953
+AMD  AI        0.902   0.0000      4.807    0.2634      5.270    0.3987
+QQQ  Crypto    1.921   0.0000      4.277    0.0000      5.035    0.9107
+QQQ  AI        1.816   0.0000      4.525    0.0054      5.253    0.4275
+
+==========================================================================================
+§16 — Journal-level upgrades
+  16a: Rolling ν (dynamic tail convergence path)
+  16b: Quandt-Andrews structural break test on NVDA ν
+  16c: Standardised ES (z-space) — isolates tail shape from volatility level
+  16d: Lower tail dependence via Clayton copula
+==========================================================================================
+
+--- §16a: Rolling ν (1-year window, monthly step) ---
+  Rolling ν for BTC... 86 windows
+  Rolling ν for NVDA... 86 windows
+  Rolling ν for AMD... 86 windows
+  Rolling ν for QQQ... 86 windows
+  Saved figures/rolling_nu.png
+
+  Asset    Crypto-era mean ν   AI-era mean ν
+  --------------------------------------------
+  BTC                 2.2474          2.3172
+  NVDA                2.3206          2.4588
+  AMD                 2.1431          2.1758
+  QQQ                 2.6116          2.6140
+
+--- §16b: Quandt-Andrews structural break test on NVDA rolling ν ---
+  H0: ν_NVDA is constant over time
+  H1: single break at unknown date τ*
+
+  NVDA: sup-F = 8.462  break date = 2023-04  p = 0.0000
+    ν before break: 2.2993  |  ν after break: 2.5769  |  Δν = 0.2776
+    -> SIGNIFICANT BREAK
+
+  BTC: sup-F = 7.662  break date = 2020-08  p = 0.0000
+    ν before break: 2.0904  |  ν after break: 2.3655  |  Δν = 0.2750
+    -> SIGNIFICANT BREAK
+
+--- §16c: Standardised ES (z-space) — tail shape independent of σ level ---
+  ES_z = E[z_t | z_t < q_{0.05}(z)]  where z_t = (y_t-mu)/sigma_t
+  If nu_BTC ≈ nu_NVDA, ES_z should also converge
+
+  Cell             ES_z (mean)  ES_z (std)
+  ------------------------------------------
+  BTC  Crypto       -2.6522      2.2412
+  BTC  AI           -2.2136      1.6995
+  NVDA Crypto       -2.2088      1.4204
+  NVDA AI           -2.1124      1.0522
+  AMD  Crypto       -2.2402      1.1773
+  AMD  AI           -2.0326      0.9054
+  QQQ  Crypto       -2.5122      1.0476
+  QQQ  AI           -2.4095      1.0953
+
+  Standardised ES ratio BTC/NVDA (z-space, free of sigma level):
+    Crypto era: 1.2008  (ratio of conditional tail means)
+    AI era:     1.0479
+    AI BTC/QQQ: 0.9187  (benchmark, should stay far from 1)
+    z-space ES ratio convergence (Crypto->AI): 76.1%
+
+--- §16d: Lower tail dependence (Clayton copula) ---
+  Fits Clayton copula to (BTC, NVDA) pseudo-uniform margins per era
+  λ_L = 2^(-1/θ)  — probability of co-crash given one crashes
+  H1: λ_L increases from Crypto to AI era (tail contagion migrated)
+
+  Pair                  Era        T_days     theta    lambda_L  nonparam_λ_L
+  ------------------------------------------------------------------------------
+  BTC-NVDA   (KEY PAIR)  Crypto       1006    0.1946      0.0284  0.1590
+  BTC-NVDA   (KEY PAIR)  AI           1002    0.5186      0.2627  0.3194
+
+  BTC-QQQ    (benchmark)  Crypto       1006    0.2109      0.0374  0.1789
+  BTC-QQQ    (benchmark)  AI            997    0.6917      0.3671  0.3009
+
+  λ_L interpretation: probability BTC crashes given NVDA crashes (or vice versa)
+  If λ_L(AI) > λ_L(Crypto): tail contagion has migrated from Crypto to equity
+
+ALL DONE. Results in horse_race_output.txt
+Figures: figures/QQfit_GASt_mu.png  figures/PIT_GASt_mu.png
+         figures/QQfit_GARCH_all.png  figures/PIT_GARCH_all.png
+         figures/rolling_nu.png
