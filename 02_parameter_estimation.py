@@ -51,12 +51,19 @@ ERAS = ['Crypto', 'AI']
 ERA_DATES = {'Crypto': ('2018-01-01', '2021-12-31'),
              'AI': ('2022-01-01', '2025-12-31')}
 
-# Table 4.1 of the thesis, kept here only as a target to check the fit against.
-THESIS_NU = {
-    ('BTC', 'Crypto'): 2.154, ('BTC', 'AI'): 2.266,
-    ('NVDA', 'Crypto'): 2.352, ('NVDA', 'AI'): 2.297,
-    ('AMD', 'Crypto'): 2.190, ('AMD', 'AI'): 2.133,
-    ('QQQ', 'Crypto'): 2.666, ('QQQ', 'AI'): 2.572,
+# Reference nu values, kept only as a target to check the fit against.
+# These are the five-parameter GAS-t(mu) estimates that the thesis uses for
+# every downstream test (standard errors, LR tests, the taxonomy). Note that
+# Table 4.1 in the thesis instead displays the zero-mean (mu = 0) fits for
+# presentation, which coincide with these to within ~0.015 in six of the eight
+# cells; the two exceptions are both in the crypto era, where the free-mean fit
+# moves AMD from 2.190 to 2.101 and QQQ from 2.666 to 2.616 (thesis Sec. 4.1).
+# This script fits the free-mean model, so it should reproduce the values below.
+REFERENCE_NU = {
+    ('BTC', 'Crypto'): 2.147, ('BTC', 'AI'): 2.264,
+    ('NVDA', 'Crypto'): 2.345, ('NVDA', 'AI'): 2.299,
+    ('AMD', 'Crypto'): 2.101, ('AMD', 'AI'): 2.135,
+    ('QQQ', 'Crypto'): 2.616, ('QQQ', 'AI'): 2.558,
 }
 
 
@@ -210,7 +217,7 @@ def main():
     print('GAS-t(mu) estimates: 240-start grid per asset-era cell')
     print('=' * 82)
     header = (f"{'Asset':5s} {'Era':7s} {'mu':>9} {'omega':>9} {'beta':>8} "
-              f"{'alpha':>8} {'nu':>8} {'SE(nu)':>8} {'nu_thesis':>10} {'gap':>7}")
+              f"{'alpha':>8} {'nu':>8} {'SE(nu)':>8} {'nu_ref':>8} {'gap':>7}")
     print(header)
     print('-' * 82)
 
@@ -223,14 +230,14 @@ def main():
             fits[(sym, era)] = (res, y)
             mu, om, b, a, nu = res.x
             se = nu_stderr(res.x, y)
-            tnu = THESIS_NU[(sym, era)]
-            gap = nu - tnu
+            rnu = REFERENCE_NU[(sym, era)]
+            gap = nu - rnu
             print(f"{sym:5s} {era:7s} {mu:9.5f} {om:9.5f} {b:8.4f} "
-                  f"{a:8.4f} {nu:8.4f} {se:8.4f} {tnu:10.3f} {gap:+7.4f}")
+                  f"{a:8.4f} {nu:8.4f} {se:8.4f} {rnu:8.3f} {gap:+7.4f}")
             rows.append({'Asset': sym, 'Era': era, 'mu': mu, 'omega': om,
                          'beta': b, 'alpha': a, 'nu': nu, 'se_nu': se,
                          'loglik': -res.fun, 'n_obs': len(y),
-                         'nu_thesis': tnu})
+                         'nu_ref': rnu})
 
     pd.DataFrame(rows).to_csv(OUT_PATH, index=False)
     print('\nSaved parameter table to', OUT_PATH)
