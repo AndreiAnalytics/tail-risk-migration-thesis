@@ -26,8 +26,9 @@ no WRDS access is needed.
    figure. A few hours end to end; the slow parts are the equivalence profiling
    and the deseasonalized refits.
 
-`03_empirical_summary.ipynb` re-fits the parameters internally, so it does not
-depend on step 2.
+Run 02 first: `03_empirical_summary.ipynb` reads the eight GAS-t degrees-of-freedom
+estimates from `gas_parameters.csv` as warm-start seeds for its live re-fits. If
+the file is absent it falls back to built-in seeds, so 03 still runs on its own.
 
 ## Note on the data
 
