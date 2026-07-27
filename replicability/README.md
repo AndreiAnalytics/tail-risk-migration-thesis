@@ -12,8 +12,11 @@ no WRDS access is needed.
       daily_prehistory.csv                    daily closes back to 2005 (Yahoo Finance)
       rolling_nu_series.csv                   precomputed rolling one-year nu path
     01_data_aggregation.ipynb          how the unified file is built (needs WRDS)
-    02_parameter_estimation.py         GAS-t(mu) fit + shared-nu LR tests
-    03_empirical_summary.ipynb         all tables and figures
+    02_parameter_estimation.py         GAS-t(mu) fit (free- and zero-mean) + LR tests
+    03_empirical_summary.ipynb         all Chapter 4 tables and figures
+    build_rolling_nu.py                regenerates Data/rolling_nu_series.csv
+    fetch_daily_prehistory.py          regenerates Data/daily_prehistory.csv (Yahoo)
+    figures_descriptive.py             the three Chapter 3 figures
 
 ## Run order
 
@@ -44,13 +47,27 @@ and not redistributable, so `Data/` holds the aggregated, adjusted output rather
 than the raw trades. `01_data_aggregation.ipynb` documents the extraction for
 anyone with a WRDS subscription; the Bitcoin steps use the public Binance API.
 
-Two further inputs are provided ready-made and are loaded, not regenerated, by
-`03_empirical_summary.ipynb`:
+Two further inputs in `Data/` are supplied precomputed and loaded by
+`03_empirical_summary.ipynb`; each has a generating script here:
 
-- `daily_prehistory.csv` — daily closing prices for the four assets back to 2005,
-  downloaded from Yahoo Finance (in the full project, by `fetch_daily_prehistory.py`).
-  Used for the daily-frequency robustness check.
-- `rolling_nu_series.csv` — the rolling one-year GAS-t $\nu$ path, produced by the
-  rolling estimation in the full project's `tail_class_taxonomy.py`. It is supplied
-  precomputed because that estimation is slow; the notebook reads it for the
-  structural-break section.
+- `daily_prehistory.csv` — daily closing prices for the four assets back to 2005
+  from Yahoo Finance, used for the daily-frequency robustness check. Regenerate
+  with `python fetch_daily_prehistory.py` (needs `yfinance` and a network).
+- `rolling_nu_series.csv` — the rolling one-year GAS-t $\nu$ path behind the
+  allegiance figure and the sup-F break dates. Regenerate with
+  `python build_rolling_nu.py` (a few hundred window fits; slower than the rest).
+
+## Reproducing the figures and Table 4.1
+
+The Chapter 4 figures are produced by `03_empirical_summary.ipynb` (into
+`figures/`). The three Chapter 3 figures — the NVDA split-adjustment before/after
+pair, the by-era return-correlation matrices, and the annotated price-events
+chart — come from `python figures_descriptive.py`.
+
+`02_parameter_estimation.py` reports both the free-mean GAS-t($\mu$) estimates
+(used for all inference) and the zero-mean (μ = 0) estimates printed as Table 4.1,
+in the `nu_mu0` column of `gas_parameters.csv`. The zero-mean fit reproduces
+Table 4.1 in seven of the eight cells; AMD in the crypto era is the exception,
+where the table reports a near-unit-persistence local optimum ($\nu = 2.190$) and
+the grid finds the global optimum near $\nu = 2.10$ (Section 4.1 of the thesis
+notes this shift).

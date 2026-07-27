@@ -8,3 +8,4 @@ statsmodels==0.14.6
 ruptures==1.1.10
 jupyter
 notebook
+yfinance    # only for fetch_daily_prehistory.py (regenerating daily_prehistory.csv)
