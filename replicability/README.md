@@ -24,7 +24,11 @@ no WRDS access is needed.
    About 10-15 minutes.
 2. `03_empirical_summary.ipynb` — run top to bottom. Reproduces every table and
    figure. A few hours end to end; the slow parts are the equivalence profiling
-   and the deseasonalized refits.
+   and the deseasonalised refits.
+
+The notebook is stored with the outputs of a full run, and `gas_parameters.csv`
+and `figures/` hold that run's results, so everything can be read without
+executing anything.
 
 Run 02 first: `03_empirical_summary.ipynb` reads the eight GAS-t degrees-of-freedom
 estimates from `gas_parameters.csv` as warm-start seeds for its live re-fits. If
