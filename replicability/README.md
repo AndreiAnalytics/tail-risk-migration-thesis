@@ -9,13 +9,15 @@ no WRDS access is needed.
     Data/                              aggregated inputs (no raw trades)
       Unified_Market_Data_BTC_2018_2025.csv   hourly OHLCV+VWAP, all four assets
       BTC_2018_2025_raw.csv                   24/7 Bitcoin bars (overnight section)
-      daily_prehistory.csv                    daily closes back to 2005
-      rolling_nu_series.csv                   precomputed rolling-window nu path
+      daily_prehistory.csv                    daily closes back to 2005 (Yahoo Finance)
+      rolling_nu_series.csv                   precomputed rolling one-year nu path
     01_data_aggregation.ipynb          how the unified file is built (needs WRDS)
     02_parameter_estimation.py         GAS-t(mu) fit + shared-nu LR tests
     03_empirical_summary.ipynb         all tables and figures
 
 ## Run order
+
+Tested with Python 3.9.12 and the pinned versions in `requirements.txt`.
 
     pip install -r requirements.txt
 
@@ -41,3 +43,14 @@ bars and back-adjusted for the two NVDA splits. The raw trade file is licensed
 and not redistributable, so `Data/` holds the aggregated, adjusted output rather
 than the raw trades. `01_data_aggregation.ipynb` documents the extraction for
 anyone with a WRDS subscription; the Bitcoin steps use the public Binance API.
+
+Two further inputs are provided ready-made and are loaded, not regenerated, by
+`03_empirical_summary.ipynb`:
+
+- `daily_prehistory.csv` — daily closing prices for the four assets back to 2005,
+  downloaded from Yahoo Finance (in the full project, by `fetch_daily_prehistory.py`).
+  Used for the daily-frequency robustness check.
+- `rolling_nu_series.csv` — the rolling one-year GAS-t $\nu$ path, produced by the
+  rolling estimation in the full project's `tail_class_taxonomy.py`. It is supplied
+  precomputed because that estimation is slow; the notebook reads it for the
+  structural-break section.
