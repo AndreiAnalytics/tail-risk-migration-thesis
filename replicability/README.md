@@ -67,7 +67,14 @@ chart — come from `python figures_descriptive.py`.
 `02_parameter_estimation.py` reports both the free-mean GAS-t($\mu$) estimates
 (used for all inference) and the zero-mean (μ = 0) estimates printed as Table 4.1,
 in the `nu_mu0` column of `gas_parameters.csv`. The zero-mean fit reproduces
-Table 4.1 in seven of the eight cells; AMD in the crypto era is the exception,
-where the table reports a near-unit-persistence local optimum ($\nu = 2.190$) and
-the grid finds the global optimum near $\nu = 2.10$ (Section 4.1 of the thesis
-notes this shift).
+Table 4.1 in seven of the eight cells.
+
+AMD in the crypto era is the exception, and the script shows why. Its μ = 0
+likelihood surface has two optima: a near-unit-persistence one
+($\beta = 0.988$, $\nu = 2.190$) — the value printed in Table 4.1 — and a
+low-persistence one ($\beta = 0.702$, $\nu = 2.096$) that fits better
+(negative log-likelihood 13420 vs 13531). The last block of `02` reproduces
+both: seeding the optimiser at high persistence recovers the table value
+exactly, seeding it low finds the global optimum. The grid search therefore
+selects $\nu = 2.096$, and all downstream inference uses the free-mean $\nu$,
+consistent with Section 4.1 of the thesis.

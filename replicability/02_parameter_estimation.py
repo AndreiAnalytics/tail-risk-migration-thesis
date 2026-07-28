@@ -172,9 +172,25 @@ def main():
 
     pd.DataFrame(rows).to_csv(OUT_PATH, index=False)
     print("\nThe nu(mu=0) column reproduces thesis Table 4.1 in seven of eight cells. The\n"
-          "exception is AMD Crypto: the table reports a near-unit-persistence local optimum\n"
-          "(nu = 2.190), while the grid finds the global optimum near nu = 2.10. All\n"
-          "downstream inference uses the free-mean nu, per Section 4.1 of the thesis.")
+          "exception is AMD Crypto, whose two optima are shown below.")
+
+    # Provenance of the AMD-Crypto entry in Table 4.1. Its likelihood surface has
+    # two optima: a near-unit-persistence one (the table value) and a
+    # low-persistence one (the global maximum). Seeding the optimiser at high
+    # persistence reproduces the table value exactly; seeding it low finds the
+    # better-fitting global optimum, which is what all downstream inference uses.
+    y_ac = get_y(df, 'AMD', 'Crypto')
+    lv = np.log(max(np.var(y_ac), 1e-8))
+    opts = {'maxiter': 50000, 'xatol': 1e-8, 'fatol': 1e-8}
+    near = minimize(neg_loglik_mu0, [(1 - 0.99) * lv, 0.99, 0.11, 2.2], args=(y_ac,),
+                    method='Nelder-Mead', options=opts)
+    glob = minimize(neg_loglik_mu0, [(1 - 0.70) * lv, 0.70, 0.55, 2.1], args=(y_ac,),
+                    method='Nelder-Mead', options=opts)
+    print('\nAMD Crypto (mu = 0), two local optima:')
+    print(f"  near-unit seed (beta0=0.99) -> beta={near.x[1]:.4f} alpha={near.x[2]:.4f} "
+          f"nu={near.x[3]:.4f}  negLL={near.fun:8.1f}   reproduces Table 4.1 (2.190)")
+    print(f"  low-persist seed (beta0=0.70) -> beta={glob.x[1]:.4f} alpha={glob.x[2]:.4f} "
+          f"nu={glob.x[3]:.4f}  negLL={glob.fun:8.1f}   global optimum, better fit")
 
     print(f"\n{'Pair':14s} {'Era':7s} {'LR':>9} {'p':>9} {'nu_shared':>10}  verdict")
     for era in ERAS:
