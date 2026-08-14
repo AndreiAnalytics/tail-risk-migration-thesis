@@ -7,6 +7,7 @@ matplotlib==3.9.4
 seaborn==0.13.2
 statsmodels==0.14.6
 ruptures==1.1.10
+arch==7.2.0
 jupyter
 notebook
-yfinance    # only for fetch_daily_prehistory.py (regenerating daily_prehistory.csv)
+yfinance    # only for regenerating daily_prehistory.csv from 01
