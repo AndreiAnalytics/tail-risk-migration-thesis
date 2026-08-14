@@ -44,6 +44,16 @@
 % long \texttt{} filenames cannot be hyphenated and would otherwise stick out
 \setlength{\emergencystretch}{3em}
 
+% reduce subsection / subsubsection heading size (titlesec not installed)
+\makeatletter
+\renewcommand\subsection{\@startsection{subsection}{2}{\z@}%
+  {-3.0ex \@plus -1ex \@minus -.2ex}{1.6ex \@plus.2ex}%
+  {\normalfont\normalsize\bfseries}}
+\renewcommand\subsubsection{\@startsection{subsubsection}{3}{\z@}%
+  {-2.5ex\@plus -1ex \@minus -.2ex}{1.2ex \@plus .2ex}%
+  {\normalfont\normalsize\itshape}}
+\makeatother
+
 % --- Hyperlinks ---
 \usepackage[hidelinks]{hyperref}
 
@@ -169,7 +179,8 @@ fundamental cash-flow prospects of an asset. In the return series this
 component shows up as heavy tails -- that is, a high probability of extreme
 gains and losses -- together with volatility clustering and impulsive rather
 than mean-reverting dynamics. Note that these are precisely the properties
-that conditional volatility models such as the GAS-$t$ framework are designed
+that conditional volatility models such as the Generalised Autoregressive
+Score (GAS) framework with Student-$t$ innovations are designed
 to capture: the tail-heaviness parameter $\nu$ and the score sensitivity
 $\alpha$ jointly describe how extreme the tail is and how reactive the
 volatility dynamics are.
@@ -402,7 +413,8 @@ under market microstructure noise are characterised in \citet{Hansen2006}.
 Taken together, these references support the use of hourly VWAP log-returns
 as an input for conditional volatility modelling at the intraday frequency.
 The proviso is that standard trade-condition filters must be used to exclude
-microstructure artefacts; here these filters are applied via the TAQ
+microstructure artefacts; here these filters are applied via the Trade and
+Quote (TAQ)
 \texttt{tr\_corr} and \texttt{tr\_scond} fields.
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -453,7 +465,8 @@ extracts the ticker root and suffix (\texttt{sym\_root},
 \texttt{sym\_suffix}), the calendar date and microsecond-precision execution
 timestamp (\texttt{date}, \texttt{time\_m}, combined for bar assignment in
 Section~\ref{subsec:timestamps}), the execution price and share count
-(\texttt{price}, \texttt{size}, the basis of the hourly OHLCV and VWAP
+(\texttt{price}, \texttt{size}, the basis of the hourly open-high-low-close-volume
+(OHLCV) and VWAP
 aggregates), and the trade-quality fields \texttt{tr\_corr} and
 \texttt{tr\_scond} used by the server-side filters of
 Section~\ref{subsec:filtering}. Appendix~\ref{app:taq_code} reproduces the
@@ -1023,7 +1036,7 @@ fitted by GPD($\xi, \beta_u$) via maximum likelihood, and the 5\% quantile is
 recovered from the peaks-over-threshold formula
 $q = u + (\beta_u/\xi)\big[(p/(1-F(u)))^{-\xi} - 1\big]$. The GPD shape $\xi$
 doubles as an extreme-value analogue of the $\nu$ fingerprint. The third is
-filtered historical simulation in the spirit of \citet{BaroneAdesi1999}: the
+filtered historical simulation (FHS) in the spirit of \citet{BaroneAdesi1999}: the
 quantile of $z_t$ is estimated empirically on a rolling window of the most
 recent $N = 1000$ standardised residuals, lagged one bar so that the forecast at
 $t$ uses only information through $t-1$, and evaluated strictly walk-forward on
@@ -2049,7 +2062,7 @@ however, it stays elevated through the pure AI-boom period.}
 \end{figure}
 
 %%-----------------------------------------------------------------------------
-\section{How Far Does the Equivalence Reach? A Nonparametric Cross-Examination}
+\section{Nonparametric Tail Calibration}
 \label{sec:hill_results}
 
 So far, every equivalence result rests on a single parametric family. How
@@ -2103,7 +2116,7 @@ their bands once the crypto era is included.}
 \end{figure}
 
 %%-----------------------------------------------------------------------------
-\section{The Decisive Decomposition: Removing the Intraday Cycle}
+\section{Removing the Intraday Cycle}
 \label{sec:deseason_results}
 
 One final alternative explanation faces the tail-class comparisons of
