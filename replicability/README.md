@@ -1,8 +1,8 @@
 # Replication package
 
-Self-contained code and data for the thesis *Tail-Risk Migration from Bitcoin
-to AI Equities*. Run the two analysis files from the aggregated data in `Data/`;
-no WRDS access is needed.
+Code and data for the thesis *Tail-Risk Migration from Bitcoin to AI Equities*.
+Everything runs from the aggregated files in `Data/`, so no WRDS account is
+needed to reproduce the results.
 
 ## Contents
 
@@ -10,95 +10,102 @@ no WRDS access is needed.
       Unified_Market_Data_BTC_2018_2025.csv   hourly OHLCV+VWAP, all four assets
       BTC_2018_2025_raw.csv                   24/7 Bitcoin bars (overnight section)
       daily_prehistory.csv                    daily closes back to 2005 (Yahoo Finance)
-      rolling_nu_series.csv                   precomputed rolling one-year nu path
-    01_data_aggregation.ipynb          data build (needs WRDS), Bitcoin + daily
+      rolling_nu_series.csv                   precomputed rolling one-year tail path
+    01_data_aggregation.ipynb          data build (needs WRDS), Bitcoin and daily
                                        fetch, and the Chapter 3 descriptive figures
-    02_parameter_estimation.py         estimator validation, GAS-t(mu) fit (free- and
-                                       zero-mean), LR tests
+    02_parameter_estimation.py         estimator checks, GAS-t fit with a free and
+                                       with a zero mean, likelihood ratio tests
     03_empirical_summary.ipynb         all Chapter 4 tables and figures, the
                                        hour-of-day specification of Section 4.5,
-                                       and the specification checks (skewed-t,
+                                       and the specification checks (skewed t,
                                        GED, copula goodness of fit) cited in
                                        Chapters 3 and 4; also regenerates
                                        rolling_nu_series.csv if absent
+    figures/                           every figure in the thesis, under the same
+                                       file name it carries there
 
 ## Run order
 
-Tested with Python 3.9.12 and the pinned versions in `requirements.txt`.
+Tested on Python 3.9.12 with the versions pinned in `requirements.txt`.
 
     pip install -r requirements.txt
 
-1. `02_parameter_estimation.py`, `python 02_parameter_estimation.py`. Validates
-   the estimator, then fits the eight asset-era cells from a 240-start grid and
-   writes `gas_parameters.csv`. About 10-15 minutes.
-2. `03_empirical_summary.ipynb`, run top to bottom. Reproduces every table and
-   figure. A few hours end to end; the slow parts are the equivalence profiling
-   and the deseasonalised refits.
+1. `python 02_parameter_estimation.py`. It checks the estimator first, then fits
+   the eight asset-era cells from a 240-start grid and writes
+   `gas_parameters.csv`. Ten to fifteen minutes.
+2. `03_empirical_summary.ipynb`, run top to bottom. This produces every table
+   and figure in Chapter 4. A few hours end to end; the slow parts are the
+   equivalence profiling and the deseasonalised refits.
 
-The notebook is stored with the outputs of a full run, and `gas_parameters.csv`
-and `figures/` hold that run's results, so everything can be read without
-executing anything.
+Run 02 first. The notebook reads the eight fitted tail parameters from
+`gas_parameters.csv` and uses them as starting values for its own refits. If the
+file is missing it falls back to built-in starting values, so 03 still runs on
+its own.
 
-Run 02 first: `03_empirical_summary.ipynb` reads the eight GAS-t degrees-of-freedom
-estimates from `gas_parameters.csv` as warm-start seeds for its live re-fits. If
-the file is absent it falls back to built-in seeds, so 03 still runs on its own.
+Both notebooks are stored with the output of a complete run, and
+`gas_parameters.csv` and `figures/` hold that run's results, so the package can
+be read without executing anything.
 
-## Note on the data
+## The data
 
 The equity series come from NYSE TAQ millisecond trades, aggregated to hourly
 bars and back-adjusted for the two NVDA splits. The raw trade file is licensed
-and not redistributable, so `Data/` holds the aggregated, adjusted output rather
-than the raw trades. `01_data_aggregation.ipynb` documents the extraction for
-anyone with a WRDS subscription; the Bitcoin steps use the public Binance API.
+and cannot be redistributed, so `Data/` holds the aggregated and adjusted output
+instead. `01_data_aggregation.ipynb` documents the extraction for anyone with a
+WRDS subscription; the Bitcoin steps use the public Binance API.
 
-Two further inputs in `Data/` are supplied precomputed and loaded, but each
-regenerates from a cell in the notebooks (loaded if present, computed if absent):
+Two further inputs in `Data/` are supplied precomputed. Each is loaded if
+present and recomputed if absent:
 
 - `daily_prehistory.csv`, daily closes for the four assets back to 2005 from
-  Yahoo Finance, for the daily-frequency robustness check. Regenerated by the
-  daily-prehistory cell in `01_data_aggregation.ipynb` (needs `yfinance`).
-- `rolling_nu_series.csv`, the rolling one-year GAS-t $\nu$ path behind the
-  allegiance figure and the sup-F break dates. Regenerated by the rolling-$\nu$
-  cell in `03_empirical_summary.ipynb` (a few hundred warm-started window fits).
+  Yahoo Finance, used for the daily-frequency robustness check. Regenerated by
+  the daily-prehistory cell in `01_data_aggregation.ipynb` (needs `yfinance`).
+- `rolling_nu_series.csv`, the rolling one-year path of the tail parameter
+  behind the allegiance figure and the sup-F break dates. Regenerated by the
+  rolling-window cell in `03_empirical_summary.ipynb`, a few hundred
+  warm-started fits.
 
-## Validating the estimator
+## Checking the estimator
 
-The GAS-$t(\mu)$ filter and likelihood are implemented directly rather than taken
-from a package, so `02_parameter_estimation.py` opens by checking that the
-estimator does what it claims. It draws samples from the fitted model at known
-parameters and refits them, and it re-estimates a GARCH(1,1)-$t$ with the same
-likelihood code against the `arch` package. The two implementations agree to four
-significant figures wherever `arch`'s default start converges; where that start
-stalls, restarting `arch` at the grid solution reproduces the grid optimum, which
-locates the difference in the search rather than in the likelihood. This is why
-the fits use a multi-start grid instead of a single start.
+We wrote the filter and the likelihood ourselves rather than calling a package,
+so `02_parameter_estimation.py` begins by testing them. It simulates data from
+the fitted model at known parameter values and refits it, and it re-estimates a
+GARCH(1,1) with t errors from the same likelihood code against the `arch`
+package. The two implementations agree to four significant figures wherever the
+`arch` default starting value converges. Where that start stalls, restarting
+`arch` from our grid solution reproduces our optimum, which places the
+difference in the search and not in the likelihood. That is why the fits use a
+grid of starting values rather than a single one.
 
-Note on scaling: the $t$ density here is parameterised so that $\sigma_t^2$ is the
-conditional variance, whereas a standard $t(\nu)$ has variance $\nu/(\nu-2)$. Any
-comparison of the standardised residuals against $t(\hat\nu)$ quantiles (the QQ
-plots, the PIT histograms, the Kolmogorov-Smirnov tests, the parametric VaR, and
-the Expected Shortfall behind the equivalence margin) therefore carry the factor
-`t_std_scale(nu)` defined in `03_empirical_summary.ipynb`.
+## A note on scaling
 
-## Reproducing the figures and Table 4.1
+The t density used here is written so that the model's conditional variance is
+the variance of the return. A textbook t distribution is not scaled that way:
+its variance is larger than one by a factor that depends on the degrees of
+freedom. Anything that compares the standardised residuals against quantiles of
+the fitted t -- the QQ plots, the PIT histograms, the Kolmogorov-Smirnov tests,
+the parametric Value at Risk, and the Expected Shortfall behind the equivalence
+margin -- therefore carries the correction factor `t_std_scale(nu)` defined in
+`03_empirical_summary.ipynb`.
 
-The Chapter 4 figures are produced by `03_empirical_summary.ipynb` and the three
-Chapter 3 figures (the NVDA split-adjustment before/after pair, the by-era
-return-correlation matrices, and the annotated price-events chart) by the
-descriptive-figures section of `01_data_aggregation.ipynb`. Both write into
-`figures/`.
+## Figures and Table 4.1
 
-`02_parameter_estimation.py` reports both the free-mean GAS-t($\mu$) estimates
-(used for all inference) and the zero-mean (μ = 0) estimates printed as Table 4.1,
-in the `nu_mu0` column of `gas_parameters.csv`. The zero-mean fit reproduces
-Table 4.1 in seven of the eight cells.
+The Chapter 4 figures come from `03_empirical_summary.ipynb`, and the Chapter 3
+figures (NVDA before and after the split adjustment, the return correlations by
+era, and the annotated price chart) from the last section of
+`01_data_aggregation.ipynb`. Both write into `figures/` under the file names the
+thesis uses, so each figure in the text can be matched to the cell that made it.
 
-AMD in the crypto era is the exception, and the script shows why. Its μ = 0
-likelihood surface has two optima: a near-unit-persistence one
-($\beta = 0.988$, $\nu = 2.190$), the value printed in Table 4.1, and a
-low-persistence one ($\beta = 0.702$, $\nu = 2.096$) that fits better
-(negative log-likelihood 13420 vs 13531). The last block of `02` reproduces
-both: seeding the optimiser at high persistence recovers the table value
-exactly, seeding it low finds the global optimum. The grid search therefore
-selects $\nu = 2.096$, and all downstream inference uses the free-mean $\nu$,
-consistent with Section 4.1 of the thesis.
+`02_parameter_estimation.py` reports two sets of estimates: the free-mean fit,
+which all inference in the thesis uses, and the zero-mean fit printed as
+Table 4.1, in column `nu_mu0` of `gas_parameters.csv`. The zero-mean fit
+reproduces Table 4.1 in seven of the eight cells.
+
+AMD in the crypto era is the exception, and the script shows why. Its zero-mean
+likelihood has two optima: one at high persistence, 0.988, with 2.190 degrees of
+freedom, which is the value printed in the table, and one at low persistence,
+0.702, with 2.096 degrees of freedom, which fits better (negative log-likelihood
+13420 against 13531). The last block of `02` reproduces both. Started high, the
+optimiser returns the table value exactly; started low, it finds the better
+optimum. The grid search therefore selects 2.096, and all downstream inference
+uses the free-mean estimate, as stated in Section 4.1 of the thesis.
