@@ -255,8 +255,8 @@ def main():
                          'omega_mu0': om0, 'beta_mu0': b0, 'alpha_mu0': a0, 'nu_mu0': nu0})
 
     pd.DataFrame(rows).to_csv(OUT_PATH, index=False)
-    print("\nThe nu(mu=0) column reproduces thesis Table 4.1 in seven of eight cells. The\n"
-          "exception is AMD Crypto, whose two optima are shown below.")
+    print("\nThe nu(mu=0) column reproduces thesis Table 4.1 in all eight cells. AMD Crypto\n"
+          "is the one cell whose likelihood has two optima; both are shown below.")
 
 
     y_ac = get_y(df, 'AMD', 'Crypto')
@@ -268,9 +268,9 @@ def main():
                     method='Nelder-Mead', options=opts)
     print('\nAMD Crypto (mu = 0), two local optima:')
     print(f"  near-unit seed (beta0=0.99) -> beta={near.x[1]:.4f} alpha={near.x[2]:.4f} "
-          f"nu={near.x[3]:.4f}  negLL={near.fun:8.1f}   reproduces Table 4.1 (2.190)")
+          f"nu={near.x[3]:.4f}  negLL={near.fun:8.1f}   local optimum, not used")
     print(f"  low-persist seed (beta0=0.70) -> beta={glob.x[1]:.4f} alpha={glob.x[2]:.4f} "
-          f"nu={glob.x[3]:.4f}  negLL={glob.fun:8.1f}   global optimum, better fit")
+          f"nu={glob.x[3]:.4f}  negLL={glob.fun:8.1f}   global optimum, printed as Table 4.1")
 
     print(f"\n{'Pair':14s} {'Era':7s} {'LR':>9} {'p':>9} {'nu_shared':>10}  verdict")
     for era in ERAS:

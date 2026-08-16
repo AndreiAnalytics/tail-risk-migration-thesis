@@ -99,13 +99,13 @@ thesis uses, so each figure in the text can be matched to the cell that made it.
 `02_parameter_estimation.py` reports two sets of estimates: the free-mean fit,
 which all inference in the thesis uses, and the zero-mean fit printed as
 Table 4.1, in column `nu_mu0` of `gas_parameters.csv`. The zero-mean fit
-reproduces Table 4.1 in seven of the eight cells.
+reproduces Table 4.1 in all eight cells.
 
-AMD in the crypto era is the exception, and the script shows why. Its zero-mean
-likelihood has two optima: one at high persistence, 0.988, with 2.190 degrees of
-freedom, which is the value printed in the table, and one at low persistence,
-0.702, with 2.096 degrees of freedom, which fits better (negative log-likelihood
-13420 against 13531). The last block of `02` reproduces both. Started high, the
-optimiser returns the table value exactly; started low, it finds the better
-optimum. The grid search therefore selects 2.096, and all downstream inference
-uses the free-mean estimate, as stated in Section 4.1 of the thesis.
+AMD in the crypto era needs a word, because its zero-mean likelihood has two
+optima and the script shows both. One sits at high persistence, 0.988, with
+2.190 degrees of freedom; the other at low persistence, 0.702, with 2.096
+degrees of freedom, and it fits better (negative log-likelihood 13420 against
+13531). The last block of `02` reproduces each from its own starting value. The
+grid search selects the better one, 2.096, which is what Table 4.1 prints, and
+it is also where the free-mean fit lands (0.701 and 2.101), so the two agree
+that the low-persistence solution is the right one.
