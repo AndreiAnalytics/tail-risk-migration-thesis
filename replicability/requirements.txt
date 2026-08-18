@@ -1,0 +1,14 @@
+# Tested with Python 3.9.12
+numpy==2.0.2
+pandas==2.3.3
+scipy==1.13.1
+numba==0.60.0
+matplotlib==3.9.4
+seaborn==0.13.2
+statsmodels==0.14.6
+ruptures==1.1.10
+arch==7.2.0
+jupyter
+notebook
+yfinance    # only for regenerating daily_prehistory.csv from 01
+# wrds      # only for re-extracting the TAQ hourly bars in 01 (needs a subscription)

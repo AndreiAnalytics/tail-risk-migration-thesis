@@ -16,6 +16,8 @@ Data/*
 *.bbl
 *.blg
 *.synctex.gz
+*.fdb_latexmk
+*.fls
 
 # Python
 __pycache__/
@@ -28,3 +30,4 @@ run_horse_race_stable.py
 .claude/
 .vscode/
 *.pdf
+.DS_Store
