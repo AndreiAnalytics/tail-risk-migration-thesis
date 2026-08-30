@@ -1377,6 +1377,94 @@ Section~\ref{sec:taxonomy} -- is based on the re-estimated five-parameter
 fits.
 
 %%-----------------------------------------------------------------------------
+\section{Model Diagnostics}
+\label{sec:diagnostics}
+
+\textbf{A note on scaling.} The density of Section~\ref{sec:gas_student_t} is
+parameterised so that $\sigma_t^2$ is the conditional variance, whereas a
+standard $t(\nu)$ variate has variance $\nu/(\nu-2)$. Any comparison of the
+standardised residuals $z_t = (y_t-\hat\mu)/\hat\sigma_t$ against
+$t(\hat\nu)$ quantiles must therefore carry the factor
+$\sqrt{(\hat\nu-2)/\hat\nu}$ -- about $0.36$ at
+$\hat\nu \approx 2.3$. Omitting it makes an adequate model look badly
+misspecified: on data we simulate from the model itself, the unscaled
+comparison rejects uniformity at $p = 0$ and piles half the PIT mass within
+$0.1$ of the median. We apply the correction throughout what follows.
+
+\textbf{PIT diagnostics.} Under a correctly specified model the rescaled
+residuals follow $t(\hat\nu)$, and the PIT values $\hat u_t$ are i.i.d.\
+Uniform$(0,1)$. The Kolmogorov--Smirnov test rejects uniformity in seven
+of the eight cells (Figure~\ref{fig:pit}); Bitcoin in the AI era is the
+exception, and it is not a marginal one ($p = 0.78$). In which direction
+the failure runs can be read off the QQ plots of Figure~\ref{fig:qqfit}.
+The equity panels take an S-shape, with points falling below the diagonal
+in the right tail and above it in the left -- both tails of the residuals
+decay faster than the fitted $t$ implies, so $\hat\nu$ is biased downward.
+The nonparametric Hill calibration of Section~\ref{sec:hill_results}
+reaches the same verdict by an independent route.
+
+\textbf{VaR backtests.} The Kupiec proportion-of-failures test at the 5\%
+level puts numbers on this assessment. Empirical violation rates run from
+5.27\% to 6.37\% against a nominal 5\%, so the parametric VaR is close to
+correct coverage. Bitcoin passes in both eras ($p = 0.068$ and
+$p = 0.126$). The equities fail, and they fail by over-violating: 5.81\%
+and 5.92\% for NVDA, 5.45\% and 5.72\% for AMD, 6.24\% and 6.37\% for QQQ.
+Hence the model under-reserves for the equities, which is what a downward
+bias in $\hat\nu$ predicts -- a unit-variance $t$ with $\nu$ near two
+concentrates its variance in rare events and compresses the ordinary $5\%$
+quantile. The Christoffersen conditional-coverage test rejects in all eight
+cells: violations cluster in time, and no filter of this class absorbs that
+clustering.
+
+\textbf{Interpretation.} The failure is confined to the equities, and we
+read it as informative. Bitcoin, which trades continuously, is fitted
+adequately on the raw hourly grid; the three equities, which do not, are
+not. That pattern points at the trading day itself, not at the model class
+or at the estimation. Two candidate explanations can be set aside here. The
+GARCH(1,1)-$t$ cross-check reported in Section~\ref{sec:inference} below reproduces both
+the estimates and the failures, so the score dynamics are not the cause; and
+replacing the Student-$t$ innovation with a skewed alternative does not
+help, since we find the fitted asymmetry negligible and the deviation in
+Figure~\ref{fig:qqfit} symmetric in the two tails. What remains is the
+deterministic hour-of-day variance cycle -- one the equities carry and
+Bitcoin largely does not. A filter of this class tracks persistent
+stochastic volatility but cannot represent a fixed intraday pattern, and the
+excess kurtosis it leaves behind is absorbed into $\hat\nu$. Hence we bring
+the cycle into the variance recursion in Section~\ref{sec:hour_results}, and
+in Section~\ref{sec:fhs_results} we build a usable forecast from the same
+volatility filter.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth]{figures/QQfit_GASt_mu.png}
+\caption{For each of the eight asset-era cells, standardised GAS-$t(\mu)$
+residuals $z_t = (y_t-\hat\mu)/\hat\sigma_t$ are plotted against the
+quantiles of $t(\hat\nu)$ rescaled to unit variance. Panels shaded red fail
+the Kolmogorov--Smirnov test of the fitted distribution at the 5\% level,
+which is the case for seven of the eight; Bitcoin in the AI era is the
+exception ($p = 0.78$). The equity panels take an S-shape, so both tails of
+the residuals decay faster than the fitted $\hat\nu$ implies.}
+\label{fig:qqfit}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth]{figures/PIT_GASt_mu.png}
+\caption{Histograms of the probability integral transform (PIT), one per
+asset-era cell, computed on the residuals rescaled to unit variance. A
+correctly specified model produces a flat histogram (Uniform$[0,1]$).
+Bitcoin is close to flat in both eras. The equity panels depart from
+flatness only mildly, but they do so systematically: a slight excess of mass
+near the centre and in the two extreme bins, with a deficit across the
+shoulders in between. That combination is what pooling observations drawn
+from different variance regimes produces, and it is the counterpart of the
+S-shape in Figure~\ref{fig:qqfit}. At roughly 16{,}000 observations per
+cell, deviations of this size are enough for the
+Kolmogorov--Smirnov test to reject.}
+\label{fig:pit}
+\end{figure}
+
+%%-----------------------------------------------------------------------------
 \section{Uncertainty Quantification and Tail-Class Testing}
 \label{sec:inference}
 
@@ -1647,94 +1735,6 @@ tail parameter is closer to Bitcoin's than to the index's. The dashed line
 marks the era boundary; the dotted line NVDA's endogenous tail break
 (April 2023).}
 \label{fig:allegiance}
-\end{figure}
-
-%%-----------------------------------------------------------------------------
-\section{Model Diagnostics}
-\label{sec:diagnostics}
-
-\textbf{A note on scaling.} The density of Section~\ref{sec:gas_student_t} is
-parameterised so that $\sigma_t^2$ is the conditional variance, whereas a
-standard $t(\nu)$ variate has variance $\nu/(\nu-2)$. Any comparison of the
-standardised residuals $z_t = (y_t-\hat\mu)/\hat\sigma_t$ against
-$t(\hat\nu)$ quantiles must therefore carry the factor
-$\sqrt{(\hat\nu-2)/\hat\nu}$ -- about $0.36$ at
-$\hat\nu \approx 2.3$. Omitting it makes an adequate model look badly
-misspecified: on data we simulate from the model itself, the unscaled
-comparison rejects uniformity at $p = 0$ and piles half the PIT mass within
-$0.1$ of the median. We apply the correction throughout what follows.
-
-\textbf{PIT diagnostics.} Under a correctly specified model the rescaled
-residuals follow $t(\hat\nu)$, and the PIT values $\hat u_t$ are i.i.d.\
-Uniform$(0,1)$. The Kolmogorov--Smirnov test rejects uniformity in seven
-of the eight cells (Figure~\ref{fig:pit}); Bitcoin in the AI era is the
-exception, and it is not a marginal one ($p = 0.78$). In which direction
-the failure runs can be read off the QQ plots of Figure~\ref{fig:qqfit}.
-The equity panels take an S-shape, with points falling below the diagonal
-in the right tail and above it in the left -- both tails of the residuals
-decay faster than the fitted $t$ implies, so $\hat\nu$ is biased downward.
-The nonparametric Hill calibration of Section~\ref{sec:hill_results}
-reaches the same verdict by an independent route.
-
-\textbf{VaR backtests.} The Kupiec proportion-of-failures test at the 5\%
-level puts numbers on this assessment. Empirical violation rates run from
-5.27\% to 6.37\% against a nominal 5\%, so the parametric VaR is close to
-correct coverage. Bitcoin passes in both eras ($p = 0.068$ and
-$p = 0.126$). The equities fail, and they fail by over-violating: 5.81\%
-and 5.92\% for NVDA, 5.45\% and 5.72\% for AMD, 6.24\% and 6.37\% for QQQ.
-Hence the model under-reserves for the equities, which is what a downward
-bias in $\hat\nu$ predicts -- a unit-variance $t$ with $\nu$ near two
-concentrates its variance in rare events and compresses the ordinary $5\%$
-quantile. The Christoffersen conditional-coverage test rejects in all eight
-cells: violations cluster in time, and no filter of this class absorbs that
-clustering.
-
-\textbf{Interpretation.} The failure is confined to the equities, and we
-read it as informative. Bitcoin, which trades continuously, is fitted
-adequately on the raw hourly grid; the three equities, which do not, are
-not. That pattern points at the trading day itself, not at the model class
-or at the estimation. Two candidate explanations can be set aside here. The
-GARCH(1,1)-$t$ cross-check of Section~\ref{sec:inference} reproduces both
-the estimates and the failures, so the score dynamics are not the cause; and
-replacing the Student-$t$ innovation with a skewed alternative does not
-help, since we find the fitted asymmetry negligible and the deviation in
-Figure~\ref{fig:qqfit} symmetric in the two tails. What remains is the
-deterministic hour-of-day variance cycle -- one the equities carry and
-Bitcoin largely does not. A filter of this class tracks persistent
-stochastic volatility but cannot represent a fixed intraday pattern, and the
-excess kurtosis it leaves behind is absorbed into $\hat\nu$. Hence we bring
-the cycle into the variance recursion in Section~\ref{sec:hour_results}, and
-in Section~\ref{sec:fhs_results} we build a usable forecast from the same
-volatility filter.
-
-\begin{figure}[H]
-\centering
-\includegraphics[width=0.95\textwidth]{figures/QQfit_GASt_mu.png}
-\caption{For each of the eight asset-era cells, standardised GAS-$t(\mu)$
-residuals $z_t = (y_t-\hat\mu)/\hat\sigma_t$ are plotted against the
-quantiles of $t(\hat\nu)$ rescaled to unit variance. Panels shaded red fail
-the Kolmogorov--Smirnov test of the fitted distribution at the 5\% level,
-which is the case for seven of the eight; Bitcoin in the AI era is the
-exception ($p = 0.78$). The equity panels take an S-shape, so both tails of
-the residuals decay faster than the fitted $\hat\nu$ implies.}
-\label{fig:qqfit}
-\end{figure}
-
-\begin{figure}[H]
-\centering
-\includegraphics[width=0.95\textwidth]{figures/PIT_GASt_mu.png}
-\caption{Histograms of the probability integral transform (PIT), one per
-asset-era cell, computed on the residuals rescaled to unit variance. A
-correctly specified model produces a flat histogram (Uniform$[0,1]$).
-Bitcoin is close to flat in both eras. The equity panels depart from
-flatness only mildly, but they do so systematically: a slight excess of mass
-near the centre and in the two extreme bins, with a deficit across the
-shoulders in between. That combination is what pooling observations drawn
-from different variance regimes produces, and it is the counterpart of the
-S-shape in Figure~\ref{fig:qqfit}. At roughly 16{,}000 observations per
-cell, deviations of this size are enough for the
-Kolmogorov--Smirnov test to reject.}
-\label{fig:pit}
 \end{figure}
 
 %%-----------------------------------------------------------------------------
