@@ -165,6 +165,13 @@ conditional risk profile; Bitcoin's deepest tail remains heavier.
 \chapter{Introduction}
 \label{chap:introduction}
 
+This chapter sets out the question the thesis addresses and why it matters.
+Section~\ref{sec:context} describes the two speculative episodes the thesis
+compares and introduces the four assets. Section~\ref{sec:problem} states the
+perception--reality gap in AI-equity risk. Section~\ref{sec:objectives} puts the
+research questions and the objectives that follow from them, and
+Section~\ref{sec:structure} outlines the remainder of the thesis.
+
 \section{Context: Speculative Volatility from Blockchain to Artificial Intelligence}
 \label{sec:context}
 \subsection{Speculative Volatility}
@@ -221,6 +228,24 @@ use the Invesco QQQ Trust, an ETF on the Nasdaq-100. The index took in
 part of the AI narrative too, but it spreads that exposure over one
 hundred large-cap non-financial companies.
 
+The thesis works with four assets, and the reason for each is different.
+\textbf{Bitcoin} (BTC) is the cryptocurrency with the largest market
+capitalisation; it stands in for the decentralised asset class as a whole and
+serves throughout as the speculative baseline against which AI-equity risk is
+compared. \textbf{NVIDIA Corporation} (NVDA) is the primary AI-sector proxy,
+and it occupies an unusual double position: demand for its graphics processing
+units tied the company to the cryptocurrency mining boom of 2018--2021 more
+directly than any other listed technology firm, and from 2022 onward the same
+company became the main beneficiary of the AI infrastructure buildout.
+\textbf{Advanced Micro Devices} (AMD) competes with NVIDIA in discrete GPUs and
+data-centre processors and was exposed to both eras; it serves as a cross-asset
+validation instrument, since a tail-risk pattern that shows up in NVDA but not
+in AMD is idiosyncratic, whereas one shared by both is sector-wide. The
+\textbf{Invesco QQQ Trust} (QQQ) is an exchange-traded fund tracking the
+Nasdaq-100 index, and it supplies the broad technology-sector baseline:
+whatever tail dynamics are sector-wide should appear here as well, and whatever
+is asset-specific should not.
+
 \section{Problem Statement: The Perception--Reality Gap in AI-Equity Risk}
 \label{sec:problem}
 
@@ -261,7 +286,11 @@ management depends.
 \section{Research Objectives and Questions}
 \label{sec:objectives}
 
-The thesis pursues five objectives, which are interrelated.
+The thesis asks two questions. The first is whether the shape of NVDA\'s own
+crash distribution has changed; the second is whether NVDA's crashes arrive
+together with Bitcoin\'s. As it turns out, the two receive different answers.
+The five objectives below are the analyses through which those questions are
+addressed, and they are interrelated.
 
 \begin{enumerate}
 \item \textbf{Tail-class fingerprinting.} Whether the shape of the hourly
@@ -302,18 +331,26 @@ return distributions?}
 \section{Structure of the Thesis}
 \label{sec:structure}
 
-The remainder of the thesis is organised as follows. Chapter~2 reviews the
-literature on score-driven volatility models, on expected shortfall as a
-coherent risk measure, and on the theoretical basis for speculative regime
-shifts. Chapter~3 describes the data and the methodological toolkit.
-Chapter~4 presents the empirical findings in the order in which the argument
-develops and closes with a synthesis. Chapter~5 concludes.
+The remainder of the thesis is organised as follows.
+Chapter~\ref{chap:literature} reviews the literature on score-driven volatility
+models, on expected shortfall as a coherent risk measure, and on the theoretical
+basis for speculative regime shifts. Chapter~\ref{chap:data} describes the data
+and its construction. Chapter~\ref{chap:methodology} sets out the methodological
+toolkit. Chapter~\ref{chap:results} presents the empirical findings in the order
+in which the argument develops and closes with a synthesis.
+Chapter~\ref{chap:conclusion} concludes.
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %  CHAPTER 2 — LITERATURE REVIEW
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \chapter{Literature Review}
 \label{chap:literature}
+
+This chapter reviews the three literatures the thesis draws on.
+Section~\ref{sec:lit_gas} covers score-driven volatility models,
+Section~\ref{sec:lit_es} expected shortfall as a coherent risk measure, and
+Section~\ref{sec:lit_speculation} the theoretical basis for speculative regime
+shifts.
 
 \section{Score-Driven Volatility Models: The GAS/DCS Framework}
 \label{sec:lit_gas}
@@ -342,7 +379,7 @@ clusters must be distinguished from isolated price dislocations.
 Empirical applications confirm the advantages of the GAS-$t$ framework in modelling
 heavy-tailed financial returns \citep{Koopman2016}. The present thesis uses the
 GAS-$t$ specification of \citet{Harvey2013} in its log-variance form (introduced in
-Chapter~3), which produces a bounded score update and ensures that the degrees-of-freedom
+Chapter~\ref{chap:methodology}), which produces a bounded score update and ensures that the degrees-of-freedom
 parameter $\nu$ is identified separately from the dynamics of $\sigma_t$.
 
 \section{Expected Shortfall as a Coherent Risk Measure}
@@ -405,7 +442,7 @@ across tokens at rates inconsistent with a stable-distribution model. To
 identify when a return distribution undergoes a regime shift, we rely on
 formal changepoint detection. The econometric tradition of testing for
 multiple structural breaks goes back to \citet{BaiPerron1998}; in this
-thesis we use the \textsc{pelt} algorithm of
+thesis we use the \textsc{pelt} (Pruned Exact Linear Time) algorithm of
 \citet{KillickFearnheadEckley2012} as implemented in the \textsc{ruptures}
 framework of \citet{TruongOudreVayatis2020}. Note that, applied to the
 present data, this approach recovers the 2022 break endogenously; the
@@ -428,16 +465,16 @@ Quote (TAQ)
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %  CHAPTER 3 — DATA AND METHODOLOGY
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\chapter{Data and Methodology}
-\label{chap:data_methods}
+\chapter{Data}
+\label{chap:data}
 
-In this chapter we assemble the methodological toolkit: a parametric
-score-driven model, a semi-parametric extreme-value repair, a model-free
-Hill calibration, a natural experiment, and a formal equivalence test. There
-is admittedly some redundancy in this collection, but the redundancy is
-intended. Each of the methods has a characteristic weakness, and we would
-like the conclusions of Chapter~\ref{chap:results} to survive even if any
-one of the methods were to fail.
+This chapter describes the data and how it was built.
+Section~\ref{sec:data_acquisition} sets out the sources and the four assets,
+Section~\ref{sec:data_aggregation} the construction of hourly bars from raw
+trades, Section~\ref{sec:data_cleaning} the split back-adjustment and outlier
+treatment, Section~\ref{sec:return_computation} the return definition, and
+Section~\ref{sec:descriptive} the descriptive properties of the resulting
+series.
 
 %%-----------------------------------------------------------------------------
 \section{Data Acquisition}
@@ -830,6 +867,21 @@ cycle, ChatGPT launch, NVDA 10-for-1 split, DeepSeek shock).}
 \end{figure}
 
 %%-----------------------------------------------------------------------------
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%  CHAPTER 4 -- METHODOLOGY
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\chapter{Methodology}
+\label{chap:methodology}
+
+In this chapter we assemble the methodological toolkit: a parametric
+score-driven model, a semi-parametric extreme-value repair, a model-free
+Hill calibration, a natural experiment, and a formal equivalence test. There
+is admittedly some redundancy in this collection, but the redundancy is
+intended. Each of the methods has a characteristic weakness, and we would
+like the conclusions of Chapter~\ref{chap:results} to survive even if any
+one of the methods were to fail.
+
+%%-----------------------------------------------------------------------------
 \section{The Generalised Autoregressive Score (GAS) Framework}
 \label{sec:gas_framework}
 
@@ -1015,8 +1067,8 @@ volatility, and they are standard inputs in break-detection procedures
 applied to financial time series \citep[see, e.g.,][]{Zeileis2002}.
 
 We use two complementary algorithms from the \textsc{ruptures} library
-\citep{TruongOudreVayatis2020}. The first is the \textsc{pelt} (Pruned
-Exact Linear Time) algorithm of \citet{KillickFearnheadEckley2012}, which
+\citep{TruongOudreVayatis2020}. The first is the \textsc{pelt}
+algorithm of \citet{KillickFearnheadEckley2012}, which
 searches for the globally optimal set of change-points under an $\ell_2$
 cost function on the RBF kernel matrix; here the number of breaks is
 determined endogenously by a penalty parameter. The second is the classical
@@ -1195,6 +1247,13 @@ windows.
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \chapter{Empirical Results and Discussion}
 \label{chap:results}
+
+This chapter reports the empirical findings in the order in which the argument
+develops. The results resolve into a fairly consistent pattern once ``tail
+risk'' is separated into the distinct objects that the tests actually measure:
+the shape of the hourly loss distribution, the level of Expected Shortfall it
+implies, the dependence between the two markets, and the direction in which
+that dependence runs. Section~\ref{sec:synthesis} brings them together.
 
 %%-----------------------------------------------------------------------------
 \section{GAS-t Parameter Estimates}
@@ -1773,7 +1832,7 @@ AMD--QQQ  & AI     & $-0.422$ & 14.51 & 0.0001 & DIFFERENT \\
 \end{table}
 
 %%-----------------------------------------------------------------------------
-\section{From Fingerprint to Risk Model: EVT and Filtered Historical Simulation}
+\section{From Fingerprint to Risk Model: Extreme-Value Theory and Filtered Historical Simulation}
 \label{sec:fhs_results}
 
 Two alternatives to the parametric quantile are considered, and they turn
@@ -2810,7 +2869,7 @@ condition filter of Section~\ref{subsec:filtering}. The four dominant
 retained codes are listed individually; every excluded code is listed in
 full.
 
-\begin{longtable}{@{}llrp{4.2cm}c@{}}
+\begin{longtable}{@{}llrp{3.7cm}c@{}}
 \caption{Distribution of \texttt{tr\_scond} codes, 2018 TAQ sample (NVDA, AMD, QQQ)}
 \label{tab:scond_2018}\\
 \toprule
