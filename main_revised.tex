@@ -862,11 +862,16 @@ response.
 \textbf{Conditional distribution.} Let $f_t = \log\sigma_t^2$ denote the log-variance
 at time $t$. Under the GAS-$t$ specification, the conditional distribution of
 scaled log-returns $y_t$ given the information set $\mathcal{F}_{t-1}$ is
-Student-$t$ with scale $\sigma_t$ and degrees of freedom $\nu > 2$:
+Student-$t$ with conditional variance $\sigma_t^2$ and degrees of freedom $\nu > 2$:
 \begin{equation}
 \label{eq:gas_density}
-y_t \mid \mathcal{F}_{t-1} \sim \sigma_t\,t_\nu, \qquad \sigma_t^2 = e^{f_t}.
+y_t \mid \mathcal{F}_{t-1} \sim \sigma_t\,\tilde{t}_\nu, \qquad \sigma_t^2 = e^{f_t},
 \end{equation}
+where $\tilde{t}_\nu \equiv \sqrt{(\nu-2)/\nu}\;t_\nu$ denotes the Student-$t$
+distribution standardised to unit variance. Under this parameterisation
+$\sigma_t^2$ is the conditional variance of $y_t$, not the squared scale of a
+standard $t_\nu$; the two differ by the factor $\nu/(\nu-2)$
+(see Section~\ref{sec:diagnostics}).
 The score of $\log p(y_t \mid f_t)$ with respect to $f_t$ is
 \begin{equation}
 \nabla_t = -\tfrac{1}{2} + \tfrac{\nu+1}{2}\cdot
@@ -891,7 +896,7 @@ stable near the variance boundary. Note that this baseline specification
 fixes the conditional mean of $y_t$ at zero. Hourly returns do, however,
 carry a small but nonzero drift. The final specification, denoted
 GAS-$t(\mu)$ throughout, therefore adds a free location parameter $\mu$, so
-that $y_t - \mu \mid \mathcal{F}_{t-1} \sim \sigma_t\,t_\nu$ and
+that $y_t - \mu \mid \mathcal{F}_{t-1} \sim \sigma_t\,\tilde{t}_\nu$ and
 $\theta = (\mu,\,\omega,\,\beta,\,\alpha,\,\nu)$. The five-parameter model
 carries all headline inference; we keep the zero-mean fit as a robustness
 check (Section~\ref{sec:gas_results}).
@@ -981,10 +986,12 @@ remaining parameters, and invert the LR criterion at the 90\% level
 
 \textbf{Model diagnostics.} We assess distributional adequacy via the
 probability integral transform (PIT). Under a correctly specified model the
-standardised residuals $z_t = y_t/\hat\sigma_t$ follow $t(\hat\nu)$, so the
-PIT values $\hat u_t = F(z_t;\hat\nu)$ should be i.i.d.\ Uniform$(0,1)$;
+standardised residuals $z_t = (y_t-\hat\mu)/\hat\sigma_t$ follow
+$\tilde{t}_{\hat\nu}$, so the
+PIT values $\hat u_t = \tilde F(z_t;\hat\nu)$, with $\tilde F$ the c.d.f.\ of
+$\tilde{t}_{\hat\nu}$, should be i.i.d.\ Uniform$(0,1)$;
 this is tested by the Kolmogorov--Smirnov statistic. In addition,
-quantile--quantile plots of $z_t$ against $t(\hat\nu)$ quantiles give a
+quantile--quantile plots of $z_t$ against $\tilde{t}_{\hat\nu}$ quantiles give a
 visual summary of where the fit breaks down. For Value-at-Risk adequacy we
 apply the proportion-of-failures (POF) test of \citet{Kupiec1995} and the
 conditional-coverage test of \citet{Christoffersen1998}, in both cases at
@@ -1030,7 +1037,8 @@ parametric risk models, all of which share the same volatility filter but
 differ in how they turn $\hat\sigma_t$ into a quantile.
 
 The first is the fully parametric route: $\mathrm{VaR}_{p,t} = \hat\mu +
-\hat\sigma_t\, t_p(\hat\nu)$, using the fitted $t$ quantile directly. The second
+\hat\sigma_t\sqrt{(\hat\nu-2)/\hat\nu}\;t_p(\hat\nu)$, using the fitted $t$
+quantile directly. The second
 follows \citet{McNeil2000} and grafts a Generalized Pareto tail onto the
 standardised residuals: exceedances of $-z_t$ over its 90th percentile $u$ are
 fitted by GPD($\xi, \beta_u$) via maximum likelihood, and the 5\% quantile is
