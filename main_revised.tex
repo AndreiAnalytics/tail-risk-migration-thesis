@@ -2883,6 +2883,8 @@ def _gas_filter_jit(mu, omega, beta, alpha, nu, y):
         u = (nu+1)*e*e/((nu-2)*s2[t-1]+e*e) - 1
         f[t] = omega + beta*f[t-1] + alpha*u
         v = np.exp(f[t])
+        # Overflow guard for extreme trial parameters only; it never binds
+        # at the fitted optima, so s2 == exp(f). The likelihood uses log(s2).
         s2[t] = min(max(v, 1e-12), 1e6)
     return f, s2
 
@@ -2891,7 +2893,7 @@ def neg_loglik_mu(params, y):
     if nu <= 2.05 or abs(beta) >= 0.9999 or alpha <= 0: return 1e10
     eps = y - mu; f, s2 = _gas_filter_jit(mu, omega, beta, alpha, nu, y)
     ll = (gammaln((nu+1)/2) - gammaln(nu/2) - 0.5*np.log(np.pi*(nu-2))
-          - 0.5*f - 0.5*(nu+1)*np.log(1+eps**2/((nu-2)*s2)))
+          - 0.5*np.log(s2) - 0.5*(nu+1)*np.log(1+eps**2/((nu-2)*s2)))
     return -np.sum(ll) if np.isfinite(ll.sum()) else 1e10
 \end{lstlisting}
 

@@ -31,6 +31,10 @@ def get_y(df, sym, era):
 
 @njit(cache=True)
 def gas_filter(mu, omega, beta, alpha, nu, y):
+    """GAS-t filter. s2 is the conditional VARIANCE of eps = y - mu, and f is
+    its log. Innovations are eps_t = sqrt(s2_t) * z_t with z_t a unit-variance
+    (standardised) Student-t, so s2 is not the squared scale of a standard t;
+    the two differ by the factor nu / (nu - 2)."""
     T = len(y)
     f = np.empty(T)
     s2 = np.empty(T)
@@ -44,6 +48,10 @@ def gas_filter(mu, omega, beta, alpha, nu, y):
         e = y[t - 1] - mu
         u = (nu + 1) * e * e / ((nu - 2) * s2[t - 1] + e * e) - 1
         f[t] = omega + beta * f[t - 1] + alpha * u
+        # Overflow guard for extreme trial parameters during optimisation only.
+        # It never binds at the fitted optima (exp(f) stays in [8e-3, 86]), so
+        # s2 == exp(f) throughout; the likelihood below uses log(s2), not f, so
+        # the two stay consistent even if it ever did bind.
         s2[t] = min(max(np.exp(f[t]), 1e-12), 1e6)
     return f, s2
 
@@ -55,7 +63,7 @@ def neg_loglik(params, y):
     eps = y - mu
     f, s2 = gas_filter(mu, omega, beta, alpha, nu, y)
     ll = (gammaln((nu + 1) / 2) - gammaln(nu / 2) - 0.5 * np.log(np.pi * (nu - 2))
-          - 0.5 * f - 0.5 * (nu + 1) * np.log(1 + eps ** 2 / ((nu - 2) * s2)))
+          - 0.5 * np.log(s2) - 0.5 * (nu + 1) * np.log(1 + eps ** 2 / ((nu - 2) * s2)))
     return -np.sum(ll) if np.isfinite(ll.sum()) else 1e10
 
 
