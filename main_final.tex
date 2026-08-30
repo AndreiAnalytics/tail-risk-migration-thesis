@@ -103,7 +103,7 @@
   \vspace*{2cm}
   {\Large\bfseries  Tail Risk in Bitcoin and AI Equities:\\[6pt]
   Distribution, Dependence, and the Intraday Cycle\\[12pt]}
-  {\large A score-driven analysis of hourly returns on BTC, NVDA, AMD and QQQ, 2018–2025}\\[2cm]
+  {\large A score-driven analysis of hourly returns, 2018–2025}\\[2cm]
   {\large Bachelor Thesis}\\[0.5cm]
   {\large Andrei Mija}\\[0.5cm]
   {\large Vienna University of Economics and Business}\\[2cm]
@@ -462,8 +462,21 @@ microstructure artefacts; here these filters are applied via the Trade and
 Quote (TAQ)
 \texttt{tr\_corr} and \texttt{tr\_scond} fields.
 
+Taken together, these three literatures fix the design of what follows. The
+score-driven framework supplies the tail parameter that this thesis treats as a
+fingerprint, and the bounded score update is what makes that parameter
+estimable on hourly data in which extreme observations are common. The Expected
+Shortfall literature supplies the measure in which the economic size of any
+tail-class difference is expressed, and the backtests by which a risk model
+earns the right to be quoted at all. The literature on speculative regime
+shifts supplies the hypothesis under test, namely that what migrates between
+markets is a style of trading rather than a fundamental link, and that its
+arrival should be dated from the data rather than imposed from the calendar.
+Chapter~\ref{chap:methodology} turns each of these into a specific estimation
+or test.
+
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-%  CHAPTER 3 — DATA AND METHODOLOGY
+%  CHAPTER 3 — DATA
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \chapter{Data}
 \label{chap:data}
@@ -868,7 +881,7 @@ cycle, ChatGPT launch, NVDA 10-for-1 split, DeepSeek shock).}
 
 %%-----------------------------------------------------------------------------
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-%  CHAPTER 4 -- METHODOLOGY
+%  CHAPTER 4 — METHODOLOGY
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \chapter{Methodology}
 \label{chap:methodology}
@@ -1243,7 +1256,7 @@ formal statements remain the pooled likelihood-ratio tests on fixed
 windows.
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-%  CHAPTER 4 — EMPIRICAL RESULTS AND DISCUSSION
+%  CHAPTER 5 — EMPIRICAL RESULTS AND DISCUSSION
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \chapter{Empirical Results and Discussion}
 \label{chap:results}
@@ -1259,12 +1272,20 @@ that dependence runs. Section~\ref{sec:synthesis} brings them together.
 \section{GAS-t Parameter Estimates}
 \label{sec:gas_results}
 
+The estimates reported here are fitted on the raw hourly grid, whose fitted
+densities fail the diagnostics of Section~\ref{sec:diagnostics} in every equity
+cell. They should be read as what that grid reports rather than as the final
+classification of the thesis. Section~\ref{sec:hour_results} refits the model
+with the intraday cycle carried inside the variance recursion, and the
+specification that results is adequate in seven of the eight cells; it is on
+those fits that the conclusions of this chapter ultimately rest.
+
 \begin{table}[H]
 \centering
 \caption{GAS-$t$ model parameter estimates by asset and era. The intercept
 $\hat{\omega}$ is suppressed as a nuisance parameter. $^{*}$~denotes
 $\hat{\nu} < 2.5$: the near-boundary regime in which the conditional
-distribution approaches infinite variance.}
+distribution approaches infinite variance. These are the zero-mean baseline fits; the five-parameter GAS-$t(\mu)$ estimates that carry all subsequent inference are reported in Table~\ref{tab:nu_ci}.}
 \label{tab:gas_params}
 \begin{tabular}{@{}llrrrl@{}}
 \toprule
@@ -2487,7 +2508,7 @@ they make use of this information.
 Chapter~\ref{chap:conclusion} draws out the implications and the limits.
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-%  CHAPTER 5 — CONCLUSION
+%  CHAPTER 6 — CONCLUSION
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \chapter{Conclusion}
 \label{chap:conclusion}
