@@ -191,7 +191,7 @@ volatility dynamics are.
 
 Between 2017 and 2021 Bitcoin came to be regarded as the archetype of
 speculative volatility in modern financial markets. Its price dynamics over
-this period -- a tenfold rally in 2017, an 80\% drawdown in 2018, another
+this period -- a twentyfold rally in 2017, an 80\% drawdown in 2018, another
 tenfold rally in 2020--2021 -- were accompanied by extreme tail behaviour
 that conventional equity risk models were not designed to handle. In
 particular, intraday return distributions with near-infinite variance,
@@ -212,7 +212,7 @@ starting point, since its GPU revenue had been exposed to cryptocurrency
 mining demand throughout the crypto era. As the broad-market benchmark we
 use the Invesco QQQ Trust, an ETF on the Nasdaq-100. The index took in
 part of the AI narrative too, but it spreads that exposure over one
-hundred large-cap technology companies.
+hundred large-cap non-financial companies.
 
 \section{Problem Statement: The Perception--Reality Gap in AI-Equity Risk}
 \label{sec:problem}
@@ -354,16 +354,16 @@ This deficiency is addressed by Expected Shortfall (ES), a measure also
 known as Conditional VaR or CVaR. ES at level $p$ is defined as the expected
 loss conditional on the loss exceeding the $p$-quantile:
 \begin{equation}
-\mathrm{ES}_{p,t} = -\mathbb{E}\bigl[y_t \mid y_t < \mathrm{VaR}_{p,t}\bigr].
+\mathrm{ES}_{p,t} = -\mathbb{E}\bigl[y_t \mid y_t \le -\mathrm{VaR}_{p,t}\bigr].
 \end{equation}
-That ES is a coherent risk measure -- that is, that it satisfies
-subadditivity, monotonicity, positive homogeneity, and translation
-invariance -- is established in \citet{Artzner1999}. In the Basel III/IV
-Fundamental Review of the Trading Book (FRTB), ES was formally adopted as
+Both VaR and ES are reported as positive loss magnitudes, which is also the
+convention used in the estimation code. The coherence axioms, namely
+subadditivity, monotonicity, positive homogeneity and translation invariance,
+are set out in \citet{Artzner1999}, and \citet{Acerbi2002} establish that ES
+satisfies them. In the Basel III/IV Fundamental Review of the Trading Book
+(FRTB), ES was formally adopted as
 the primary capital metric for internal model approaches, with ES at the
-2.5\% level replacing VaR at the 1\% level. A survey of the theoretical
-coherence of ES, and of the practical implications of that coherence, is
-given in \citet{Acerbi2002}.
+2.5\% level replacing VaR at the 1\% level.
 
 Since ES is an expectation over the tail rather than a single quantile,
 backtesting ES is more difficult than backtesting VaR. For VaR violations,
@@ -696,10 +696,9 @@ extended-hours sessions. The VWAP aggregates every trade in the interval
 weighted by its volume, standard practice in high-frequency work aimed at
 reducing microstructure effects \citep{Hansen2006}.
 
-Returns are computed within each symbol group independently, so that the first
-observation of each trading day does not produce a spurious overnight return
-linked to the previous day's final bar. The inclusion of extended-hours bars
-(Section~\ref{subsec:filtering}) yields an average of approximately 15.9 hourly
+Returns are computed within each symbol group independently. The inclusion of
+extended-hours bars (Section~\ref{subsec:filtering}) yields an average of
+approximately 15.9 hourly
 bars per trading day, compared to 6.5 bars for regular-hours-only series. The
 annualisation factor used throughout the analysis is therefore $N = 252 \times
 15.9 = 4{,}007$ hourly periods per year.
@@ -1036,8 +1035,8 @@ Chapter~\ref{chap:results} we therefore backtest three progressively less
 parametric risk models, all of which share the same volatility filter but
 differ in how they turn $\hat\sigma_t$ into a quantile.
 
-The first is the fully parametric route: $\mathrm{VaR}_{p,t} = \hat\mu +
-\hat\sigma_t\sqrt{(\hat\nu-2)/\hat\nu}\;t_p(\hat\nu)$, using the fitted $t$
+The first is the fully parametric route: $\mathrm{VaR}_{p,t} = -\bigl(\hat\mu +
+\hat\sigma_t\sqrt{(\hat\nu-2)/\hat\nu}\,t_p(\hat\nu)\bigr)$, using the fitted $t$
 quantile directly. The second
 follows \citet{McNeil2000} and grafts a Generalized Pareto tail onto the
 standardised residuals: exceedances of $-z_t$ over its 90th percentile $u$ are
@@ -1482,7 +1481,8 @@ is the geometry from which every entry in the Verdict column follows.
 \begin{figure}[H]
 \centering
 \includegraphics[width=0.95\textwidth]{figures/equivalence_ci_all12.png}
-\caption{Equivalence tests for all twelve pairs of Table~\ref{tab:taxonomy}:
+\caption{Equivalence tests for the twelve pair-era cells of
+Table~\ref{tab:taxonomy}:
 90\% profile-likelihood confidence intervals for $\Delta\nu = \nu_A - \nu_B$
 against the ES-calibrated equivalence margin $\pm 0.081$ (shaded band),
 which corresponds to a 10\% difference in 5\% Expected Shortfall; the
@@ -1724,7 +1724,8 @@ only equity that came close once we removed the cycle by standardisation.
 Two qualifications belong with this. The first is that the differences are
 statistically detectable but economically slight. With every estimate
 between 2.54 and 3.18, the implied 5\% Expected Shortfall of a
-unit-variance $t$ varies by less than 8\% across all twelve pairs, and by
+unit-variance $t$ varies by less than 8\% across all twelve pair-era cells,
+and by
 less than 4\% at the 1\% level; the same calculation on the raw-grid
 estimates gives 15.8\% for BTC--QQQ in the AI era against 5.2\% here, so the
 unmodelled cycle was inflating the apparent economic gap roughly threefold.
@@ -2470,10 +2471,11 @@ than NVDA's. The headline equivalence holds for the raw trading day with
 its gaps included, that is, for the returns a holder actually experiences,
 and it should not be quoted without this qualification.
 
-Second, the parametric $t$-quantile itself is not a usable risk forecaster:
-with near-boundary $\nu$, it over-covers by a factor of five to ten, which
-is why all monetary risk statements in this thesis run through the
-backtest-validated filtered simulation instead. Even that model leaves
+Second, the parametric $t$-quantile itself is not a usable risk forecaster.
+With $\hat\nu$ close to two the fitted 5\% threshold sits too near the centre
+of the distribution, and the realised violation rate runs at 5.27\% to 6.37\%
+against a nominal 5\%. All monetary risk statements in this thesis therefore
+run through the backtest-validated filtered simulation. Even that model leaves
 violation clustering unresolved -- the Christoffersen independence test fails
 in seven of eight cells -- so the volatility dynamics are demonstrably
 incomplete.
