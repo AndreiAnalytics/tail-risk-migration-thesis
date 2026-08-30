@@ -720,7 +720,7 @@ We estimate the GAS model separately for each asset, so these gaps have no
 bearing on cross-asset comparability. Price levels
 themselves play no further role in a returns study; it suffices to note that
 the cumulative 40$\times$ back-adjustment places NVDA's hourly closes in a
-range of \$3.28 to \$211.98 over the sample, with the width of that range
+range of \$3.12 to \$211.98 over the sample, with the width of that range
 reflecting the AI-driven rally of 2023--2025.
 
 \begin{table}[H]
@@ -751,7 +751,7 @@ per trading day and 252 trading days per year.
 \centering
 \small
 \caption{First four moments of the hourly log-returns, with annualised
-risk--return figures, 2018--2025}
+risk--return figures, 2018--2025. Annualisation uses 252 trading days of 15.9 hourly bars.}
 \label{tab:return_moments}
 \begin{tabular}{@{}lrrrrrr@{}}
 \toprule
@@ -760,7 +760,7 @@ risk--return figures, 2018--2025}
 \midrule
 AMD  & 0.0001 & 0.0073 & $-0.2751$ & 24.32 & 38.13 & 46.26 \\
 NVDA & 0.0001 & 0.0068 & $-0.3805$ & 29.16 & 45.85 & 43.04 \\
-QQQ  & 0.0000 & 0.0032 & $-0.2179$ & 31.10 &  7.04 & 13.04 \\
+QQQ  & 0.0000 & 0.0032 & $-0.2179$ & 31.10 & 17.23 & 20.40 \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -1283,7 +1283,7 @@ grid -- 240 Nelder--Mead starts per cell, verified stable across repeated
 runs -- and the fingerprint hardly moves. In seven of the eight cells
 $\hat\nu$ reproduces to within 0.015. The one exception lies in the
 crypto era, where QQQ moves from 2.666 to 2.616. The fitted means
-themselves are economically negligible, an hourly drift of 0.005--0.021\%,
+themselves are economically negligible, an hourly drift of 0.005--0.020\%,
 and a re-estimation on standardised returns confirms that $\hat\nu$ does
 not depend on scale. From this point forward, every piece of inference --
 standard errors, likelihood-ratio tests, the taxonomy of
@@ -2311,7 +2311,7 @@ release of ChatGPT, arrived at with no calendar information imposed.
 COVID spike was the largest change in raw volatility magnitude, while the
 2022 break is a shift PELT detects alongside it by choosing the number of
 breaks optimally.) For AMD, no break at all is detected after April 2020,
-and the null is informative: with $\hat{\nu} = 2.096$ already in the
+and the null is informative: with $\hat{\nu} = 2.101$ already in the
 crypto era, there was little room for a further shift. AMD did not need
 the 2022 transition to become a speculative asset, since by that point it
 already was one. BTC's own sequence traces the familiar phases of the

@@ -11,4 +11,5 @@ arch==7.2.0
 jupyter
 notebook
 yfinance    # only for regenerating daily_prehistory.csv from 01
+requests    # only for re-fetching the Bitcoin hourly bars from Binance in 01
 # wrds      # only for re-extracting the TAQ hourly bars in 01 (needs a subscription)
