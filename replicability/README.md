@@ -12,7 +12,8 @@ needed to reproduce the results.
       daily_prehistory.csv                    daily closes back to 2005 (Yahoo Finance)
       rolling_nu_series.csv                   precomputed rolling one-year tail path
     01_data_aggregation.ipynb          data build (needs WRDS), Bitcoin and daily
-                                       fetch, and the Chapter 3 descriptive figures
+                                       fetch, and the Chapter 3 descriptive
+                                       figures and the return-moments table
     02_parameter_estimation.py         estimator checks, GAS-t fit with a free and
                                        with a zero mean, likelihood ratio tests
     03_empirical_summary.ipynb         all Chapter 4 tables and figures, the
