@@ -170,10 +170,12 @@ cryptocurrency markets has moved and carried its tail risk into AI-sector
 equities, and if so, whether that convergence operates through co-movement or
 through a change in the equities' own return distributions. The question matters
 because the tail-risk class is one of the defining characteristics of a
-financial asset. This chapter introduces the two speculative episodes the thesis
-compares and the four assets through which it compares them, states the
-perception--reality gap it addresses, and sets out the research questions that
-follow.
+financial asset. Section~\ref{sec:context} introduces the two speculative
+episodes the thesis compares and the four assets through which it compares
+them, Section~\ref{sec:problem} states the perception--reality gap in AI-equity
+risk, Section~\ref{sec:objectives} sets out the research questions and the
+objectives that follow from them, and Section~\ref{sec:structure} outlines the
+remainder of the thesis.
 
 \section{Context: Speculative Volatility from Blockchain to Artificial Intelligence}
 \label{sec:context}
@@ -349,9 +351,12 @@ Chapter~\ref{chap:conclusion} concludes.
 \chapter{Literature Review}
 \label{chap:literature}
 
-This chapter reviews the three literatures the thesis draws on:
-score-driven volatility models, expected shortfall as a coherent risk measure,
-and the theoretical basis for speculative regime shifts.
+This chapter reviews the three literatures the thesis draws on and closes by
+setting out what each supplies to the analysis that follows.
+Section~\ref{sec:lit_gas} covers score-driven volatility models,
+Section~\ref{sec:lit_es} expected shortfall as a coherent risk measure, and
+Section~\ref{sec:lit_speculation} the theoretical basis for speculative regime
+shifts.
 
 \section{Score-Driven Volatility Models: The GAS/DCS Framework}
 \label{sec:lit_gas}
@@ -894,6 +899,13 @@ is admittedly some redundancy in this collection, but the redundancy is
 intended. Each of the methods has a characteristic weakness, and we would
 like the conclusions of Chapter~\ref{chap:results} to survive even if any
 one of the methods were to fail.
+Section~\ref{sec:gas_framework} introduces the score-driven framework and
+Section~\ref{sec:gas_student_t} the Student-$t$ specification on which every
+estimate rests, together with the equivalence test built on it.
+Section~\ref{sec:structural_break} covers structural break detection,
+Section~\ref{sec:backtesting_method} the Value-at-Risk and Expected Shortfall
+backtests, Section~\ref{sec:hill_method} the nonparametric tail calibration, and
+Section~\ref{sec:dependence_method} the dependence and transmission designs.
 
 %%-----------------------------------------------------------------------------
 \section{The Generalised Autoregressive Score (GAS) Framework}
@@ -1267,7 +1279,14 @@ develops. The results resolve into a fairly consistent pattern once ``tail
 risk'' is separated into the distinct objects that the tests actually measure:
 the shape of the hourly loss distribution, the level of Expected Shortfall it
 implies, the dependence between the two markets, and the direction in which
-that dependence runs. Section~\ref{sec:synthesis} brings them together.
+that dependence runs. Sections~\ref{sec:gas_results}--\ref{sec:taxonomy} report
+the fits, their diagnostics and the pairwise tail-class tests;
+Section~\ref{sec:hour_results} brings the intraday cycle into the model and
+Section~\ref{sec:deseason_results} removes it instead;
+Section~\ref{sec:fhs_results} turns the fingerprint into a backtested risk
+model; Sections~\ref{sec:tail_coincidence}--\ref{sec:overnight_results} treat
+co-crash dependence and the direction in which it runs; and
+Section~\ref{sec:synthesis} brings the five layers together.
 
 %%-----------------------------------------------------------------------------
 \section{GAS-t Parameter Estimates}
