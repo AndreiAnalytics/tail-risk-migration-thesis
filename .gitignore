@@ -1,10 +1,6 @@
-# Licensed / large data — TAQ-derived data must not be redistributed.
-# Non-TAQ data (Binance API, public Yahoo data) is not restricted and is tracked.
-Data/*
-!Data/Unified_Market_Data_Adjusted.csv
-!Data/Unified_Market_Data_BTC_2018_2025.csv
-!Data/BTC_2018_2025_raw.csv
-!Data/daily_prehistory.csv
+# Local working data. TAQ-derived raw trades must not be redistributed; the
+# aggregated inputs that may be published live in replicability/Data instead.
+Data/
 
 # LaTeX build artifacts
 *.aux
@@ -23,6 +19,44 @@ Data/*
 __pycache__/
 *.pyc
 
+# MLflow run store
+mlruns/
+mlflow.db
+
+# Research-phase scripts and drafts, superseded by replicability/ and main_final.tex
+# (kept locally, out of the published repo)
+SESSION_NOTES.md
+horserace.py
+run_horse_race.py
+run_breaks.py
+equivalence_test_full.py
+narrative_tests.py
+tail_class_taxonomy.py
+hill_calibration.py
+profile_ci.py
+rth_robustness.py
+tail_anatomy.py
+overnight_by_period.py
+WRDS_qry.py
+build_unified_btc.py
+fetch_btc.py
+fetch_daily_prehistory.py
+01_data_aggregation.ipynb
+02_parameter_estimation.py
+Thesis_Empirical_Summary.ipynb
+Thesis_Empirical_Summary.html
+Descriptive analysis.ipynb
+gas_parameters.csv
+rolling_nu_series.csv
+requirements.txt
+main.tex
+main_revised.tex
+supervisor_draft.tex
+advisor_meeting.tex
+my_notes_proposal.tex
+proposal_for_prof.tex
+replicability.zip
+
 # Backups and scratch
 Results_Check_backup.ipynb
 run_horse_race_stable.py
@@ -30,4 +64,5 @@ run_horse_race_stable.py
 .claude/
 .vscode/
 *.pdf
+!main_final.pdf
 .DS_Store

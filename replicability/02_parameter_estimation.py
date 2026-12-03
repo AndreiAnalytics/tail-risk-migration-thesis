@@ -1,10 +1,17 @@
 import os
+from pathlib import Path
+
 import numpy as np
 import pandas as pd
 from numba import njit
 from scipy.optimize import minimize
 from scipy.special import gammaln
 from scipy import stats
+
+try:
+    import mlflow
+except ImportError:  # the script runs the same without it, just untracked
+    mlflow = None
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 DATA_PATH = os.path.join(BASE_DIR, 'Data', 'Unified_Market_Data_BTC_2018_2025.csv')
@@ -13,6 +20,21 @@ OUT_PATH = os.path.join(BASE_DIR, 'gas_parameters.csv')
 ASSETS = ['BTC', 'NVDA', 'AMD', 'QQQ']
 ERAS = ['Crypto', 'AI']
 ERA_DATES = {'Crypto': ('2018-01-01', '2021-12-31'), 'AI': ('2022-01-01', '2025-12-31')}
+# MLflow 3 refuses a plain directory as its backend, so track into sqlite and
+# keep the run artifacts next to it.
+MLFLOW_URI = 'sqlite:///' + Path(BASE_DIR, 'mlflow.db').as_posix()
+MLFLOW_ARTIFACTS = os.path.join(BASE_DIR, 'mlruns')
+EXPERIMENT = 'gas-t-tail-class'
+
+
+def mlflow_log(run_name, params, metrics, artifact=None):
+    if mlflow is None:
+        return
+    with mlflow.start_run(run_name=run_name):
+        mlflow.log_params(params)
+        mlflow.log_metrics(metrics)
+        if artifact:
+            mlflow.log_artifact(artifact)
 
 
 def load_returns():
@@ -234,6 +256,12 @@ def validate_estimator(df):
 
 
 def main():
+    if mlflow is not None:
+        mlflow.set_tracking_uri(MLFLOW_URI)
+        exp = mlflow.get_experiment_by_name(EXPERIMENT)
+        mlflow.set_experiment(experiment_id=exp.experiment_id if exp else
+                              mlflow.create_experiment(EXPERIMENT, MLFLOW_ARTIFACTS))
+
     df = load_returns()
     gas_filter(0.0, 0.01, 0.95, 0.05, 4.0, np.random.randn(200))
     garch_filter(0.0, 0.001, 0.05, 0.90, np.random.randn(200))
@@ -261,8 +289,14 @@ def main():
             rows.append({'Asset': sym, 'Era': era, 'mu': mu, 'omega': om, 'beta': b,
                          'alpha': a, 'nu': nu, 'se_nu': se, 'loglik': -res.fun, 'n_obs': len(y),
                          'omega_mu0': om0, 'beta_mu0': b0, 'alpha_mu0': a0, 'nu_mu0': nu0})
+            mlflow_log(f'{sym}-{era}',
+                       {'asset': sym, 'era': era, 'model': 'GAS-t(mu)', 'n_starts': 240,
+                        'optimiser': 'Nelder-Mead', 'n_obs': len(y)},
+                       {'nu': nu, 'se_nu': se, 'beta': b, 'alpha': a, 'mu': mu,
+                        'loglik': -res.fun, 'nu_mu0': nu0})
 
     pd.DataFrame(rows).to_csv(OUT_PATH, index=False)
+    mlflow_log('gas_parameters', {'cells': len(rows)}, {}, artifact=OUT_PATH)
     print("\nThe nu(mu=0) column reproduces thesis Table 4.1 in all eight cells. AMD Crypto\n"
           "is the one cell whose likelihood has two optima; both are shown below.")
 
@@ -288,6 +322,9 @@ def main():
             lr, p, nush = lr_test(rB, rE, yB, yE)
             verdict = 'same tail class' if p > 0.05 else 'different'
             print(f"{'BTC-' + eq:14s} {era:7s} {lr:9.4f} {p:9.4f} {nush:10.4f}  {verdict}")
+            mlflow_log(f'LR-BTC-{eq}-{era}',
+                       {'test': 'LR, H0: nu_BTC = nu_X', 'pair': f'BTC-{eq}', 'era': era},
+                       {'LR': lr, 'p_value': p, 'nu_shared': nush})
 
 
 if __name__ == '__main__':

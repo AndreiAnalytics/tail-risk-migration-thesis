@@ -1,6 +1,7 @@
 # Replication package
 
-Code and data for the thesis *Tail-Risk Migration from Bitcoin to AI Equities*.
+Code and data for the thesis *Tail Risk in Bitcoin and AI Equities:
+Distribution, Dependence, and the Intraday Cycle*.
 Everything runs from the aggregated files in `Data/`, so no WRDS account is
 needed to reproduce the results.
 
@@ -33,7 +34,10 @@ Tested on Python 3.9.12 with the versions pinned in `requirements.txt`.
 
 1. `python 02_parameter_estimation.py`. It checks the estimator first, then fits
    the eight asset-era cells from a 240-start grid and writes
-   `gas_parameters.csv`. Ten to fifteen minutes.
+   `gas_parameters.csv`. Ten to fifteen minutes. Each cell and each likelihood
+   ratio test is also logged as an MLflow run, in `mlflow.db` next to the
+   script; `mlflow ui --backend-store-uri sqlite:///mlflow.db` shows them side
+   by side. Skip the install and the script runs the same, just untracked.
 2. `03_empirical_summary.ipynb`, run top to bottom. This produces every table
    and figure in Chapter 4. A few hours end to end; the slow parts are the
    equivalence profiling and the deseasonalised refits.
